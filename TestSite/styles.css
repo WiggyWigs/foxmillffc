@@ -2846,6 +2846,12 @@ body.pc-hide-badges .pc-badges { display: none; }
   color: var(--rust);
   font-weight: 700;
 }
+/* "Cheering for this week": same box as Key game, in navy. */
+.pp-cheer {
+  border-left-color: var(--navy);
+  background: rgba(28, 43, 58, 0.06);
+}
+.pp-cheer span { color: var(--navy); }
 .pp-lines { list-style: none; margin: 0; padding: 0; }
 .pp-lines li { font-size: 0.92rem; line-height: 1.45; padding: 0.3rem 0; border-bottom: 1px dotted var(--hairline); }
 .pp-lines li:last-child { border-bottom: none; }

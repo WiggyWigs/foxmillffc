@@ -1114,6 +1114,12 @@ function renderPlayoffPaths(data) {
           + (kg.also && kg.also.length ? ` (${escapeHtml(kg.also.join(", "))} just as big)` : "")
           + `. Win it: in without a tiebreaker in ${pct(kg.win_in)} of scenarios. Lose it: ${pct(kg.lose_in)}.</div>`
         : "";
+      // Who to root for in the coming week's other games, biggest swing first.
+      const cheer = t.cheering && t.cheering.length && t.status !== "clinched"
+        ? `<div class="pp-key pp-cheer"><span>Cheering for this week</span>`
+          + t.cheering.map((c) => `${escapeHtml(c.for)} (over ${escapeHtml(c.against)})`).join(" · ")
+          + `</div>`
+        : "";
       const word = (txt) => escapeHtml(txt)
         .replace("CLINCHED.", '<span class="pp-yes">CLINCHED.</span>')
         .replace("ELIMINATED.", '<span class="pp-no">ELIMINATED.</span>');
@@ -1129,6 +1135,7 @@ function renderPlayoffPaths(data) {
           <div class="pp-body">
             <div class="pp-left">Left: ${t.remaining.map((r) => `Wk ${r.week} ${escapeHtml(r.opponent)}`).join(" · ")}</div>
             ${keyHtml}
+            ${cheer}
             <ul class="pp-lines">${lines}</ul>
           </div>
         </details>`;
