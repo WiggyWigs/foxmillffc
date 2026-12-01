@@ -1120,6 +1120,20 @@ function renderPlayoffPaths(data) {
           + t.cheering.map((c) => `${escapeHtml(c.for)} (over ${escapeHtml(c.against)})`).join(" · ")
           + `</div>`
         : "";
+      // Last week only: every total-points tiebreaker this team can end up in.
+      const num = (x) => x.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const tbs = (t.tiebreakers || []).map((tb) => {
+        const others = tb.rivals.map((r) => `${escapeHtml(r.manager)} (${escapeHtml(r.record)})`);
+        const gaps = tb.rivals.map((r) => `${escapeHtml(r.manager)} ${num(r.points)} (`
+          + (r.lead >= 0 ? `you +${num(r.lead)}` : `you −${num(-r.lead)}`) + ")");
+        return `<li><b>${pct(tb.chance)} of outcomes:</b> finish ${escapeHtml(tb.record)}, tied with `
+          + `${others.length > 1 ? others.slice(0, -1).join(", ") + " and " + others[others.length - 1] : others[0]} `
+          + `for ${tb.spots} spot${tb.spots === 1 ? "" : "s"}, decided by total points. `
+          + `Going into the last week: you ${num(tb.points)} · ${gaps.join(" · ")}.</li>`;
+      }).join("");
+      const tbHtml = tbs
+        ? `<div class="pp-tb"><span>Tiebreaker scenarios</span><ul class="pp-lines">${tbs}</ul></div>`
+        : "";
       const word = (txt) => escapeHtml(txt)
         .replace("CLINCHED.", '<span class="pp-yes">CLINCHED.</span>')
         .replace("ELIMINATED.", '<span class="pp-no">ELIMINATED.</span>');
@@ -1137,6 +1151,7 @@ function renderPlayoffPaths(data) {
             ${keyHtml}
             ${cheer}
             <ul class="pp-lines">${lines}</ul>
+            ${tbHtml}
           </div>
         </details>`;
     }).join("");
