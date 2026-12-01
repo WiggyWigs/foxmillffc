@@ -44,6 +44,7 @@ Legacy Score = 2.0 × (playoff appearances / seasons)
 * Sorted by win %.
 * Tiebreak 1: head-to-head, using pure pairwise comparison among only the tied managers.
 * Tiebreak 2: if any pair is unresolved or win counts still tie, use total points scored for the whole tied group. Never use the group's aggregate win %.
+* For a tie of 3 or more managers, head-to-head is used only if every pair in the group has played each other the same number of times. If not (for example, two of them met twice and the others once), skip head-to-head and go straight to total points for the whole group. This matches ESPN.
 
 ## 6. Streaks
 
