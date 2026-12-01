@@ -3034,7 +3034,10 @@ def compute_playoff_probabilities(all_games, roster_names, model, schedule="load
             # 0% (reserved for elimination), however extreme the model gets.
             e["probability"] = round(min(99.0, max(1.0, e["probability"])), 1)
 
-    entries.sort(key=lambda e: -e["probability"])
+    # Highest probability first; ties (every Clinched at 100, every
+    # Eliminated at 0) in standings order, tiebreakers included.
+    standing = {r["manager"]: i for i, r in enumerate(rank_season_games(season_games, roster_names))}
+    entries.sort(key=lambda e: (-e["probability"], standing.get(e["manager"], len(standing))))
     return {"season": current_year, "visible": True, "current_week": current_week,
             "status_method": status_method, **sim_info, "managers": entries}
 
