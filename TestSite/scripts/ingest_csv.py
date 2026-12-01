@@ -892,6 +892,11 @@ def compute_standings(all_games, roster_names):
       2. If no head-to-head games were played among the tied group, OR
          head-to-head is genuinely even, total points scored breaks it.
 
+    For 3+-way ties, head-to-head is used only if every pair in the group
+    has played each other the same number of times (ESPN's rule: if two
+    of them met twice and the others once, ESPN skips head-to-head and
+    goes straight to total points).
+
     For 3+-way ties: this is pure PAIRWISE resolution, not an aggregate
     "win % against the whole group" — that approach can wrongly produce
     a winner by summing a decisive result against a third manager on
@@ -979,7 +984,11 @@ def rank_season_games(season_games, roster_names):
             # tie despite every pair being individually decisive —
             # the ENTIRE group falls back to points scored, not just
             # the ambiguous pair.
-            any_undetermined = False
+            # ESPN uses head-to-head for a 3+-way tie only if every pair
+            # met the same number of times; otherwise straight to points.
+            meetings = {sum(h2h[m1].get(m2, {}).get(k, 0) for k in ("wins", "losses", "ties"))
+                        for idx1, m1 in enumerate(group) for m2 in group[idx1 + 1:]}
+            any_undetermined = len(group) > 2 and len(meetings) > 1
             win_counts = {m: 0 for m in group}
             for idx1 in range(len(group)):
                 for idx2 in range(idx1 + 1, len(group)):
