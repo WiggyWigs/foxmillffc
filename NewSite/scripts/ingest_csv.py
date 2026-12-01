@@ -2021,6 +2021,71 @@ def _games_back(row, line):
 # Week 11 Stat of the Week: the worst parlay win % this season, from the
 # league's Parlay Google Sheet (the same published CSV parlay.js reads).
 PARLAY_WEEK = 11
+WIN_OUT_WEEK = 12   # Stat of the Week after Week 12: two games left
+WIN_OUT_RECORD = (6, 6)
+
+
+def _win_out_stat(all_games, season_games, current_year, roster_names):
+    """Stat of the Week after Week 12: playoff odds at 6-6, split by how
+    those teams did in the last two games (did winning out get them in,
+    did anyone get in without it), this year's 6-6 managers and how many
+    of them history says get in. Footnote: how often the top two after
+    Week 12 kept a first-round bye, and this year's top two. None if
+    nobody is 6-6 now or no past team was."""
+    import playoff_paths
+    week, (w, l) = WIN_OUT_WEEK, WIN_OUT_RECORD
+    this_year = _teams_with_record_now(season_games, week, w, l)
+    cohort = _historical_start_cohort(all_games, w, l, week, current_year)
+    if not this_year or not cohort:
+        return None
+    stat = _build_start_record_stat(cohort, this_year, w, l, f"win_out_{w}_{l}", False, False)
+    _week6_playoff_odds_text(stat, cohort, this_year)
+
+    def won_out(c):
+        rest = [g for g in all_games if g["year"] == c["year"] and g["game_type"] == "Regular"
+                and _week_sort_key(g["week"]) > week and c["manager"] in (g["away_manager"], g["home_manager"])]
+        return bool(rest) and all(g["winner"] == c["manager"] for g in rest)
+    left = REGULAR_SEASON_GAMES - week
+    swept = [c for c in cohort if won_out(c)]
+    slipped = [c for c in cohort if not won_out(c)]
+    swept_in = sum(c["made_playoffs"] for c in swept)
+    slipped_in = sum(c["made_playoffs"] for c in slipped)
+    n, made, label = len(cohort), stat["made_playoffs"], stat["record_label"]
+    parts = []
+    if swept:
+        parts.append(f"Teams that won their last {_number_word(left)}: {swept_in} of {len(swept)} made it.")
+    else:
+        parts.append(f"None of them won their last {_number_word(left)}.")
+    if slipped:
+        parts.append(f"Teams that lost even once: {slipped_in} of {len(slipped)}.")
+    split = " ".join(parts)
+    stat["narrative"] = (
+        f"The historical chance of making the playoffs if you are {label} after Week {week}. "
+        f"Since {cohort[0]['year']}, {n} {'team has' if n == 1 else 'teams have'} been {label} "
+        f"after Week {week}, and {made} {'has' if made == 1 else 'have'} made the playoffs. {split}"
+    )
+    stat["teams_label"] = f"Managers that are {label} this year"
+
+    # Footnote: the bye race.
+    spots = playoff_paths.BYE_SPOTS
+    kept = total = seasons = lost_every_year = 0
+    for year in sorted({g["year"] for g in all_games if g["year"] < current_year}):
+        if not any(g["year"] == year and g["game_type"] == "Championship" for g in all_games):
+            continue
+        reg = [g for g in all_games if g["year"] == year and g["game_type"] == "Regular"]
+        then = [r["manager"] for r in rank_season_games(
+            [g for g in reg if _week_sort_key(g["week"]) <= week], roster_names)[:spots]]
+        final = [r["manager"] for r in rank_season_games(reg, roster_names)[:spots]]
+        held = sum(m in final for m in then)
+        kept, total, seasons = kept + held, total + len(then), seasons + 1
+        lost_every_year += held < len(then)
+    top = [r["manager"] for r in rank_season_games(season_games, roster_names)[:spots]]
+    if total and top:
+        every = " At least one has lost it every season." if lost_every_year == seasons else ""
+        stat["footnote"] = (f"The bye race: since {cohort[0]['year']}, only {kept} of {total} teams in the "
+                            f"top {_number_word(spots)} after Week {week} kept a first-round bye.{every} "
+                            f"This year's top {_number_word(spots)}: {_join_and(top)}.")
+    return stat
 PARLAY_SHEET_CSV_URL = (
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vT9gbWRe2LfduGjbKHt5cWdq8p2LT_vTXgDkCJetDh3v"
     "-5cDD2LA5NBI4Du-7n7VGnZolw-DbcsyeRG/pub?gid=0&single=true&output=csv")
@@ -2589,6 +2654,10 @@ def compute_stat_of_the_week(all_games, roster_names):
     record, only hits, past seasons, where it ranks all-time (seasons
     with 7+ decided picks). Skipped if the sheet can't be read.
 
+    Week 12 - _win_out_stat: playoff odds at 6-6, split by whether those
+    teams won their last two, plus a footnote on how often the top two
+    kept a bye. #1 vs #2 still takes priority.
+
     Week 10 - _outside_top_stat: playoff odds for a team outside the top 6
     of the standings but within 2 games of 6th place, this year's managers
     in that spot, and how many of them history says will crash the top 6.
@@ -2660,6 +2729,9 @@ def compute_stat_of_the_week(all_games, roster_names):
         except Exception as e:
             print(f"WARNING: parlay Stat of the Week failed ({e!r}); none this week.")
             return None
+
+    if last_completed_week == WIN_OUT_WEEK:
+        return _win_out_stat(all_games, season_games, current_year, roster_names)
 
     return None  # other weeks: not defined yet
 
@@ -3034,9 +3106,46 @@ def compute_playoff_probabilities(all_games, roster_names, model, schedule="load
             # 0% (reserved for elimination), however extreme the model gets.
             e["probability"] = round(min(99.0, max(1.0, e["probability"])), 1)
 
-    entries.sort(key=lambda e: -e["probability"])
+    # Highest probability first; ties (every Clinched at 100, every
+    # Eliminated at 0) in standings order, tiebreakers included.
+    standing = {r["manager"]: i for i, r in enumerate(rank_season_games(season_games, roster_names))}
+    entries.sort(key=lambda e: (-e["probability"], standing.get(e["manager"], len(standing))))
     return {"season": current_year, "visible": True, "current_week": current_week,
             "status_method": status_method, **sim_info, "managers": entries}
+
+
+def compute_playoff_paths(all_games, roster_names):
+    """Playoff Paths for the Current Season page (see playoff_paths.py):
+    from the publication after Week 11 through the one after Week 13,
+    what every team still alive needs to make the top PLAYOFF_SPOTS, and
+    from the one after Week 12 what it needs to finish 1st or 2nd (a bye).
+    Exact over every win/loss combination of the remaining games, using
+    the validated remaining ESPN schedule. None outside those weeks, or if
+    the schedule can't be read."""
+    import playoff_paths
+    years = {g["year"] for g in all_games}
+    if not years:
+        return None
+    year = max(years)
+    season_games = [g for g in all_games if g["year"] == year and g["game_type"] == "Regular"]
+    if not season_games or any(g["year"] == year and g["game_type"] != "Regular" for g in all_games):
+        return None
+    week = max(_week_sort_key(g["week"]) for g in season_games)
+    if week < playoff_paths.FIRST_PATHS_WEEK or week >= REGULAR_SEASON_GAMES:
+        return None
+    standings = rank_season_games(season_games, roster_names)
+    played = {r["manager"]: r["wins"] + r["losses"] + r["ties"] for r in standings}
+    schedule = load_remaining_schedule(played.keys(), played, year, week)
+    if not schedule:
+        return None
+    weeks = list(range(week + 1, REGULAR_SEASON_GAMES + 1))
+    playoffs = playoff_paths.build(season_games, standings, schedule, weeks, PLAYOFF_SPOTS)
+    if playoffs is None:
+        return None
+    bye = (playoff_paths.build(season_games, standings, schedule, weeks, playoff_paths.BYE_SPOTS)
+           if week >= playoff_paths.FIRST_BYE_WEEK else None)
+    return {"season": year, "week": week, "playoff_spots": PLAYOFF_SPOTS,
+            "bye_spots": playoff_paths.BYE_SPOTS, "playoffs": playoffs, "bye": bye}
 
 
 def compute_h2h_summary(all_games, roster_names):
@@ -3296,6 +3405,16 @@ def main():
     stats["playoff_probabilities"] = compute_playoff_probabilities(
         stats["games"], roster_names, stats["playoff_probability_model"]
     )
+    # Playoff Paths (after Weeks 11-13). Never allowed to stop the update.
+    try:
+        stats["playoff_paths"] = compute_playoff_paths(stats["games"], roster_names)
+        pp_ = stats["playoff_paths"]
+        print("Playoff Paths: " + (f"after Week {pp_['week']}, {len(pp_['playoffs'])} teams alive"
+                                   + (f", {len(pp_['bye'])} alive for a bye" if pp_["bye"] else "")
+                                   if pp_ else "not shown this week."))
+    except Exception as e:
+        print(f"WARNING: Playoff Paths failed ({e!r}); section hidden this week.")
+        stats["playoff_paths"] = None
     new_pp = stats["playoff_probabilities"] or {}
     new_key = (new_pp.get("season"), new_pp.get("current_week"))
     old_key = (old_pp.get("season"), old_pp.get("current_week"))
