@@ -9,8 +9,9 @@ regular-season games is played out (2^games: 18 games after Week 11 is
 262,144) and ranked with the same rules as rank_season_games() in
 ingest_csv.py: win %, then a tied group is sorted by pure pairwise
 head-to-head among only the tied teams, and if any pair in the group is
-undetermined (never played, or split) or the head-to-head win counts
-don't give a strict order, the whole group goes to total points. Points
+undetermined (never played, or split), the head-to-head win counts
+don't give a strict order, or (3+ teams) the pairs haven't all met the
+same number of times, the whole group goes to total points. Points
 for games not yet played are unknown, so a combination where a team's
 fate rests on a points tiebreaker counts as "points", neither in nor out.
 
@@ -71,6 +72,16 @@ def enumerate_statuses(season_games, managers, games, spots, ties=None):
     n = len(managers)
     wins = [0] * n
     h2h = [[0] * n for _ in range(n)]
+    # Meetings per pair, this season plus the games left (ties count):
+    # a 3+-way tie skips head-to-head unless every pair met equally often.
+    met = [[0] * n for _ in range(n)]
+    for g in season_games:
+        a, b = idx[g["away_manager"]], idx[g["home_manager"]]
+        met[a][b] += 1
+        met[b][a] += 1
+    for a, b in games:
+        met[a][b] += 1
+        met[b][a] += 1
     for g in season_games:
         if g["tie"]:
             continue
@@ -98,7 +109,7 @@ def enumerate_statuses(season_games, managers, games, spots, ties=None):
                 for m in group:
                     statuses[m][c] = 1
             else:
-                undetermined = False
+                undetermined = size > 2 and len({met[p][q] for p, q in combinations(group, 2)}) > 1
                 beat = {m: 0 for m in group}
                 for p, q in combinations(group, 2):
                     if h[p][q] > h[q][p]:
