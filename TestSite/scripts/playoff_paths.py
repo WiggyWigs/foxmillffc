@@ -27,8 +27,9 @@ tiebreaker (every other game counted as a coin flip), and who to cheer
 for this week (and, with one week left, every total-points tiebreaker it
 can end up in: who's tied, for how many spots, how likely, and every
 tied team's points going in): for each of the coming week's games it isn't playing in,
-the winner that leaves it the better chance of being in without a
-tiebreaker. That chance weights every combination by how likely it is
+the winner that leaves it the better chance of making it, with any
+total-points tiebreaker settled on the points so far. That chance
+weights every combination by how likely it is
 (each game's odds from the two teams' breakdown win % so far), so when
 two teams it needs to lose play each other, the pick accounts for both
 teams' later games and how tough they are.
@@ -165,17 +166,29 @@ def combo_weights(probs):
     return weights
 
 
-def cheering(m, managers, st, games, game_weeks, probs, weights):
+def cheering(m, managers, st, games, game_weeks, probs, weights, points, ties):
     """[{for, against, swing}] for this coming week's games team m isn't
-    in: the winner that leaves m the better chance of being in without a
-    tiebreaker, biggest swing first. Games within NEAR_TIE are left out."""
+    in: the winner that leaves m the better chance of making it, biggest
+    swing first. Games within NEAR_TIE are left out. A total-points
+    tiebreaker counts as settled on the points so far (m is in if it's
+    among the top `spots left` of the tied group by points), not as a
+    miss: a 40-point lead over a team it might tie is real information,
+    and counting every tiebreaker as a miss cheered for the wrong side."""
     week = min(game_weeks)
+
+    def made_it(c):
+        if st[c] != 2:
+            return st[c] == 1
+        group, seats = ties[c]
+        return sorted(group, key=lambda t: -points[t]).index(m) < seats
+
+    made = [weights[c] if made_it(c) else 0.0 for c in range(len(weights))]
     out = []
     for i, (a, b) in enumerate(games):
         if game_weeks[i] != week or m in (a, b):
             continue
-        a_in = sum(w for c, w in enumerate(weights) if st[c] == 1 and (c >> i) & 1) / probs[i]
-        b_in = sum(w for c, w in enumerate(weights) if st[c] == 1 and not (c >> i) & 1) / (1 - probs[i])
+        a_in = sum(w for c, w in enumerate(made) if (c >> i) & 1) / probs[i]
+        b_in = sum(w for c, w in enumerate(made) if not (c >> i) & 1) / (1 - probs[i])
         if abs(a_in - b_in) < NEAR_TIE:
             continue
         win, lose = (a, b) if a_in > b_in else (b, a)
@@ -272,7 +285,7 @@ def describe(group, own):
 
 
 def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
-               probs=None, weights=None, points=None, ties=None, drawn=None):
+               probs=None, weights=None, points=None, ties=None, drawn=None, last_week=False):
     """Write-up for one team (index m), or None if every combination has
     it out."""
     st = statuses[m]
@@ -370,10 +383,10 @@ def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
         "in_share": round(counts[1] / total, 4),
         "lines": [{"when": w, "text": t, "kind": k} for _, _, w, t, k in lines],
         "key_game": key_game,
-        "cheering": (cheering(m, managers, st, games, game_weeks, probs, weights)
+        "cheering": (cheering(m, managers, st, games, game_weeks, probs, weights, points, ties)
                      if weights and status != "clinched" else []),
         "tiebreakers": (tiebreakers(m, managers, st, games, wins, losses, drawn, points, weights, ties)
-                        if ties and status != "clinched" else []),
+                        if ties and last_week and status != "clinched" else []),
     }
 
 
@@ -391,8 +404,10 @@ def build(season_games, standings, remaining, remaining_weeks, spots):
             game_weeks.append(wk)
     if not games or len(games) > MAX_GAMES:
         return None
-    # With one week left, also spell out every total-points tiebreaker.
-    ties = {} if len(set(game_weeks)) == 1 else None
+    # Every total-points tiebreaker, for Cheering (settled on points so
+    # far) and, with one week left, spelled out on the page.
+    ties = {}
+    last_week = len(set(game_weeks)) == 1
     statuses, wins = enumerate_statuses(season_games, managers, games, spots, ties)
     losses = [row["losses"] for row in standings]
     points = [0.0] * len(managers)
@@ -406,7 +421,7 @@ def build(season_games, standings, remaining, remaining_weeks, spots):
     out = []
     for m in range(len(managers)):
         tp = team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
-                        probs, weights, points, ties, drawn)
+                        probs, weights, points, ties, drawn, last_week)
         if tp:
             out.append(tp)
     return out
