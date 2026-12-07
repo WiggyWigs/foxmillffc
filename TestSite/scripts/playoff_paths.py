@@ -228,6 +228,8 @@ def describe(group, own):
     "Beat X + 1 more win", "1 win, over X or Y", ... joined by "; or "."""
     k = len(own)
     allp = {frozenset(s) for c in range(k + 1) for s in combinations(own, c)}
+    if set(group) == allp:
+        return "Any result"  # every own result ends the same way
     cands = []
     for c in range(k + 1):
         exact = {p for p in allp if len(p) == c}
