@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-01",
+  "last_updated": "2026-12-07",
   "games": [
     {
       "year": 2023,
@@ -5427,639 +5427,77 @@
     }
   ],
   "managers": {
-    "Greg Wigton": {
+    "Erik Servinsky": {
       "seasons": {
         "2023": {
-          "regular_wins": 11,
-          "regular_losses": 3,
-          "regular_ties": 0,
-          "playoff_wins": 2,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1730.1799999999998,
-          "points_for_total": 2017.1999999999998,
-          "points_against": 1595.4400000000003,
-          "made_playoffs": true,
-          "playoff_finish": "Champion",
-          "champion": true,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2024": {
-          "regular_wins": 5,
-          "regular_losses": 9,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1641.7599999999998,
-          "points_for_total": 1641.7599999999998,
-          "points_against": 1612.14,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 10,
-          "regular_losses": 4,
+          "regular_wins": 9,
+          "regular_losses": 5,
           "regular_ties": 0,
           "playoff_wins": 1,
           "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1680.82,
-          "points_for_total": 1916.92,
-          "points_against": 1702.68,
+          "points_for_regular": 1457.62,
+          "points_for_total": 1729.4399999999998,
+          "points_against": 1689.2800000000002,
           "made_playoffs": true,
           "playoff_finish": "Runner-up",
           "champion": false,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2026": {
-          "regular_wins": 6,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1343.74,
-          "points_for_total": 1343.74,
-          "points_against": 1452.3999999999999,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
           "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 1
-        }
-      },
-      "career": {
-        "regular_wins": 26,
-        "regular_losses": 16,
-        "regular_ties": 0,
-        "playoff_wins": 3,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.619,
-        "playoff_win_pct": 0.75,
-        "seasons_played": 3,
-        "championships": 1,
-        "playoff_appearances": 2,
-        "points_titles": 2,
-        "runner_ups": 1,
-        "weekly_high_scores": 8,
-        "weekly_low_scores": 0,
-        "manager_score_index": 4.1285
-      }
-    },
-    "Carl Bruce": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1627.4600000000003,
-          "points_for_total": 1729.6200000000003,
-          "points_against": 1647.0800000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 0
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
         },
         "2024": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 3,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1699.6,
-          "points_for_total": 2164.2200000000003,
-          "points_against": 1888.6800000000003,
-          "made_playoffs": true,
-          "playoff_finish": "Champion",
-          "champion": true,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
           "regular_wins": 4,
           "regular_losses": 10,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1324.9,
-          "points_for_total": 1324.9,
-          "points_against": 1455.34,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 4
-        },
-        "2026": {
-          "regular_wins": 7,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1396.9599999999998,
-          "points_for_total": 1396.9599999999998,
-          "points_against": 1227.26,
+          "points_for_regular": 1438.0200000000002,
+          "points_for_total": 1438.0200000000002,
+          "points_against": 1500.46,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
           "weekly_low_scores": 0
-        }
-      },
-      "career": {
-        "regular_wins": 22,
-        "regular_losses": 20,
-        "regular_ties": 0,
-        "playoff_wins": 3,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.5238,
-        "playoff_win_pct": 0.75,
-        "seasons_played": 3,
-        "championships": 1,
-        "playoff_appearances": 2,
-        "points_titles": 1,
-        "runner_ups": 0,
-        "weekly_high_scores": 6,
-        "weekly_low_scores": 4,
-        "manager_score_index": 3.4857
-      }
-    },
-    "Jay Nelson": {
-      "seasons": {
-        "2023": {
+        },
+        "2025": {
           "regular_wins": 8,
           "regular_losses": 6,
           "regular_ties": 0,
           "playoff_wins": 1,
           "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1554.94,
-          "points_for_total": 1834.54,
-          "points_against": 1748.94,
+          "points_for_regular": 1618.16,
+          "points_for_total": 1836.68,
+          "points_against": 1602.5999999999997,
           "made_playoffs": true,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 0
-        },
-        "2024": {
-          "regular_wins": 8,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1460.8400000000001,
-          "points_for_total": 1541.18,
-          "points_against": 1584.4199999999998,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 1,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1601.8799999999999,
-          "points_for_total": 1896.2799999999997,
-          "points_against": 1735.68,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 0
-        },
-        "2026": {
-          "regular_wins": 6,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1328.16,
-          "points_for_total": 1328.16,
-          "points_against": 1309.96,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
+          "weekly_high_scores": 4,
           "weekly_low_scores": 1
         }
       },
       "career": {
-        "regular_wins": 26,
-        "regular_losses": 16,
-        "regular_ties": 0,
-        "playoff_wins": 2,
-        "playoff_losses": 3,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.619,
-        "playoff_win_pct": 0.4,
-        "seasons_played": 3,
-        "championships": 0,
-        "playoff_appearances": 3,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 1,
-        "weekly_low_scores": 0,
-        "manager_score_index": 3.2485
-      }
-    },
-    "Andrew Williams": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1324.7399999999998,
-          "points_for_total": 1324.7399999999998,
-          "points_against": 1590.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 4
-        }
-      },
-      "career": {
-        "regular_wins": 4,
-        "regular_losses": 10,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.2857,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 1,
-        "championships": 0,
-        "playoff_appearances": 0,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 1,
-        "weekly_low_scores": 4,
-        "manager_score_index": 0.4285
-      }
-    },
-    "Blake Pratt": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 5,
-          "regular_losses": 9,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1410.6800000000003,
-          "points_for_total": 1410.6800000000003,
-          "points_against": 1593.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1664.3999999999999,
-          "points_for_total": 1784.9799999999998,
-          "points_against": 1543.9800000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 12,
-          "regular_losses": 2,
-          "regular_ties": 0,
-          "playoff_wins": 2,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1636.3399999999997,
-          "points_for_total": 1892.0799999999997,
-          "points_against": 1523.5000000000002,
-          "made_playoffs": true,
-          "playoff_finish": "Champion",
-          "champion": true,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2026": {
-          "regular_wins": 9,
-          "regular_losses": 3,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1474.16,
-          "points_for_total": 1474.16,
-          "points_against": 1222.18,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        }
-      },
-      "career": {
-        "regular_wins": 26,
-        "regular_losses": 16,
-        "regular_ties": 0,
-        "playoff_wins": 2,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.619,
-        "playoff_win_pct": 0.6667,
-        "seasons_played": 3,
-        "championships": 1,
-        "playoff_appearances": 2,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 6,
-        "weekly_low_scores": 1,
-        "manager_score_index": 3.2285
-      }
-    },
-    "Jason Carlton": {
-      "seasons": {
-        "2024": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1538.3600000000001,
-          "points_for_total": 1645.5200000000002,
-          "points_against": 1560.6599999999999,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1356.04,
-          "points_for_total": 1448.84,
-          "points_against": 1535.92,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 1
-        },
-        "2026": {
-          "regular_wins": 3,
-          "regular_losses": 9,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1187.3000000000002,
-          "points_for_total": 1187.3000000000002,
-          "points_against": 1390.0199999999998,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        }
-      },
-      "career": {
-        "regular_wins": 19,
-        "regular_losses": 9,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 2,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.6786,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 2,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 2,
-        "weekly_low_scores": 1,
-        "manager_score_index": 3.0179
-      }
-    },
-    "Brian Kleinhenz": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 6,
-          "regular_losses": 7,
-          "regular_ties": 1,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1436.38,
-          "points_for_total": 1436.38,
-          "points_against": 1331.8799999999999,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1565.2199999999998,
-          "points_for_total": 1675.36,
-          "points_against": 1499.5200000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 7,
-          "regular_losses": 7,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1286.3,
-          "points_for_total": 1286.3,
-          "points_against": 1426.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 3
-        },
-        "2026": {
-          "regular_wins": 6,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1333.2199999999998,
-          "points_for_total": 1333.2199999999998,
-          "points_against": 1214.7399999999998,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 0
-        }
-      },
-      "career": {
-        "regular_wins": 23,
-        "regular_losses": 18,
-        "regular_ties": 1,
-        "playoff_wins": 0,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.5476,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 3,
-        "championships": 0,
-        "playoff_appearances": 1,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 4,
-        "weekly_low_scores": 4,
-        "manager_score_index": 1.4881
-      }
-    },
-    "Josh Davis": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 6,
-          "regular_losses": 8,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1457.24,
-          "points_for_total": 1457.24,
-          "points_against": 1560.7999999999997,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        },
-        "2024": {
-          "regular_wins": 1,
-          "regular_losses": 13,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1076.58,
-          "points_for_total": 1076.58,
-          "points_against": 1566.5000000000002,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 8
-        },
-        "2026": {
-          "regular_wins": 7,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1287.0600000000002,
-          "points_for_total": 1287.0600000000002,
-          "points_against": 1244.9399999999998,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 1
-        }
-      },
-      "career": {
-        "regular_wins": 7,
+        "regular_wins": 21,
         "regular_losses": 21,
         "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
+        "playoff_wins": 2,
+        "playoff_losses": 2,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.25,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
+        "regular_season_win_pct": 0.5,
+        "playoff_win_pct": 0.5,
+        "seasons_played": 3,
         "championships": 0,
-        "playoff_appearances": 0,
+        "playoff_appearances": 2,
         "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 0,
-        "weekly_low_scores": 10,
-        "manager_score_index": 0.375
+        "runner_ups": 1,
+        "weekly_high_scores": 4,
+        "weekly_low_scores": 3,
+        "manager_score_index": 2.65
       }
     },
     "Brian Harris": {
@@ -6152,97 +5590,187 @@
         "manager_score_index": 1.3453
       }
     },
-    "Daniel Bahamonde": {
+    "Brian Kleinhenz": {
       "seasons": {
         "2023": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
+          "regular_wins": 6,
+          "regular_losses": 7,
+          "regular_ties": 1,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1346.36,
-          "points_for_total": 1346.36,
-          "points_against": 1594.1999999999996,
+          "points_for_regular": 1436.38,
+          "points_for_total": 1436.38,
+          "points_against": 1331.8799999999999,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 1,
-          "weekly_low_scores": 2
+          "weekly_low_scores": 1
         },
         "2024": {
-          "regular_wins": 8,
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1565.2199999999998,
+          "points_for_total": 1675.36,
+          "points_against": 1499.5200000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 7,
+          "regular_losses": 7,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1286.3,
+          "points_for_total": 1286.3,
+          "points_against": 1426.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 3
+        },
+        "2026": {
+          "regular_wins": 6,
           "regular_losses": 6,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1448.12,
-          "points_for_total": 1448.12,
-          "points_against": 1527.7,
+          "points_for_regular": 1333.2199999999998,
+          "points_for_total": 1333.2199999999998,
+          "points_against": 1214.7399999999998,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 2
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 23,
+        "regular_losses": 18,
+        "regular_ties": 1,
+        "playoff_wins": 0,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5476,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 3,
+        "championships": 0,
+        "playoff_appearances": 1,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 4,
+        "weekly_low_scores": 4,
+        "manager_score_index": 1.4881
+      }
+    },
+    "Greg Wigton": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 11,
+          "regular_losses": 3,
+          "regular_ties": 0,
+          "playoff_wins": 2,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1730.1799999999998,
+          "points_for_total": 2017.1999999999998,
+          "points_against": 1595.4400000000003,
+          "made_playoffs": true,
+          "playoff_finish": "Champion",
+          "champion": true,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
         },
-        "2025": {
-          "regular_wins": 3,
-          "regular_losses": 11,
+        "2024": {
+          "regular_wins": 5,
+          "regular_losses": 9,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1313.74,
-          "points_for_total": 1313.74,
-          "points_against": 1469.2800000000002,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        },
-        "2026": {
-          "regular_wins": 8,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1421.1999999999998,
-          "points_for_total": 1421.1999999999998,
-          "points_against": 1242.24,
+          "points_for_regular": 1641.7599999999998,
+          "points_for_total": 1641.7599999999998,
+          "points_against": 1612.14,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 2,
           "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 1,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1680.82,
+          "points_for_total": 1916.92,
+          "points_against": 1702.68,
+          "made_playoffs": true,
+          "playoff_finish": "Runner-up",
+          "champion": false,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2026": {
+          "regular_wins": 6,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1343.74,
+          "points_for_total": 1343.74,
+          "points_against": 1452.3999999999999,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 1
         }
       },
       "career": {
-        "regular_wins": 15,
-        "regular_losses": 27,
+        "regular_wins": 26,
+        "regular_losses": 16,
         "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
+        "playoff_wins": 3,
+        "playoff_losses": 1,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.3571,
-        "playoff_win_pct": 0.0,
+        "regular_season_win_pct": 0.619,
+        "playoff_win_pct": 0.75,
         "seasons_played": 3,
-        "championships": 0,
-        "playoff_appearances": 0,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 1,
-        "weekly_low_scores": 6,
-        "manager_score_index": 0.5356
+        "championships": 1,
+        "playoff_appearances": 2,
+        "points_titles": 2,
+        "runner_ups": 1,
+        "weekly_high_scores": 8,
+        "weekly_low_scores": 0,
+        "manager_score_index": 4.1285
       }
     },
-    "Eddie McCumiskey": {
+    "Jay Nelson": {
       "seasons": {
         "2023": {
           "regular_wins": 8,
@@ -6251,85 +5779,85 @@
           "playoff_wins": 1,
           "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1581.44,
-          "points_for_total": 1776.3000000000002,
-          "points_against": 1708.92,
+          "points_for_regular": 1554.94,
+          "points_for_total": 1834.54,
+          "points_against": 1748.94,
           "made_playoffs": true,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 1
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 0
         },
         "2024": {
-          "regular_wins": 10,
-          "regular_losses": 4,
+          "regular_wins": 8,
+          "regular_losses": 6,
           "regular_ties": 0,
-          "playoff_wins": 2,
+          "playoff_wins": 0,
           "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1463.54,
-          "points_for_total": 1811.18,
-          "points_against": 1767.0,
+          "points_for_regular": 1460.8400000000001,
+          "points_for_total": 1541.18,
+          "points_against": 1584.4199999999998,
           "made_playoffs": true,
-          "playoff_finish": "Runner-up",
+          "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
           "weekly_low_scores": 0
         },
         "2025": {
-          "regular_wins": 4,
-          "regular_losses": 10,
+          "regular_wins": 10,
+          "regular_losses": 4,
           "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
+          "playoff_wins": 1,
+          "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1435.84,
-          "points_for_total": 1435.84,
-          "points_against": 1618.16,
-          "made_playoffs": false,
+          "points_for_regular": 1601.8799999999999,
+          "points_for_total": 1896.2799999999997,
+          "points_against": 1735.68,
+          "made_playoffs": true,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 1
+          "weekly_low_scores": 0
         },
         "2026": {
-          "regular_wins": 8,
-          "regular_losses": 4,
+          "regular_wins": 6,
+          "regular_losses": 6,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1384.02,
-          "points_for_total": 1384.02,
-          "points_against": 1345.88,
+          "points_for_regular": 1328.16,
+          "points_for_total": 1328.16,
+          "points_against": 1309.96,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
-          "weekly_high_scores": 3,
+          "weekly_high_scores": 1,
           "weekly_low_scores": 1
         }
       },
       "career": {
-        "regular_wins": 22,
-        "regular_losses": 20,
+        "regular_wins": 26,
+        "regular_losses": 16,
         "regular_ties": 0,
-        "playoff_wins": 3,
-        "playoff_losses": 2,
+        "playoff_wins": 2,
+        "playoff_losses": 3,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.5238,
-        "playoff_win_pct": 0.6,
+        "regular_season_win_pct": 0.619,
+        "playoff_win_pct": 0.4,
         "seasons_played": 3,
         "championships": 0,
-        "playoff_appearances": 2,
+        "playoff_appearances": 3,
         "points_titles": 0,
-        "runner_ups": 1,
-        "weekly_high_scores": 3,
-        "weekly_low_scores": 2,
-        "manager_score_index": 2.7657
+        "runner_ups": 0,
+        "weekly_high_scores": 1,
+        "weekly_low_scores": 0,
+        "manager_score_index": 3.2485
       }
     },
     "John Schauder": {
@@ -6422,77 +5950,257 @@
         "manager_score_index": 0.5
       }
     },
-    "Erik Servinsky": {
+    "Blake Pratt": {
       "seasons": {
         "2023": {
-          "regular_wins": 9,
-          "regular_losses": 5,
+          "regular_wins": 5,
+          "regular_losses": 9,
           "regular_ties": 0,
-          "playoff_wins": 1,
-          "playoff_losses": 1,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1457.62,
-          "points_for_total": 1729.4399999999998,
-          "points_against": 1689.2800000000002,
-          "made_playoffs": true,
-          "playoff_finish": "Runner-up",
+          "points_for_regular": 1410.6800000000003,
+          "points_for_total": 1410.6800000000003,
+          "points_against": 1593.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 2
+          "weekly_low_scores": 1
         },
         "2024": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1664.3999999999999,
+          "points_for_total": 1784.9799999999998,
+          "points_against": 1543.9800000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 12,
+          "regular_losses": 2,
+          "regular_ties": 0,
+          "playoff_wins": 2,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1636.3399999999997,
+          "points_for_total": 1892.0799999999997,
+          "points_against": 1523.5000000000002,
+          "made_playoffs": true,
+          "playoff_finish": "Champion",
+          "champion": true,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2026": {
+          "regular_wins": 9,
+          "regular_losses": 3,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1474.16,
+          "points_for_total": 1474.16,
+          "points_against": 1222.18,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 26,
+        "regular_losses": 16,
+        "regular_ties": 0,
+        "playoff_wins": 2,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.619,
+        "playoff_win_pct": 0.6667,
+        "seasons_played": 3,
+        "championships": 1,
+        "playoff_appearances": 2,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 6,
+        "weekly_low_scores": 1,
+        "manager_score_index": 3.2285
+      }
+    },
+    "Daniel Bahamonde": {
+      "seasons": {
+        "2023": {
           "regular_wins": 4,
           "regular_losses": 10,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1438.0200000000002,
-          "points_for_total": 1438.0200000000002,
-          "points_against": 1500.46,
+          "points_for_regular": 1346.36,
+          "points_for_total": 1346.36,
+          "points_against": 1594.1999999999996,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 2
+        },
+        "2024": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1448.12,
+          "points_for_total": 1448.12,
+          "points_against": 1527.7,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 0
+          "weekly_low_scores": 2
         },
         "2025": {
-          "regular_wins": 8,
-          "regular_losses": 6,
+          "regular_wins": 3,
+          "regular_losses": 11,
           "regular_ties": 0,
-          "playoff_wins": 1,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1313.74,
+          "points_for_total": 1313.74,
+          "points_against": 1469.2800000000002,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
+        },
+        "2026": {
+          "regular_wins": 8,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1421.1999999999998,
+          "points_for_total": 1421.1999999999998,
+          "points_against": 1242.24,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 15,
+        "regular_losses": 27,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.3571,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 3,
+        "championships": 0,
+        "playoff_appearances": 0,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 1,
+        "weekly_low_scores": 6,
+        "manager_score_index": 0.5356
+      }
+    },
+    "Jason Carlton": {
+      "seasons": {
+        "2024": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
           "playoff_losses": 1,
           "playoff_ties": 0,
-          "points_for_regular": 1618.16,
-          "points_for_total": 1836.68,
-          "points_against": 1602.5999999999997,
+          "points_for_regular": 1538.3600000000001,
+          "points_for_total": 1645.5200000000002,
+          "points_against": 1560.6599999999999,
           "made_playoffs": true,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
-          "weekly_high_scores": 4,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1356.04,
+          "points_for_total": 1448.84,
+          "points_against": 1535.92,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
           "weekly_low_scores": 1
+        },
+        "2026": {
+          "regular_wins": 3,
+          "regular_losses": 9,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1187.3000000000002,
+          "points_for_total": 1187.3000000000002,
+          "points_against": 1390.0199999999998,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
         }
       },
       "career": {
-        "regular_wins": 21,
-        "regular_losses": 21,
+        "regular_wins": 19,
+        "regular_losses": 9,
         "regular_ties": 0,
-        "playoff_wins": 2,
+        "playoff_wins": 0,
         "playoff_losses": 2,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.5,
-        "playoff_win_pct": 0.5,
-        "seasons_played": 3,
+        "regular_season_win_pct": 0.6786,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 2,
         "championships": 0,
         "playoff_appearances": 2,
         "points_titles": 0,
-        "runner_ups": 1,
-        "weekly_high_scores": 4,
-        "weekly_low_scores": 3,
-        "manager_score_index": 2.65
+        "runner_ups": 0,
+        "weekly_high_scores": 2,
+        "weekly_low_scores": 1,
+        "manager_score_index": 3.0179
       }
     },
     "Kevin Mallon": {
@@ -6549,6 +6257,298 @@
         "weekly_high_scores": 2,
         "weekly_low_scores": 0,
         "manager_score_index": 2.75
+      }
+    },
+    "Eddie McCumiskey": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 1,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1581.44,
+          "points_for_total": 1776.3000000000002,
+          "points_against": 1708.92,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 1
+        },
+        "2024": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 2,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1463.54,
+          "points_for_total": 1811.18,
+          "points_against": 1767.0,
+          "made_playoffs": true,
+          "playoff_finish": "Runner-up",
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1435.84,
+          "points_for_total": 1435.84,
+          "points_against": 1618.16,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 1
+        },
+        "2026": {
+          "regular_wins": 8,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1384.02,
+          "points_for_total": 1384.02,
+          "points_against": 1345.88,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 1
+        }
+      },
+      "career": {
+        "regular_wins": 22,
+        "regular_losses": 20,
+        "regular_ties": 0,
+        "playoff_wins": 3,
+        "playoff_losses": 2,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5238,
+        "playoff_win_pct": 0.6,
+        "seasons_played": 3,
+        "championships": 0,
+        "playoff_appearances": 2,
+        "points_titles": 0,
+        "runner_ups": 1,
+        "weekly_high_scores": 3,
+        "weekly_low_scores": 2,
+        "manager_score_index": 2.7657
+      }
+    },
+    "Carl Bruce": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1627.4600000000003,
+          "points_for_total": 1729.6200000000003,
+          "points_against": 1647.0800000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 0
+        },
+        "2024": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 3,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1699.6,
+          "points_for_total": 2164.2200000000003,
+          "points_against": 1888.6800000000003,
+          "made_playoffs": true,
+          "playoff_finish": "Champion",
+          "champion": true,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1324.9,
+          "points_for_total": 1324.9,
+          "points_against": 1455.34,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 4
+        },
+        "2026": {
+          "regular_wins": 7,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1396.9599999999998,
+          "points_for_total": 1396.9599999999998,
+          "points_against": 1227.26,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 22,
+        "regular_losses": 20,
+        "regular_ties": 0,
+        "playoff_wins": 3,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5238,
+        "playoff_win_pct": 0.75,
+        "seasons_played": 3,
+        "championships": 1,
+        "playoff_appearances": 2,
+        "points_titles": 1,
+        "runner_ups": 0,
+        "weekly_high_scores": 6,
+        "weekly_low_scores": 4,
+        "manager_score_index": 3.4857
+      }
+    },
+    "Josh Davis": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 6,
+          "regular_losses": 8,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1457.24,
+          "points_for_total": 1457.24,
+          "points_against": 1560.7999999999997,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
+        },
+        "2024": {
+          "regular_wins": 1,
+          "regular_losses": 13,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1076.58,
+          "points_for_total": 1076.58,
+          "points_against": 1566.5000000000002,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 8
+        },
+        "2026": {
+          "regular_wins": 7,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1287.0600000000002,
+          "points_for_total": 1287.0600000000002,
+          "points_against": 1244.9399999999998,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 1
+        }
+      },
+      "career": {
+        "regular_wins": 7,
+        "regular_losses": 21,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.25,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 0,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 0,
+        "weekly_low_scores": 10,
+        "manager_score_index": 0.375
+      }
+    },
+    "Andrew Williams": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1324.7399999999998,
+          "points_for_total": 1324.7399999999998,
+          "points_against": 1590.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 4
+        }
+      },
+      "career": {
+        "regular_wins": 4,
+        "regular_losses": 10,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.2857,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 1,
+        "championships": 0,
+        "playoff_appearances": 0,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 1,
+        "weekly_low_scores": 4,
+        "manager_score_index": 0.4285
       }
     }
   },
@@ -7980,27 +7980,6 @@
         ]
       },
       {
-        "manager": "Carl Bruce",
-        "win_streak": 0,
-        "loss_streak": 2,
-        "streak_games": [
-          {
-            "opponent": "Daniel Bahamonde",
-            "manager_score": 112.54,
-            "opponent_score": 113.86,
-            "year": 2026,
-            "week": "11"
-          },
-          {
-            "opponent": "Blake Pratt",
-            "manager_score": 101.82,
-            "opponent_score": 137.34,
-            "year": 2026,
-            "week": "12"
-          }
-        ]
-      },
-      {
         "manager": "Jay Nelson",
         "win_streak": 0,
         "loss_streak": 2,
@@ -8037,6 +8016,27 @@
             "opponent": "Josh Davis",
             "manager_score": 73.82,
             "opponent_score": 149.2,
+            "year": 2026,
+            "week": "12"
+          }
+        ]
+      },
+      {
+        "manager": "Carl Bruce",
+        "win_streak": 0,
+        "loss_streak": 2,
+        "streak_games": [
+          {
+            "opponent": "Daniel Bahamonde",
+            "manager_score": 112.54,
+            "opponent_score": 113.86,
+            "year": 2026,
+            "week": "11"
+          },
+          {
+            "opponent": "Blake Pratt",
+            "manager_score": 101.82,
+            "opponent_score": 137.34,
             "year": 2026,
             "week": "12"
           }
@@ -8108,6 +8108,16 @@
         "points_against": 1244.94
       },
       {
+        "manager": "Greg Wigton",
+        "team_name": "The Invisible Hand",
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "win_pct": 0.5,
+        "points_for": 1343.74,
+        "points_against": 1452.4
+      },
+      {
         "manager": "Brian Kleinhenz",
         "team_name": "Dream Crusher",
         "wins": 6,
@@ -8126,16 +8136,6 @@
         "win_pct": 0.5,
         "points_for": 1328.16,
         "points_against": 1309.96
-      },
-      {
-        "manager": "Greg Wigton",
-        "team_name": "The Invisible Hand",
-        "wins": 6,
-        "losses": 6,
-        "ties": 0,
-        "win_pct": 0.5,
-        "points_for": 1343.74,
-        "points_against": 1452.4
       },
       {
         "manager": "John Schauder",
@@ -8186,9 +8186,26 @@
     "selection_detail": {
       "manager": "Eddie McCumiskey"
     },
-    "narrative": "This week's flashback comes straight from the clinching game \u2014 Eddie McCumiskey's 116.84-point beatdown of Erik Servinsky's Steely McBeem didn't just win a Tuesday scoreboard, it punched Ready, Set, Hike Tua's ticket to the playoffs outright. A 24.14-point margin isn't a loss, it's Erik getting carved like the bird the week before \u2014 all dark meat, no legs to stand on, and leftovers he never touched again, closing the year 0-1 and watching the postseason from the kids' table while everyone else got pie. Eddie, meanwhile, rode the clinch into a 1-0 finish and a playoff run with actual pulse \u2014 stacking wins all the way to the championship game before finally running out of road and losing it. So one of these guys turned Thanksgiving week into a real feast. The other just got reminded why nobody trusts him to carve anything important."
+    "narrative": null
   },
-  "stat_of_the_week": null,
+  "stat_of_the_week": {
+    "reason": "win_out_6_6",
+    "value": 40.0,
+    "sample_size": 5,
+    "made_playoffs": 2,
+    "champions": 0,
+    "record_label": "6-6",
+    "this_year_teams": [
+      "Brian Kleinhenz",
+      "Greg Wigton",
+      "Jay Nelson"
+    ],
+    "narrative": "The historical chance of making the playoffs if you are 6-6 after Week 12. Since 2023, 5 teams have been 6-6 after Week 12, and 2 have made the playoffs. Teams that won their last two: 2 of 3 made it. Teams that lost even once: 0 of 2.",
+    "closing": "Based on history, only one of those teams will make the playoffs, who will it be?",
+    "expected_playoff_teams": 1,
+    "teams_label": "Managers that are 6-6 this year",
+    "footnote": "The bye race: since 2023, only 3 of 6 teams in the top two after Week 12 kept a first-round bye. At least one has lost it every season. This year's top two: Blake Pratt and Daniel Bahamonde."
+  },
   "stat_of_the_week_for": [
     2026,
     12
@@ -8450,10 +8467,8 @@
     "season": 2026,
     "visible": true,
     "current_week": 12,
-    "status_method": "exact",
-    "sim_weight": 0.95,
-    "sim_runs": 10000,
-    "weekly_spread": 21.3,
+    "status_method": "bound",
+    "sim_weight": 0,
     "managers": [
       {
         "manager": "Blake Pratt",
@@ -8464,9 +8479,19 @@
         "points_scored": 1474.16,
         "schedule_difficulty": 0.1061,
         "probability": 100.0,
-        "historical_probability": 100,
-        "simulated_probability": 100.0,
         "clinched": true,
+        "eliminated": false
+      },
+      {
+        "manager": "Carl Bruce",
+        "wins": 7,
+        "losses": 5,
+        "base_rate": 0.8333,
+        "basis": "exact (6 historical samples)",
+        "points_scored": 1396.96,
+        "schedule_difficulty": -0.053,
+        "probability": 92.3,
+        "clinched": false,
         "eliminated": false
       },
       {
@@ -8477,9 +8502,7 @@
         "basis": "win% fallback (54 historical samples)",
         "points_scored": 1421.2,
         "schedule_difficulty": 0.0606,
-        "probability": 99.0,
-        "historical_probability": 87.2,
-        "simulated_probability": 99.8,
+        "probability": 87.2,
         "clinched": false,
         "eliminated": false
       },
@@ -8491,37 +8514,7 @@
         "basis": "win% fallback (54 historical samples)",
         "points_scored": 1384.02,
         "schedule_difficulty": 0.0227,
-        "probability": 98.6,
-        "historical_probability": 83.2,
-        "simulated_probability": 99.4,
-        "clinched": false,
-        "eliminated": false
-      },
-      {
-        "manager": "Carl Bruce",
-        "wins": 7,
-        "losses": 5,
-        "base_rate": 0.8333,
-        "basis": "exact (6 historical samples)",
-        "points_scored": 1396.96,
-        "schedule_difficulty": -0.053,
-        "probability": 95.6,
-        "historical_probability": 92.3,
-        "simulated_probability": 95.8,
-        "clinched": false,
-        "eliminated": false
-      },
-      {
-        "manager": "Josh Davis",
-        "wins": 7,
-        "losses": 5,
-        "base_rate": 0.8333,
-        "basis": "exact (6 historical samples)",
-        "points_scored": 1287.06,
-        "schedule_difficulty": 0.1667,
-        "probability": 60.8,
-        "historical_probability": 76.3,
-        "simulated_probability": 60.0,
+        "probability": 83.2,
         "clinched": false,
         "eliminated": false
       },
@@ -8533,9 +8526,19 @@
         "basis": "exact (6 historical samples)",
         "points_scored": 1306.0,
         "schedule_difficulty": 0.053,
-        "probability": 59.4,
-        "historical_probability": 81.3,
-        "simulated_probability": 58.2,
+        "probability": 81.3,
+        "clinched": false,
+        "eliminated": false
+      },
+      {
+        "manager": "Josh Davis",
+        "wins": 7,
+        "losses": 5,
+        "base_rate": 0.8333,
+        "basis": "exact (6 historical samples)",
+        "points_scored": 1287.06,
+        "schedule_difficulty": 0.1667,
+        "probability": 76.3,
         "clinched": false,
         "eliminated": false
       },
@@ -8547,23 +8550,7 @@
         "basis": "exact (5 historical samples)",
         "points_scored": 1343.74,
         "schedule_difficulty": -0.0833,
-        "probability": 36.1,
-        "historical_probability": 41.5,
-        "simulated_probability": 35.8,
-        "clinched": false,
-        "eliminated": false
-      },
-      {
-        "manager": "Brian Kleinhenz",
-        "wins": 6,
-        "losses": 6,
-        "base_rate": 0.4,
-        "basis": "exact (5 historical samples)",
-        "points_scored": 1333.22,
-        "schedule_difficulty": 0.0076,
-        "probability": 30.7,
-        "historical_probability": 38.5,
-        "simulated_probability": 30.3,
+        "probability": 41.5,
         "clinched": false,
         "eliminated": false
       },
@@ -8575,25 +8562,21 @@
         "basis": "exact (5 historical samples)",
         "points_scored": 1328.16,
         "schedule_difficulty": -0.0455,
-        "probability": 21.6,
-        "historical_probability": 40.0,
-        "simulated_probability": 20.6,
+        "probability": 40.0,
         "clinched": false,
         "eliminated": false
       },
       {
-        "manager": "Jason Carlton",
-        "wins": 3,
-        "losses": 9,
-        "base_rate": 0.0,
-        "basis": "exact (4 historical samples)",
-        "points_scored": 1187.3,
-        "schedule_difficulty": -0.1136,
-        "probability": 0.0,
-        "historical_probability": 0,
-        "simulated_probability": 0.0,
+        "manager": "Brian Kleinhenz",
+        "wins": 6,
+        "losses": 6,
+        "base_rate": 0.4,
+        "basis": "exact (5 historical samples)",
+        "points_scored": 1333.22,
+        "schedule_difficulty": 0.0076,
+        "probability": 38.5,
         "clinched": false,
-        "eliminated": true
+        "eliminated": false
       },
       {
         "manager": "John Schauder",
@@ -8604,8 +8587,18 @@
         "points_scored": 1155.74,
         "schedule_difficulty": -0.0606,
         "probability": 0.0,
-        "historical_probability": 0,
-        "simulated_probability": 0.0,
+        "clinched": false,
+        "eliminated": true
+      },
+      {
+        "manager": "Jason Carlton",
+        "wins": 3,
+        "losses": 9,
+        "base_rate": 0.0,
+        "basis": "exact (4 historical samples)",
+        "points_scored": 1187.3,
+        "schedule_difficulty": -0.1136,
+        "probability": 0.0,
         "clinched": false,
         "eliminated": true
       },
@@ -8618,732 +8611,74 @@
         "points_scored": 979.74,
         "schedule_difficulty": -0.0606,
         "probability": 0.0,
-        "historical_probability": 0,
-        "simulated_probability": 0.0,
         "clinched": false,
         "eliminated": true
       }
     ]
   },
-  "playoff_paths": {
-    "season": 2026,
-    "week": 12,
-    "playoff_spots": 6,
-    "bye_spots": 2,
-    "playoffs": [
-      {
-        "manager": "Blake Pratt",
-        "rank": 1,
-        "record": "9-3",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Greg"
-          },
-          {
-            "week": 14,
-            "opponent": "Jay"
-          }
-        ],
-        "status": "clinched",
-        "in_share": 1.0,
-        "lines": [
-          {
-            "when": "Any win, or 1 win or fewer",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          }
-        ],
-        "key_game": null
-      },
-      {
-        "manager": "Daniel Bahamonde",
-        "rank": 2,
-        "record": "8-4",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Jay"
-          },
-          {
-            "week": 14,
-            "opponent": "Brian Kleinhenz"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.8789,
-        "lines": [
-          {
-            "when": "Any win",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "Lose out (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Josh, Brian Kleinhenz, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Jay",
-          "win_in": 1.0,
-          "lose_in": 0.7578,
-          "also": [
-            "Wk 14 vs Brian Kleinhenz"
-          ]
-        }
-      },
-      {
-        "manager": "Eddie McCumiskey",
-        "rank": 3,
-        "record": "8-4",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Brian Harris"
-          },
-          {
-            "week": 14,
-            "opponent": "John"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.9087,
-        "lines": [
-          {
-            "when": "Any win",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "Lose out (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Josh, Brian Kleinhenz, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers.",
-            "kind": "need"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Brian Harris",
-          "win_in": 1.0,
-          "lose_in": 0.8174,
-          "also": [
-            "Wk 14 vs John"
-          ]
-        }
-      },
-      {
-        "manager": "Brian Harris",
-        "rank": 4,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Eddie"
-          },
-          {
-            "week": 14,
-            "opponent": "Carl"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.5962,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "1 win (8-6)",
-            "text": "needs 3 of Carl, Josh, Brian Kleinhenz, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (7-7)",
-            "text": "needs 3 of Brian Kleinhenz, Jay, Greg to finish below 7 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          }
-        ],
-        "key_game": {
-          "week": 14,
-          "opponent": "Carl",
-          "win_in": 0.8711,
-          "lose_in": 0.3213,
-          "also": []
-        }
-      },
-      {
-        "manager": "Carl Bruce",
-        "rank": 5,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Kevin"
-          },
-          {
-            "week": 14,
-            "opponent": "Brian Harris"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.7104,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "1 win (8-6)",
-            "text": "needs 3 of Brian Harris, Josh, Brian Kleinhenz, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers.",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (7-7)",
-            "text": "needs 3 of Brian Kleinhenz, Jay, Greg to finish below 7 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          }
-        ],
-        "key_game": {
-          "week": 14,
-          "opponent": "Brian Harris",
-          "win_in": 0.8652,
-          "lose_in": 0.5557,
-          "also": []
-        }
-      },
-      {
-        "manager": "Josh Davis",
-        "rank": 6,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Brian Kleinhenz"
-          },
-          {
-            "week": 14,
-            "opponent": "Jason"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.5693,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "1 win, over Brian Kleinhenz (8-6)",
-            "text": "needs 2 of Brian Harris, Carl, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Jason (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Brian Kleinhenz, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (7-7)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Brian Kleinhenz",
-          "win_in": 0.8779,
-          "lose_in": 0.2607,
-          "also": []
-        }
-      },
-      {
-        "manager": "Brian Kleinhenz",
-        "rank": 7,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Josh"
-          },
-          {
-            "week": 14,
-            "opponent": "Daniel"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.1787,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Josh, Jay, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers.",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Josh (7-7)",
-            "text": "needs 3 of Jay, Greg to finish below 7 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Daniel (7-7)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "Lose out (6-8)",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Josh",
-          "win_in": 0.3574,
-          "lose_in": 0.0,
-          "also": []
-        }
-      },
-      {
-        "manager": "Jay Nelson",
-        "rank": 8,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Daniel"
-          },
-          {
-            "week": 14,
-            "opponent": "Blake"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.1289,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Josh, Brian Kleinhenz, Greg to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win (7-7)",
-            "text": "needs 3 of Brian Kleinhenz, Greg to finish below 7 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (6-8)",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Daniel",
-          "win_in": 0.2344,
-          "lose_in": 0.0234,
-          "also": [
-            "Wk 14 vs Blake"
-          ]
-        }
-      },
-      {
-        "manager": "Greg Wigton",
-        "rank": 9,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Blake"
-          },
-          {
-            "week": 14,
-            "opponent": "Kevin"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.126,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "needs 3 of Brian Harris, Carl, Josh, Brian Kleinhenz, Jay to finish below 8 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win (7-7)",
-            "text": "needs 3 of Brian Kleinhenz, Jay to finish below 7 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (6-8)",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Blake",
-          "win_in": 0.2402,
-          "lose_in": 0.0117,
-          "also": [
-            "Wk 14 vs Kevin"
-          ]
-        }
-      }
-    ],
-    "bye": [
-      {
-        "manager": "Blake Pratt",
-        "rank": 1,
-        "record": "9-3",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Greg"
-          },
-          {
-            "week": 14,
-            "opponent": "Jay"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.8662,
-        "lines": [
-          {
-            "when": "Any win",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "Lose out (9-5)",
-            "text": "needs 4 of Daniel, Eddie, Brian Harris, Carl, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Greg",
-          "win_in": 1.0,
-          "lose_in": 0.7324,
-          "also": [
-            "Wk 14 vs Jay"
-          ]
-        }
-      },
-      {
-        "manager": "Daniel Bahamonde",
-        "rank": 2,
-        "record": "8-4",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Jay"
-          },
-          {
-            "week": 14,
-            "opponent": "Brian Kleinhenz"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.4551,
-        "lines": [
-          {
-            "when": "Win out (10-4)",
-            "text": "CLINCHED.",
-            "kind": "clinch"
-          },
-          {
-            "when": "1 win (9-5)",
-            "text": "needs 4 of Eddie, Brian Harris, Carl, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Jay",
-          "win_in": 0.7051,
-          "lose_in": 0.2051,
-          "also": [
-            "Wk 14 vs Brian Kleinhenz"
-          ]
-        }
-      },
-      {
-        "manager": "Eddie McCumiskey",
-        "rank": 3,
-        "record": "8-4",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Brian Harris"
-          },
-          {
-            "week": 14,
-            "opponent": "John"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.2676,
-        "lines": [
-          {
-            "when": "Win out (10-4)",
-            "text": "needs 1 of Blake, Daniel to finish below 10 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Brian Harris (9-5)",
-            "text": "needs 3 of Daniel, Carl, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over John (9-5)",
-            "text": "needs 4 of Daniel, Brian Harris, Carl, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "Lose out (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Brian Harris",
-          "win_in": 0.4941,
-          "lose_in": 0.041,
-          "also": []
-        }
-      },
-      {
-        "manager": "Brian Harris",
-        "rank": 4,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Eddie"
-          },
-          {
-            "week": 14,
-            "opponent": "Carl"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.0879,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "needs 3 of Daniel, Eddie, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Eddie (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "1 win, over Carl, or lose out",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Eddie",
-          "win_in": 0.1758,
-          "lose_in": 0.0,
-          "also": [
-            "Wk 14 vs Carl"
-          ]
-        }
-      },
-      {
-        "manager": "Carl Bruce",
-        "rank": 5,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Kevin"
-          },
-          {
-            "week": 14,
-            "opponent": "Brian Harris"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.0146,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "needs 3 of Daniel, Eddie, Josh to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win, over Brian Harris (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "1 win, over Kevin, or lose out",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Kevin",
-          "win_in": 0.0293,
-          "lose_in": 0.0,
-          "also": [
-            "Wk 14 vs Brian Harris"
-          ]
-        }
-      },
-      {
-        "manager": "Josh Davis",
-        "rank": 6,
-        "record": "7-5",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Brian Kleinhenz"
-          },
-          {
-            "week": 14,
-            "opponent": "Jason"
-          }
-        ],
-        "status": "alive",
-        "in_share": 0.0273,
-        "lines": [
-          {
-            "when": "Win out (9-5)",
-            "text": "needs 4 of Daniel, Eddie, Brian Harris, Carl to finish below 9 wins. Otherwise it comes down to tiebreakers (or they're out).",
-            "kind": "need"
-          },
-          {
-            "when": "1 win (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "Lose out (7-7)",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": {
-          "week": 13,
-          "opponent": "Brian Kleinhenz",
-          "win_in": 0.0547,
-          "lose_in": 0.0,
-          "also": [
-            "Wk 14 vs Jason"
-          ]
-        }
-      },
-      {
-        "manager": "Brian Kleinhenz",
-        "rank": 7,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Josh"
-          },
-          {
-            "week": 14,
-            "opponent": "Daniel"
-          }
-        ],
-        "status": "points_only",
-        "in_share": 0.0,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "1 win or fewer",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": null
-      },
-      {
-        "manager": "Jay Nelson",
-        "rank": 8,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Daniel"
-          },
-          {
-            "week": 14,
-            "opponent": "Blake"
-          }
-        ],
-        "status": "points_only",
-        "in_share": 0.0,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "1 win or fewer",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": null
-      },
-      {
-        "manager": "Greg Wigton",
-        "rank": 9,
-        "record": "6-6",
-        "remaining": [
-          {
-            "week": 13,
-            "opponent": "Blake"
-          },
-          {
-            "week": 14,
-            "opponent": "Kevin"
-          }
-        ],
-        "status": "points_only",
-        "in_share": 0.0,
-        "lines": [
-          {
-            "when": "Win out (8-6)",
-            "text": "only alive through a total-points tiebreaker.",
-            "kind": "points"
-          },
-          {
-            "when": "1 win or fewer",
-            "text": "ELIMINATED.",
-            "kind": "elim"
-          }
-        ],
-        "key_game": null
-      }
-    ]
-  },
+  "playoff_paths": null,
   "msi_last_complete_season": 2025,
   "h2h_summary": {
+    "Erik Servinsky": {
+      "seasons_played": 3,
+      "wins": 23,
+      "losses": 23,
+      "ties": 0,
+      "win_pct": 0.5,
+      "rs_wins": 21,
+      "rs_losses": 21,
+      "rs_ties": 0,
+      "rs_win_pct": 0.5,
+      "po_wins": 2,
+      "po_losses": 2,
+      "po_ties": 0,
+      "po_win_pct": 0.5,
+      "rs_avg_score": 107.47,
+      "longest_win_streak": 5,
+      "playoff_appearances": 2,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Brian Harris": {
+      "seasons_played": 4,
+      "wins": 26,
+      "losses": 29,
+      "ties": 0,
+      "win_pct": 0.4727,
+      "rs_wins": 26,
+      "rs_losses": 28,
+      "rs_ties": 0,
+      "rs_win_pct": 0.4815,
+      "po_wins": 0,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 107.28,
+      "longest_win_streak": 3,
+      "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Brian Kleinhenz": {
+      "seasons_played": 4,
+      "wins": 29,
+      "losses": 25,
+      "ties": 1,
+      "win_pct": 0.5273,
+      "rs_wins": 29,
+      "rs_losses": 24,
+      "rs_ties": 1,
+      "rs_win_pct": 0.537,
+      "po_wins": 0,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 104.09,
+      "longest_win_streak": 5,
+      "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
     "Greg Wigton": {
       "seasons_played": 4,
       "wins": 35,
@@ -9362,26 +8697,6 @@
       "longest_win_streak": 10,
       "playoff_appearances": 2,
       "points_titles": 2,
-      "championships": 1
-    },
-    "Carl Bruce": {
-      "seasons_played": 4,
-      "wins": 32,
-      "losses": 26,
-      "ties": 0,
-      "win_pct": 0.5517,
-      "rs_wins": 29,
-      "rs_losses": 25,
-      "rs_ties": 0,
-      "rs_win_pct": 0.537,
-      "po_wins": 3,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.75,
-      "rs_avg_score": 112.02,
-      "longest_win_streak": 4,
-      "playoff_appearances": 2,
-      "points_titles": 1,
       "championships": 1
     },
     "Jay Nelson": {
@@ -9404,21 +8719,21 @@
       "points_titles": 0,
       "championships": 0
     },
-    "Andrew Williams": {
-      "seasons_played": 1,
-      "wins": 4,
-      "losses": 10,
-      "ties": 0,
-      "win_pct": 0.2857,
-      "rs_wins": 4,
-      "rs_losses": 10,
-      "rs_ties": 0,
-      "rs_win_pct": 0.2857,
+    "John Schauder": {
+      "seasons_played": 4,
+      "wins": 18,
+      "losses": 35,
+      "ties": 1,
+      "win_pct": 0.3333,
+      "rs_wins": 18,
+      "rs_losses": 35,
+      "rs_ties": 1,
+      "rs_win_pct": 0.3333,
       "po_wins": 0,
       "po_losses": 0,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 94.62,
+      "rs_avg_score": 103.42,
       "longest_win_streak": 2,
       "playoff_appearances": 0,
       "points_titles": 0,
@@ -9444,6 +8759,26 @@
       "points_titles": 0,
       "championships": 1
     },
+    "Daniel Bahamonde": {
+      "seasons_played": 4,
+      "wins": 23,
+      "losses": 31,
+      "ties": 0,
+      "win_pct": 0.4259,
+      "rs_wins": 23,
+      "rs_losses": 31,
+      "rs_ties": 0,
+      "rs_win_pct": 0.4259,
+      "po_wins": 0,
+      "po_losses": 0,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 102.4,
+      "longest_win_streak": 5,
+      "playoff_appearances": 0,
+      "points_titles": 0,
+      "championships": 0
+    },
     "Jason Carlton": {
       "seasons_played": 3,
       "wins": 22,
@@ -9464,83 +8799,23 @@
       "points_titles": 0,
       "championships": 0
     },
-    "Brian Kleinhenz": {
-      "seasons_played": 4,
-      "wins": 29,
-      "losses": 25,
-      "ties": 1,
-      "win_pct": 0.5273,
-      "rs_wins": 29,
-      "rs_losses": 24,
-      "rs_ties": 1,
-      "rs_win_pct": 0.537,
+    "Kevin Mallon": {
+      "seasons_played": 2,
+      "wins": 8,
+      "losses": 19,
+      "ties": 0,
+      "win_pct": 0.2963,
+      "rs_wins": 8,
+      "rs_losses": 18,
+      "rs_ties": 0,
+      "rs_win_pct": 0.3077,
       "po_wins": 0,
       "po_losses": 1,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 104.09,
-      "longest_win_streak": 5,
-      "playoff_appearances": 1,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Josh Davis": {
-      "seasons_played": 3,
-      "wins": 14,
-      "losses": 26,
-      "ties": 0,
-      "win_pct": 0.35,
-      "rs_wins": 14,
-      "rs_losses": 26,
-      "rs_ties": 0,
-      "rs_win_pct": 0.35,
-      "po_wins": 0,
-      "po_losses": 0,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 95.52,
-      "longest_win_streak": 2,
-      "playoff_appearances": 0,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Brian Harris": {
-      "seasons_played": 4,
-      "wins": 26,
-      "losses": 29,
-      "ties": 0,
-      "win_pct": 0.4727,
-      "rs_wins": 26,
-      "rs_losses": 28,
-      "rs_ties": 0,
-      "rs_win_pct": 0.4815,
-      "po_wins": 0,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 107.28,
+      "rs_avg_score": 98.99,
       "longest_win_streak": 3,
       "playoff_appearances": 1,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Daniel Bahamonde": {
-      "seasons_played": 4,
-      "wins": 23,
-      "losses": 31,
-      "ties": 0,
-      "win_pct": 0.4259,
-      "rs_wins": 23,
-      "rs_losses": 31,
-      "rs_ties": 0,
-      "rs_win_pct": 0.4259,
-      "po_wins": 0,
-      "po_losses": 0,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 102.4,
-      "longest_win_streak": 5,
-      "playoff_appearances": 0,
       "points_titles": 0,
       "championships": 0
     },
@@ -9564,63 +8839,63 @@
       "points_titles": 0,
       "championships": 0
     },
-    "John Schauder": {
+    "Carl Bruce": {
       "seasons_played": 4,
-      "wins": 18,
-      "losses": 35,
-      "ties": 1,
-      "win_pct": 0.3333,
-      "rs_wins": 18,
-      "rs_losses": 35,
-      "rs_ties": 1,
-      "rs_win_pct": 0.3333,
+      "wins": 32,
+      "losses": 26,
+      "ties": 0,
+      "win_pct": 0.5517,
+      "rs_wins": 29,
+      "rs_losses": 25,
+      "rs_ties": 0,
+      "rs_win_pct": 0.537,
+      "po_wins": 3,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.75,
+      "rs_avg_score": 112.02,
+      "longest_win_streak": 4,
+      "playoff_appearances": 2,
+      "points_titles": 1,
+      "championships": 1
+    },
+    "Josh Davis": {
+      "seasons_played": 3,
+      "wins": 14,
+      "losses": 26,
+      "ties": 0,
+      "win_pct": 0.35,
+      "rs_wins": 14,
+      "rs_losses": 26,
+      "rs_ties": 0,
+      "rs_win_pct": 0.35,
       "po_wins": 0,
       "po_losses": 0,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 103.42,
+      "rs_avg_score": 95.52,
       "longest_win_streak": 2,
       "playoff_appearances": 0,
       "points_titles": 0,
       "championships": 0
     },
-    "Erik Servinsky": {
-      "seasons_played": 3,
-      "wins": 23,
-      "losses": 23,
+    "Andrew Williams": {
+      "seasons_played": 1,
+      "wins": 4,
+      "losses": 10,
       "ties": 0,
-      "win_pct": 0.5,
-      "rs_wins": 21,
-      "rs_losses": 21,
+      "win_pct": 0.2857,
+      "rs_wins": 4,
+      "rs_losses": 10,
       "rs_ties": 0,
-      "rs_win_pct": 0.5,
-      "po_wins": 2,
-      "po_losses": 2,
-      "po_ties": 0,
-      "po_win_pct": 0.5,
-      "rs_avg_score": 107.47,
-      "longest_win_streak": 5,
-      "playoff_appearances": 2,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Kevin Mallon": {
-      "seasons_played": 2,
-      "wins": 8,
-      "losses": 19,
-      "ties": 0,
-      "win_pct": 0.2963,
-      "rs_wins": 8,
-      "rs_losses": 18,
-      "rs_ties": 0,
-      "rs_win_pct": 0.3077,
+      "rs_win_pct": 0.2857,
       "po_wins": 0,
-      "po_losses": 1,
+      "po_losses": 0,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 98.99,
-      "longest_win_streak": 3,
-      "playoff_appearances": 1,
+      "rs_avg_score": 94.62,
+      "longest_win_streak": 2,
+      "playoff_appearances": 0,
       "points_titles": 0,
       "championships": 0
     }
@@ -11756,10 +11031,149 @@
             ]
           },
           {
+            "manager": "Greg Wigton",
+            "slug": "greg-wigton",
+            "team_name": "The Invisible Hand",
+            "rank": 7,
+            "wins": 6,
+            "losses": 6,
+            "ties": 0,
+            "points_for": 1343.74,
+            "badges": [
+              {
+                "id": "weekly_high_score",
+                "count": 2,
+                "earned_week": 1,
+                "events": [
+                  {
+                    "week": 1,
+                    "opponent": "Daniel Bahamonde",
+                    "manager_score": 168.96,
+                    "opponent_score": 117.26
+                  },
+                  {
+                    "week": 9,
+                    "opponent": "Josh Davis",
+                    "manager_score": 129.82,
+                    "opponent_score": 76.32
+                  }
+                ]
+              },
+              {
+                "id": "diamond_in_the_rough",
+                "count": 1,
+                "earned_week": 6,
+                "events": [
+                  {
+                    "week": 6,
+                    "player": "Germie Bernard",
+                    "position": "WR",
+                    "points": 20.2
+                  }
+                ]
+              },
+              {
+                "id": "high_point_club",
+                "count": 2,
+                "earned_week": 1,
+                "events": [
+                  {
+                    "week": 1,
+                    "opponent": "Daniel Bahamonde",
+                    "manager_score": 168.96,
+                    "opponent_score": 117.26
+                  },
+                  {
+                    "week": 4,
+                    "opponent": "Brian Harris",
+                    "manager_score": 150.78,
+                    "opponent_score": 124.94
+                  }
+                ]
+              },
+              {
+                "id": "the_punisher",
+                "count": null,
+                "earned_week": 1,
+                "events": [
+                  {
+                    "week": 1,
+                    "opponent": "Daniel Bahamonde",
+                    "manager_score": 168.96,
+                    "opponent_score": 117.26,
+                    "margin": 51.7
+                  },
+                  {
+                    "week": 9,
+                    "opponent": "Josh Davis",
+                    "manager_score": 129.82,
+                    "opponent_score": 76.32,
+                    "margin": 53.5
+                  }
+                ]
+              },
+              {
+                "id": "monday_night_master",
+                "count": null,
+                "earned_week": 7,
+                "events": [
+                  {
+                    "week": 7,
+                    "opponent": "Eddie McCumiskey",
+                    "manager_score": 88.3,
+                    "opponent_score": 85.42,
+                    "manager_before_monday": 66.4,
+                    "opponent_before_monday": 85.42,
+                    "manager_monday_players": 1,
+                    "opponent_monday_players": 0
+                  }
+                ]
+              },
+              {
+                "id": "lineup_king",
+                "count": 1,
+                "earned_week": 6,
+                "events": [
+                  {
+                    "week": 6,
+                    "points": 122.82
+                  }
+                ]
+              },
+              {
+                "id": "not_great_bob",
+                "count": 1,
+                "earned_week": 8,
+                "events": [
+                  {
+                    "week": 8,
+                    "opponent": "Carl Bruce",
+                    "manager_score": 65.5,
+                    "opponent_score": 128.4
+                  }
+                ]
+              },
+              {
+                "id": "bad_beat",
+                "count": 1,
+                "earned_week": 2,
+                "events": [
+                  {
+                    "week": 2,
+                    "opponent": "Blake Pratt",
+                    "manager_score": 115.7,
+                    "opponent_score": 150.76,
+                    "score_rank": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "manager": "Brian Kleinhenz",
             "slug": "brian-kleinhenz",
             "team_name": "Dream Crusher",
-            "rank": 7,
+            "rank": 8,
             "wins": 6,
             "losses": 6,
             "ties": 0,
@@ -11972,7 +11386,7 @@
             "manager": "Jay Nelson",
             "slug": "jay-nelson",
             "team_name": "High Quality H2O",
-            "rank": 8,
+            "rank": 9,
             "wins": 6,
             "losses": 6,
             "ties": 0,
@@ -12105,145 +11519,6 @@
                     "manager_score": 121.48,
                     "opponent_score": 149.08,
                     "score_rank": 4
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "manager": "Greg Wigton",
-            "slug": "greg-wigton",
-            "team_name": "The Invisible Hand",
-            "rank": 9,
-            "wins": 6,
-            "losses": 6,
-            "ties": 0,
-            "points_for": 1343.74,
-            "badges": [
-              {
-                "id": "weekly_high_score",
-                "count": 2,
-                "earned_week": 1,
-                "events": [
-                  {
-                    "week": 1,
-                    "opponent": "Daniel Bahamonde",
-                    "manager_score": 168.96,
-                    "opponent_score": 117.26
-                  },
-                  {
-                    "week": 9,
-                    "opponent": "Josh Davis",
-                    "manager_score": 129.82,
-                    "opponent_score": 76.32
-                  }
-                ]
-              },
-              {
-                "id": "diamond_in_the_rough",
-                "count": 1,
-                "earned_week": 6,
-                "events": [
-                  {
-                    "week": 6,
-                    "player": "Germie Bernard",
-                    "position": "WR",
-                    "points": 20.2
-                  }
-                ]
-              },
-              {
-                "id": "high_point_club",
-                "count": 2,
-                "earned_week": 1,
-                "events": [
-                  {
-                    "week": 1,
-                    "opponent": "Daniel Bahamonde",
-                    "manager_score": 168.96,
-                    "opponent_score": 117.26
-                  },
-                  {
-                    "week": 4,
-                    "opponent": "Brian Harris",
-                    "manager_score": 150.78,
-                    "opponent_score": 124.94
-                  }
-                ]
-              },
-              {
-                "id": "the_punisher",
-                "count": null,
-                "earned_week": 1,
-                "events": [
-                  {
-                    "week": 1,
-                    "opponent": "Daniel Bahamonde",
-                    "manager_score": 168.96,
-                    "opponent_score": 117.26,
-                    "margin": 51.7
-                  },
-                  {
-                    "week": 9,
-                    "opponent": "Josh Davis",
-                    "manager_score": 129.82,
-                    "opponent_score": 76.32,
-                    "margin": 53.5
-                  }
-                ]
-              },
-              {
-                "id": "monday_night_master",
-                "count": null,
-                "earned_week": 7,
-                "events": [
-                  {
-                    "week": 7,
-                    "opponent": "Eddie McCumiskey",
-                    "manager_score": 88.3,
-                    "opponent_score": 85.42,
-                    "manager_before_monday": 66.4,
-                    "opponent_before_monday": 85.42,
-                    "manager_monday_players": 1,
-                    "opponent_monday_players": 0
-                  }
-                ]
-              },
-              {
-                "id": "lineup_king",
-                "count": 1,
-                "earned_week": 6,
-                "events": [
-                  {
-                    "week": 6,
-                    "points": 122.82
-                  }
-                ]
-              },
-              {
-                "id": "not_great_bob",
-                "count": 1,
-                "earned_week": 8,
-                "events": [
-                  {
-                    "week": 8,
-                    "opponent": "Carl Bruce",
-                    "manager_score": 65.5,
-                    "opponent_score": 128.4
-                  }
-                ]
-              },
-              {
-                "id": "bad_beat",
-                "count": 1,
-                "earned_week": 2,
-                "events": [
-                  {
-                    "week": 2,
-                    "opponent": "Blake Pratt",
-                    "manager_score": 115.7,
-                    "opponent_score": 150.76,
-                    "score_rank": 2
                   }
                 ]
               }
@@ -12578,18 +11853,18 @@
     }
   },
   "weekly_recap": {
-    "previous_weekend": "Brian Harris escapes with a 101.86-94.42 win, a 7.44-point margin that's tight but doesn't crack the record books \u2014 just a normal Sunday-after-turkey squeaker. He extends his all-time lead over Jason Carlton to 3-1 in their 4th meeting, and Jonathan Taylor's 33.4 points did the heavy lifting while Colston Loveland face-planted to -1.0, the fantasy equivalent of bringing store-bought pie to Thanksgiving dinner.\n\nJason Carlton, still chasing his first career championship like he chases that next big trading card hit, got a juicy 24.42 points from Cam Ward but watched DJ Moore no-show with 2.5 points. Worse, Jalen Coker sat on his bench stacking 27.2 points \u2014 swap him for Moore and Carlton wins outright. That's not a lineup decision, that's leaving the good leftovers in the fridge while you eat the dry stuffing. Nothing to be thankful for here, Jason \u2014 pass the Pepto, not the gravy.",
+    "previous_weekend": null,
     "previous_weekend_week": 12,
     "previous_weekend_away_team": "Tomahawk Piranhas",
     "previous_weekend_home_team": "Open Mic Night Contestant",
-    "honorable_mention": "Well, somebody forgot to carve the turkey before the game started, because John Schauder brought a sad little plate of 73.82 points to the table while Josh Davis dropped 149.2 points like it was a second helping of stuffing nobody asked for \u2014 the 2nd-biggest blowout of the week, margin a grotesque 75.38. Jahmyr Gibbs went off for 47.7 points while Schauder's Texans D/ST contributed a single, lonely point, basically the fantasy equivalent of the one dry slice of turkey nobody wants. Josh now leads their series 3-1 in their 4th all-time meeting. Schauder's 100-inch TV apparently can't project a competent lineup, and his 33.3% career winning percentage keeps finding new ways to confirm it.",
+    "honorable_mention": null,
     "honorable_mention_week": 12,
-    "honorable_mention_away_team": "The Nicebois",
-    "honorable_mention_home_team": "Jash\u2019s Big Booty H0es",
-    "honorable_mention_away_manager": "John Schauder",
-    "honorable_mention_home_manager": "Josh Davis",
-    "honorable_mention_away_score": 73.82,
-    "honorable_mention_home_score": 149.2,
+    "honorable_mention_away_team": "Off to Grandma",
+    "honorable_mention_home_team": "Butt Stuff",
+    "honorable_mention_away_manager": "Carl Bruce",
+    "honorable_mention_home_manager": "Blake Pratt",
+    "honorable_mention_away_score": 101.82,
+    "honorable_mention_home_score": 137.34,
     "box_scores": [
       {
         "winner_team": "Jash\u2019s Big Booty H0es",
@@ -12640,17 +11915,17 @@
         "loser_manager": "Carl Bruce"
       }
     ],
-    "game_of_the_week": "Thanksgiving leftovers are still in the fridge, and so is Greg Wigton's playoff hope \u2014 currently sitting at 36.1%, about as appetizing as cold stuffing three days later. Blake Pratt, meanwhile, is carving turkey AND the league, sitting 1st ranked overall at 9-3, averaging a league-best 122.85 points a game this season, and riding a juicy plus-10.6% Luck Factor that's buttering his record beyond what his scoring alone deserves. Greg's -8.3% Luck Factor says he's the uncle at dinner who did everything right and still got stuck at the kids' table. This is their 6th all-time meeting, and Meatloaf \u2014 yes, that's really one of Blake's nicknames \u2014 leads the series 4-1, chewing through Greg like he's the last plate of leftovers nobody called dibs on. Greg's still \"really really good looking,\" per his own lore, but good looks don't cover a 36.1% playoff shot. Blake's 100% locked in; Greg needs a miracle, not a mirror.",
-    "game_of_the_week_week": 13,
+    "game_of_the_week": null,
+    "game_of_the_week_week": 14,
     "game_of_the_week_matchup": {
-      "manager_a": "Blake Pratt",
-      "manager_b": "Greg Wigton",
-      "week": 13,
+      "manager_a": "Brian Kleinhenz",
+      "manager_b": "Daniel Bahamonde",
+      "week": 14,
       "year": 2026
     },
     "game_of_the_week_last_pick": null,
-    "game_of_the_week_away_team": "Butt Stuff",
-    "game_of_the_week_home_team": "The Invisible Hand",
+    "game_of_the_week_away_team": "Dream Crusher",
+    "game_of_the_week_home_team": "Freakin Ricans",
     "callouts": {
       "last_gotw_result": null,
       "longest_win_streak": {
