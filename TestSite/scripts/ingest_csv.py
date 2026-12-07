@@ -2032,6 +2032,63 @@ def _games_back(row, line):
 PARLAY_WEEK = 11
 WIN_OUT_WEEK = 12   # Stat of the Week after Week 12: two games left
 WIN_OUT_RECORD = (6, 6)
+CLINCH_COUNT_WEEK = 13  # Stat of the Week after Week 13: clinched teams, one week left
+
+
+def _clinched_counts(season_games, remaining_games, roster_names):
+    """(clinched, still alive but not clinched) managers for the top
+    PLAYOFF_SPOTS, over every win/loss combination of `remaining_games`
+    ([(away, home)]), with the standings rules (playoff_paths.py)."""
+    import playoff_paths
+    standings = rank_season_games(season_games, roster_names)
+    managers = [r["manager"] for r in standings]
+    idx = {m: i for i, m in enumerate(managers)}
+    games = [(idx[a], idx[b]) for a, b in remaining_games]
+    statuses, _ = playoff_paths.enumerate_statuses(season_games, managers, games, PLAYOFF_SPOTS)
+    clinched = [m for m in managers if set(statuses[idx[m]]) == {1}]
+    alive = [m for m in managers if m not in clinched and any(statuses[idx[m]])]
+    return clinched, alive
+
+
+def _clinch_count_stat(all_games, season_games, current_year, roster_names):
+    """Stat of the Week after Week 13: the average number of teams that had
+    clinched a playoff spot after Week 13 in past seasons (in under every
+    Week 14 result, by the standings rules), then this year's count, how
+    many more are still alive, and how many spots are left."""
+    past = []
+    for y in sorted({g["year"] for g in all_games if g["game_type"] == "Championship"}):
+        reg = [g for g in all_games if g["year"] == y and g["game_type"] == "Regular"]
+        thru = [g for g in reg if _week_sort_key(g["week"]) <= CLINCH_COUNT_WEEK]
+        last = [(g["away_manager"], g["home_manager"]) for g in reg
+                if _week_sort_key(g["week"]) == CLINCH_COUNT_WEEK + 1]
+        if thru and last:
+            past.append((y, len(_clinched_counts(thru, last, roster_names)[0])))
+    if not past:
+        return None
+
+    standings = rank_season_games(season_games, roster_names)
+    played = {r["manager"]: r["wins"] + r["losses"] + r["ties"] for r in standings}
+    schedule = load_remaining_schedule(played.keys(), played, current_year, CLINCH_COUNT_WEEK)
+    if not schedule:
+        return None
+    clinched, alive = _clinched_counts(season_games, [p for week in schedule for p in week], roster_names)
+    left = PLAYOFF_SPOTS - len(clinched)
+
+    avg = sum(n for _, n in past) / len(past)
+    narrative = (f"The average number of teams that had clinched a playoff berth after Week "
+                 f"{CLINCH_COUNT_WEEK} (" + ", ".join(f"{y}: {n}" for y, n in past) + ").")
+    x, yy = len(clinched), len(alive)
+    closing = (f"This year, {x} {'team has' if x == 1 else 'teams have'} clinched, and {yy} "
+               f"{'is' if yy == 1 else 'are'} still in the playoff hunt with only {left} "
+               f"{'spot' if left == 1 else 'spots'} remaining.")
+    return {
+        "reason": f"clinch_count_week_{CLINCH_COUNT_WEEK}",
+        "value": round(avg, 1), "value_suffix": "",
+        "sample_size": len(past),
+        "this_year_teams": [],
+        "narrative": narrative,
+        "closing": closing,
+    }
 
 
 def _win_out_stat(all_games, season_games, current_year, roster_names):
@@ -2667,6 +2724,10 @@ def compute_stat_of_the_week(all_games, roster_names):
     teams won their last two, plus a footnote on how often the top two
     kept a bye. #1 vs #2 still takes priority.
 
+    Week 13 - _clinch_count_stat: the average number of teams that had
+    clinched a playoff spot after Week 13 in past seasons, this year's
+    count, how many more are still alive and how many spots are left.
+
     Week 10 - _outside_top_stat: playoff odds for a team outside the top 6
     of the standings but within 2 games of 6th place, this year's managers
     in that spot, and how many of them history says will crash the top 6.
@@ -2741,6 +2802,13 @@ def compute_stat_of_the_week(all_games, roster_names):
 
     if last_completed_week == WIN_OUT_WEEK:
         return _win_out_stat(all_games, season_games, current_year, roster_names)
+
+    if last_completed_week == CLINCH_COUNT_WEEK:
+        try:
+            return _clinch_count_stat(all_games, season_games, current_year, roster_names)
+        except Exception as e:
+            print(f"WARNING: clinched-teams Stat of the Week failed ({e!r}); none this week.")
+            return None
 
     return None  # other weeks: not defined yet
 
