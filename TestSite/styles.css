@@ -2895,6 +2895,8 @@ body.pc-hide-badges .pc-badges { display: none; }
 }
 .pp-path.pp-path-hard { border-left-color: var(--rust); background: rgba(194, 87, 26, 0.07); }
 .pp-path.pp-path-hard span { color: var(--rust); }
+.pp-path.pp-path-lose { border-left-color: #a8322a; background: rgba(168, 50, 42, 0.06); }
+.pp-path.pp-path-lose span { color: #a8322a; }
 .pp-all > summary::-webkit-details-marker { display: none; }
 .pp-all > summary::after { content: " +"; }
 .pp-all[open] > summary::after { content: " –"; }

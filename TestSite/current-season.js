@@ -1157,6 +1157,7 @@ function renderPlayoffPaths(data) {
       const short = sm
         ? `<div class="pp-path"><span>Easiest path</span>${sm.easiest ? escapeHtml(sm.easiest) : "None without a tiebreaker."}</div>`
           + (sm.hardest ? `<div class="pp-path pp-path-hard"><span>Hardest path</span>${escapeHtml(sm.hardest)}</div>` : "")
+          + (sm.if_lose ? `<div class="pp-path pp-path-lose"><span>If you lose</span>${escapeHtml(sm.if_lose)}</div>` : "")
         : "";
       const linesHtml = sm
         ? `<details class="pp-all"><summary>Every scenario</summary><ul class="pp-lines">${lines}</ul></details>`
