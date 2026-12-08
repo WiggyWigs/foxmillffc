@@ -667,7 +667,7 @@
         "game_date": "2026-09-15T00:15:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -2281,7 +2281,7 @@
         "game_date": "2026-09-10T00:20:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Jake Ferguson",
@@ -3597,7 +3597,7 @@
         "game_date": "2026-09-20T20:05:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -6105,7 +6105,7 @@
         "game_date": "2026-09-20T20:25:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Jake Ferguson",
@@ -8046,7 +8046,7 @@
         "game_date": "2026-09-28T00:20:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -10568,7 +10568,7 @@
         "game_date": "2026-09-27T17:00:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Jake Ferguson",
@@ -11911,7 +11911,7 @@
         "game_date": "2026-10-04T20:25:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -14196,7 +14196,7 @@
         "game_date": "2026-10-04T20:25:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Jake Ferguson",
@@ -16426,7 +16426,7 @@
         "game_date": "2026-10-11T20:05:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -16865,7 +16865,7 @@
         "game_date": "2026-10-11T20:25:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Kalif Raymond",
@@ -20169,7 +20169,7 @@
         "game_date": "2026-10-16T00:15:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Kalif Raymond",
@@ -20350,7 +20350,7 @@
         "game_date": "2026-10-16T00:15:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -22905,7 +22905,7 @@
         "game_date": "2026-10-26T00:20:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Keenan Allen",
@@ -24875,7 +24875,7 @@
         "game_date": "2026-10-25T20:05:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -26230,7 +26230,7 @@
         "game_date": "2026-11-03T01:15:00",
         "player_id": 2473037,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Germie Bernard",
@@ -28519,7 +28519,7 @@
         "game_date": "2026-11-01T21:25:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -31278,7 +31278,7 @@
         "game_date": "2026-11-08T18:00:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -34595,10 +34595,10 @@
           "BE",
           "IR"
         ],
-        "game_date": null,
+        "game_date": "2026-11-15T18:00:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -37297,7 +37297,7 @@
         "game_date": "2026-11-22T21:25:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
-        "waiver_pickup": true
+        "waiver_pickup": false
       },
       {
         "name": "Javonte Williams",
@@ -43557,7 +43557,7 @@
         "name": "Bills D/ST",
         "position": "D/ST",
         "slot": "D/ST",
-        "points": 4.0,
+        "points": 5.0,
         "started": true,
         "eligible_slots": [
           "D/ST",
@@ -43620,7 +43620,7 @@
         "name": "Javonte Williams",
         "position": "RB",
         "slot": "RB",
-        "points": 0,
+        "points": 6.1,
         "started": true,
         "eligible_slots": [
           "RB",
@@ -43873,7 +43873,7 @@
           "BE",
           "IR"
         ],
-        "game_date": null,
+        "game_date": "2026-12-06T18:00:00",
         "player_id": 4241985,
         "drafted_by_manager": true,
         "waiver_pickup": true
@@ -44304,7 +44304,7 @@
         "name": "Brandon Aubrey",
         "position": "K",
         "slot": "K",
-        "points": 0,
+        "points": 4.0,
         "started": true,
         "eligible_slots": [
           "K",
@@ -44398,7 +44398,7 @@
         "name": "George Pickens",
         "position": "WR",
         "slot": "WR",
-        "points": 0,
+        "points": 3.8,
         "started": true,
         "eligible_slots": [
           "RB/WR",
@@ -44780,7 +44780,7 @@
         "name": "AJ Barner",
         "position": "TE",
         "slot": "TE",
-        "points": 0,
+        "points": 16.1,
         "started": true,
         "eligible_slots": [
           "WR/TE",
@@ -44901,7 +44901,7 @@
         "name": "Zach Charbonnet",
         "position": "RB",
         "slot": "RB",
-        "points": 0,
+        "points": 27.5,
         "started": true,
         "eligible_slots": [
           "RB",
@@ -45249,7 +45249,7 @@
         "name": "Ryan Flournoy",
         "position": "WR",
         "slot": "BE",
-        "points": 0,
+        "points": 5.3,
         "started": false,
         "eligible_slots": [
           "RB/WR",
@@ -45269,7 +45269,7 @@
         "name": "Emanuel Wilson",
         "position": "RB",
         "slot": "RB/WR/TE",
-        "points": 0,
+        "points": 10.7,
         "started": true,
         "eligible_slots": [
           "RB",
@@ -45326,7 +45326,7 @@
         "name": "Sam Darnold",
         "position": "QB",
         "slot": "QB",
-        "points": 0,
+        "points": 6.28,
         "started": true,
         "eligible_slots": [
           "QB",
@@ -45788,7 +45788,7 @@
         "name": "Dak Prescott",
         "position": "QB",
         "slot": "QB",
-        "points": 0,
+        "points": 7.82,
         "started": true,
         "eligible_slots": [
           "QB",
@@ -45824,7 +45824,7 @@
         "name": "Jaxon Smith-Njigba",
         "position": "WR",
         "slot": "WR",
-        "points": 0,
+        "points": 4.2,
         "started": true,
         "eligible_slots": [
           "RB/WR",
@@ -46013,7 +46013,7 @@
         "name": "CeeDee Lamb",
         "position": "WR",
         "slot": "WR",
-        "points": 0,
+        "points": 18.4,
         "started": true,
         "eligible_slots": [
           "RB/WR",
@@ -46190,7 +46190,7 @@
         "name": "Seahawks D/ST",
         "position": "D/ST",
         "slot": "BE",
-        "points": 0,
+        "points": 14.0,
         "started": false,
         "eligible_slots": [
           "D/ST",
@@ -46280,7 +46280,7 @@
         "name": "Jason Myers",
         "position": "K",
         "slot": "K",
-        "points": 0,
+        "points": 12.0,
         "started": true,
         "eligible_slots": [
           "K",
