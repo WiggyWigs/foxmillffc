@@ -6,12 +6,12 @@ the playoffs (top 6) and, from the publication after Week 12, to finish
 
 Exact, not simulated: every win/loss combination of the remaining
 regular-season games is played out (2^games: 18 games after Week 11 is
-262,144) and ranked by win %. Teams tied for the last spots are treated
-as a total-points tiebreaker (the league's head-to-head step settles one
-only rarely, and leaving it out keeps the write-ups simple and never
-calls a team clinched or out on head-to-head it might not get).
-enumerate_statuses(use_h2h=True), used by the Week 13 Stat of the Week,
-still applies the full rank_season_games() rules. Points for games not
+262,144) and ranked with the same rules as rank_season_games() in
+ingest_csv.py: win %, then a tied group is sorted by pure pairwise
+head-to-head among only the tied teams, and if any pair in the group is
+undetermined (never played, or split), the head-to-head win counts don't
+give a strict order, or (3+ teams) the pairs haven't all met the same
+number of times, the whole group goes to total points. Points for games not
 yet played are unknown, so a combination where a team's fate rests on a
 points tiebreaker counts as "points", neither in nor out.
 
@@ -24,9 +24,11 @@ its remaining games it wins) and summed up in plain lines:
 plus a key game: of its own remaining games, the one where a win instead
 of a loss adds the most combinations in which it's in without a
 tiebreaker (every other game counted as a coin flip); with one week
-left, for each line that can end in a points tiebreaker, the teams it
-could be tied with and the points gap to each (outscore the ones ahead,
-don't get outscored by too much by the ones behind); and who to cheer
+left, for each line that can end in a tie at the cutoff, the ties
+head-to-head settles (and whether it wins them) and, for the ones that
+go to total points, the teams it could be tied with and the points gap
+to each (outscore the ones ahead, don't get outscored by too much by the
+ones behind); and who to cheer
 for this week: for each of the coming week's games it isn't playing in,
 the winner that leaves it the better chance of making it, with any
 total-points tiebreaker settled on the points so far. That chance
@@ -64,14 +66,15 @@ def _join(names, last="&"):
     return ", ".join(names[:-1]) + f" {last} " + names[-1]
 
 
-def enumerate_statuses(season_games, managers, games, spots, ties=None, use_h2h=True):
+def enumerate_statuses(season_games, managers, games, spots, ties=None, use_h2h=True, h2h_ties=None):
     """statuses[m]: bytearray over every combination (bit i set = the
     first-listed team won game i): 1 in, 0 out, 2 points tiebreaker.
     Returns (statuses, wins so far). If `ties` is a dict, it gets
     ties[c] = (tied group, spots left for it) for every combination that
-    goes to total points. use_h2h=False skips head-to-head and sends every
-    tie for the last spots straight to total points (the Playoff Paths
-    section's simplification; rank_season_games still uses head-to-head)."""
+    goes to total points, and `h2h_ties` (a dict) gets h2h_ties[c] = (tied
+    group, spots left, the ones head-to-head puts in) for every tie at the
+    cutoff that head-to-head settles. use_h2h=False skips head-to-head and
+    sends every tie for the last spots to total points."""
     idx = {m: i for i, m in enumerate(managers)}
     n = len(managers)
     wins = [0] * n
@@ -129,8 +132,11 @@ def enumerate_statuses(season_games, managers, games, spots, ties=None, use_h2h=
                     if ties is not None:
                         ties[c] = (tuple(sorted(group)), spots - pos)
                 else:
-                    for k, m in enumerate(sorted(group, key=lambda m: -beat[m])):
+                    ranked = sorted(group, key=lambda m: -beat[m])
+                    for k, m in enumerate(ranked):
                         statuses[m][c] = 1 if pos + k < spots else 0
+                    if h2h_ties is not None:
+                        h2h_ties[c] = (tuple(sorted(group)), spots - pos, frozenset(ranked[:spots - pos]))
             pos += size
             i = j + 1
     return statuses, wins
@@ -252,7 +258,8 @@ def describe(group, own):
 
 
 def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
-               probs=None, weights=None, points=None, ties=None, drawn=None, last_week=False):
+               probs=None, weights=None, points=None, ties=None, drawn=None, last_week=False,
+               h2h_ties=None):
     """Write-up for one team (index m), or None if every combination has
     it out."""
     st = statuses[m]
@@ -286,7 +293,7 @@ def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
         elif counts[0] == len(cs):
             key = ("elim",)
         elif counts[1] == 0:
-            key = ("points",)
+            key = ("points",)  # only a total-points tiebreaker can get it in
         else:
             beaten = {opp[j] for j in range(len(own)) if names[j] in p}
             already = [o for o in range(len(managers)) if o != m and wins[o] >= W]
@@ -294,33 +301,47 @@ def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
                    if o != m and wins[o] < W and wins[o] + left[o] - (o in beaten) >= W]
             can.sort(key=lambda o: (W - wins[o], o))
             need = max(0, len(can) - (spots - 1 - len(already)))
-            key = ("need", W, need, tuple(first_name(managers[o]) for o in can), counts[0] > 0)
+            if need > len(can):
+                # No way in without a tiebreaker: every "in" here comes from
+                # head-to-head.
+                key = ("tiebreak",)
+            else:
+                key = ("need", W, need, tuple(first_name(managers[o]) for o in can), counts[0] > 0)
         keyed.setdefault(key, []).append(p)
 
     def tiebreak(group):
-        """Last week only: every team this one can end up tied with in a
-        total-points tiebreaker under these own results, split into teams
-        ahead of it on points (it has to outscore them this week by more
-        than the gap) and teams behind it (it can't let them outscore it
-        by more than the gap). None if no tie is possible."""
-        if not last_week or not ties:
+        """Last week only, for these own results: ties at the cutoff that
+        head-to-head settles (who it's tied with and whether it wins), and
+        every team it can end up tied with in a total-points tiebreaker,
+        split into teams ahead of it on points (outscore them this week by
+        more than the gap) and behind it (don't let them outscore it by
+        more than the gap). None if no tie is possible."""
+        if not last_week:
             return None
         rivals = set()
+        settled = {}
         for p in group:
             for c in by_pattern[p]:
-                if st[c] == 2 and c in ties:
+                if st[c] == 2 and ties and c in ties:
                     rivals.update(t for t in ties[c][0] if t != m)
-        if not rivals:
+                elif h2h_ties and c in h2h_ties and m in h2h_ties[c][0]:
+                    grp, seats, winners = h2h_ties[c]
+                    others = tuple(t for t in grp if t != m)
+                    settled[(others, seats)] = m in winners
+        if not rivals and not settled:
             return None
         gap = {t: round(points[m] - points[t], 2) for t in rivals}
         return {
+            "head_to_head": [
+                {"tied_with": [first_name(managers[t]) for t in others], "spots": seats, "wins": won_it}
+                for (others, seats), won_it in sorted(settled.items(), key=lambda kv: (not kv[1], len(kv[0][0])))],
             "outscore": [{"manager": first_name(managers[t]), "by": -gap[t]}
                          for t in sorted(rivals, key=lambda t: gap[t]) if gap[t] < 0],
             "hold_off": [{"manager": first_name(managers[t]), "by": gap[t]}
                          for t in sorted(rivals, key=lambda t: gap[t]) if gap[t] >= 0],
         }
 
-    rank = {"clinch": 0, "need": 1, "points": 2, "elim": 3}
+    rank = {"clinch": 0, "need": 1, "tiebreak": 2, "points": 2, "elim": 3}
     lines = []
     for key, group in keyed.items():
         when = describe(group, names)
@@ -335,13 +356,15 @@ def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
             text = "ELIMINATED."
         elif kind == "points":
             text = "only alive through a total-points tiebreaker."
+        elif kind == "tiebreak":
+            text = "only gets in through a tiebreaker."
         else:
             _, W, need, lst, can_be_out = key
-            tail = " Otherwise it comes down to a points tiebreaker" + (" (or they're out)." if can_be_out else ".")
+            tail = " Otherwise it comes down to a tiebreaker" + (" (or they're out)." if can_be_out else ".")
             text = ("in." if need == 0 else
                     f"needs {need} of {', '.join(lst)} to finish below {W} wins.") + tail
         lines.append((rank[kind], -max(len(p) for p in group), when, text, kind,
-                      tiebreak(group) if kind in ("need", "points") else None))
+                      tiebreak(group) if kind in ("need", "points", "tiebreak") else None))
     lines.sort(key=lambda x: x[:4])
 
     half = total // 2
@@ -397,7 +420,8 @@ def build(season_games, standings, remaining, remaining_weeks, spots):
     # far) and, with one week left, spelled out on the page.
     ties = {}
     last_week = len(set(game_weeks)) == 1
-    statuses, wins = enumerate_statuses(season_games, managers, games, spots, ties, use_h2h=False)
+    h2h_ties = {}
+    statuses, wins = enumerate_statuses(season_games, managers, games, spots, ties, h2h_ties=h2h_ties)
     losses = [row["losses"] for row in standings]
     points = [0.0] * len(managers)
     drawn = [row.get("ties", 0) for row in standings]
@@ -410,7 +434,7 @@ def build(season_games, standings, remaining, remaining_weeks, spots):
     out = []
     for m in range(len(managers)):
         tp = team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
-                        probs, weights, points, ties, drawn, last_week)
+                        probs, weights, points, ties, drawn, last_week, h2h_ties)
         if tp:
             out.append(tp)
     return out

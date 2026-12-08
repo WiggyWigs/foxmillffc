@@ -2853,6 +2853,7 @@ body.pc-hide-badges .pc-badges { display: none; }
 }
 .pp-cheer span { color: var(--navy); }
 .pp-tb { margin: 0.4rem 0 0.1rem 0.6rem; padding-left: 0.6rem; border-left: 2px solid var(--hairline); }
+.pp-tb-sub { font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-top: 0.15rem; }
 .pp-tb-note { font-size: 0.82rem; font-style: italic; color: var(--ink-soft); }
 .pp-tb-head { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-top: 0.25rem; }
 .pp-lines .pp-tb-list { list-style: disc; margin: 0.1rem 0 0.2rem 1.1rem; padding: 0; }

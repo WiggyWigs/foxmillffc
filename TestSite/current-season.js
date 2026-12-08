@@ -1099,7 +1099,7 @@ function renderPlayoffPaths(data) {
     const left = 14 - pp.week;
     meta.textContent = `After Week ${pp.week}: what every team still in the running needs to ${goal}, `
       + `from every possible result of the last ${left} week${left === 1 ? "" : "s"}. `
-      + "Teams tied for the last spots are treated as a total-points tiebreaker. Tap a team.";
+      + "Ties go to head-to-head among the tied teams, then total points. Tap a team.";
     const pct = (x) => (x > 0 && x < 0.01 ? "under 1%" : `${Math.round(x * 100)}%`);
     const pill = {
       clinched: ["pp-pill pp-clinched", "Clinched"],
@@ -1124,15 +1124,29 @@ function renderPlayoffPaths(data) {
       // to outscore (ahead on points now) and who not to get outscored by.
       const num = (x) => x.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const tieBlock = (tb) => {
-        if (!tb || (!tb.outscore.length && !tb.hold_off.length)) return "";
-        const list = (rows, more) => `<ul class="pp-tb-list">${rows.map((r) =>
-          `<li>${escapeHtml(r.manager)} by ${more}${num(r.by)} points</li>`).join("")}</ul>`;
-        return `<div class="pp-tb"><span>Tiebreaker scenarios</span>`
-          + `<div class="pp-tb-note">Against whichever of these you end up tied with:</div>`
-          + (tb.outscore.length ? `<div class="pp-tb-head">Outscore:</div>${list(tb.outscore, "more than ")}` : "")
-          + (tb.hold_off.length ? `<div class="pp-tb-head">${tb.outscore.length ? "And don't" : "Don't"} get outscored by:</div>`
-            + list(tb.hold_off, "more than ") : "")
-          + `</div>`;
+        if (!tb) return "";
+        const h2h = tb.head_to_head || [];
+        const outscore = tb.outscore || [];
+        const holdOff = tb.hold_off || [];
+        if (!h2h.length && !outscore.length && !holdOff.length) return "";
+        const names = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + " & " + xs[xs.length - 1] : xs[0];
+        const list = (rows) => `<ul class="pp-tb-list">${rows.map((r) =>
+          `<li>${escapeHtml(r.manager)} by more than ${num(r.by)} points</li>`).join("")}</ul>`;
+        let html = `<div class="pp-tb"><span>Tiebreaker scenarios</span>`;
+        if (h2h.length) {
+          html += `<div class="pp-tb-head">Head-to-head settles it:</div><ul class="pp-tb-list">`
+            + h2h.map((x) => `<li>Tied with ${escapeHtml(names(x.tied_with))}`
+              + (x.spots > 1 ? ` for ${x.spots} spots` : "") + `: `
+              + (x.wins ? '<span class="pp-yes">you win it</span>' : '<span class="pp-no">you lose it</span>') + `</li>`).join("")
+            + `</ul>`;
+        }
+        if (outscore.length || holdOff.length) {
+          html += `<div class="pp-tb-head">Comes down to points</div>`
+            + `<div class="pp-tb-note">Against whichever of these you end up tied with:</div>`
+            + (outscore.length ? `<div class="pp-tb-sub">Outscore:</div>${list(outscore)}` : "")
+            + (holdOff.length ? `<div class="pp-tb-sub">${outscore.length ? "And don't" : "Don't"} get outscored by:</div>${list(holdOff)}` : "");
+        }
+        return html + `</div>`;
       };
       const word = (txt) => escapeHtml(txt)
         .replace("CLINCHED.", '<span class="pp-yes">CLINCHED.</span>')
