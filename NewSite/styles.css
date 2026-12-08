@@ -2799,7 +2799,7 @@ body.pc-hide-badges .pc-badges { display: none; }
 .pp-team {
   border-bottom: 1px solid var(--hairline);
 }
-.pp-team summary {
+.pp-team > summary {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -2807,14 +2807,14 @@ body.pc-hide-badges .pc-badges { display: none; }
   cursor: pointer;
   list-style: none;
 }
-.pp-team summary::-webkit-details-marker { display: none; }
-.pp-team summary::after {
+.pp-team > summary::-webkit-details-marker { display: none; }
+.pp-team > summary::after {
   content: "+";
   margin-left: 0.2rem;
   color: var(--rust);
   font-weight: 700;
 }
-.pp-team[open] summary::after { content: "–"; }
+.pp-team[open] > summary::after { content: "–"; }
 .pp-rank { color: var(--rust); font-weight: 700; min-width: 1.4rem; }
 .pp-name { flex: 1; font-weight: 600; color: var(--navy); }
 .pp-rec { font-variant-numeric: tabular-nums; color: var(--navy); }
@@ -2852,7 +2852,12 @@ body.pc-hide-badges .pc-badges { display: none; }
   background: rgba(28, 43, 58, 0.06);
 }
 .pp-cheer span { color: var(--navy); }
-.pp-tb { margin-top: 0.6rem; }
+.pp-tb { margin: 0.4rem 0 0.1rem 0.6rem; padding-left: 0.6rem; border-left: 2px solid var(--hairline); }
+.pp-tb-sub { font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-top: 0.15rem; }
+.pp-tb-note { font-size: 0.82rem; font-style: italic; color: var(--ink-soft); }
+.pp-tb-head { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-top: 0.25rem; }
+.pp-lines .pp-tb-list { list-style: disc; margin: 0.1rem 0 0.2rem 1.1rem; padding: 0; }
+.pp-lines .pp-tb-list li { border-bottom: none; padding: 0.05rem 0; font-size: 0.88rem; }
 .pp-tb > span {
   display: block;
   font-size: 0.7rem;
@@ -2869,4 +2874,37 @@ body.pc-hide-badges .pc-badges { display: none; }
 .pp-no { color: #a8322a; font-weight: 700; }
 @media (max-width: 600px) {
   .pp-body { padding-left: 0.4rem; }
+}
+
+/* Playoff Paths, last week: easiest / hardest path, then every scenario folded. */
+.pp-path {
+  border-left: 3px solid #2f7d3a;
+  background: rgba(47, 125, 58, 0.07);
+  padding: 0.4rem 0.6rem;
+  margin: 0.3rem 0 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.pp-path span {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2f7d3a;
+  font-weight: 700;
+}
+.pp-path.pp-path-hard { border-left-color: var(--rust); background: rgba(194, 87, 26, 0.07); }
+.pp-path.pp-path-hard span { color: var(--rust); }
+.pp-path.pp-path-lose { border-left-color: #a8322a; background: rgba(168, 50, 42, 0.06); }
+.pp-path.pp-path-lose span { color: #a8322a; }
+.pp-all > summary::-webkit-details-marker { display: none; }
+.pp-all > summary::after { content: " +"; }
+.pp-all[open] > summary::after { content: " –"; }
+.pp-all > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--rust);
+  font-weight: 600;
+  margin: 0.2rem 0;
 }
