@@ -214,9 +214,10 @@ def easiest_and_hardest(m, managers, st, games, probs, weights, points, ties, h2
                result plus other games; a tie head-to-head settles in its
                favor counts), the likeliest such set when several are as
                short.
-      hardest: the likeliest way it gets in only through a tiebreaker: its
-               own result, who it ends up tied with, and how the tie is
-               settled (head-to-head, or total points with the gaps).
+      hardest: the likeliest way it ends up in a total-points tiebreaker
+               (the only ties that can still go either way; one it wins on
+               head-to-head is just "in"): its own result, who it's tied
+               with, and the points gaps going in.
       if_lose: what a loss in its own game(s) leaves: still in, in if
                certain other results go its way (the fewest), only a
                tiebreaker (the likeliest one), or out.
@@ -284,17 +285,16 @@ def easiest_and_hardest(m, managers, st, games, probs, weights, points, ties, h2
         return (best[2], best[3]) if best else None
 
     def likeliest_tie(keep):
-        """The likeliest tie at the cutoff it gets in through only by a
-        tiebreaker, among combinations where keep(c): (own result text,
-        tied group, spots, "h2h" or "points") or None."""
+        """The likeliest total-points tie at the cutoff it's part of, among
+        combinations where keep(c): (own result text, tied group, spots,
+        "points") or None. Ties head-to-head settles aren't counted: one it
+        wins is simply "in" (fewest() already treats it so), one it loses
+        is "out"."""
         found = {}
         for c in range(1 << n_games):
             if not keep(c):
                 continue
-            if h2h_ties and c in h2h_ties and m in h2h_ties[c][0] and m in h2h_ties[c][2]:
-                grp, seats, _ = h2h_ties[c]
-                key = (own_text(c), grp, seats, "h2h")
-            elif st[c] == 2 and ties and c in ties:
+            if st[c] == 2 and ties and c in ties:
                 grp, seats = ties[c]
                 key = (own_text(c), grp, seats, "points")
             else:
@@ -340,7 +340,7 @@ def easiest_and_hardest(m, managers, st, games, probs, weights, points, ties, h2
         c, conds = path
         easiest = own_text(c) + (" and " + conds_text(conds) + "." if conds else ". Nothing else needed.")
 
-    # Hardest: likeliest way in only through a tiebreaker, any own result.
+    # Hardest: likeliest total-points tie, any own result.
     tie = likeliest_tie(lambda c: True)
     hardest = f"{tie[0]} and end up {tie_text(tie)}" if tie else None
 
