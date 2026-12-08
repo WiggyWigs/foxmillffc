@@ -3443,7 +3443,10 @@ def main():
     regular = [g for g in stats["games"] if g["game_type"] == "Regular"]
     sotw_year = max((g["year"] for g in regular), default=None)
     sotw_week = max((_week_sort_key(g["week"]) for g in regular if g["year"] == sotw_year), default=None)
-    if KEEP_NARRATIVES and stats.get("stat_of_the_week_for") == [sotw_year, sotw_week]:
+    # An empty one (no stat that week, or the code for it wasn't live yet)
+    # is rebuilt, so a re-run can add a stat that was missing.
+    if (KEEP_NARRATIVES and stats.get("stat_of_the_week")
+            and stats.get("stat_of_the_week_for") == [sotw_year, sotw_week]):
         print("KEEP_NARRATIVES: keeping the existing Stat of the Week.")
     else:
         stats["stat_of_the_week"] = compute_stat_of_the_week(stats["games"], roster_names)
