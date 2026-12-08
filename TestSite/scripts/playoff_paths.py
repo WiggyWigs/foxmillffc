@@ -208,6 +208,122 @@ def cheering(m, managers, st, games, game_weeks, probs, weights, points, ties):
     return out
 
 
+def easiest_and_hardest(m, managers, st, games, probs, weights, points, ties, h2h_ties):
+    """Last week only, the short version of a team's chances:
+      easiest: the fewest results that get it in without a tiebreaker (its
+               own result plus other games), the likeliest such set when
+               several are as short.
+      hardest: the likeliest way it gets in only through a tiebreaker: its
+               own result, who it ends up tied with, and how the tie is
+               settled (head-to-head, or total points with the gaps).
+    Either is None when there's no such path."""
+    n_games = len(games)
+    own = [i for i, (a, b) in enumerate(games) if m in (a, b)]
+    others = [i for i in range(n_games) if i not in own]
+    name = lambda t: first_name(managers[t])
+
+    def own_text(c):
+        parts = []
+        for i in own:
+            a, b = games[i]
+            opp = b if a == m else a
+            won = ((c >> i) & 1) == (1 if a == m else 0)
+            parts.append(("Beat " if won else "Lose to ") + name(opp))
+        return " & ".join(parts)
+
+    def result_text(i, first_wins):
+        a, b = games[i]
+        w, l = (a, b) if first_wins else (b, a)
+        return f"{name(l)} loses to {name(w)}"
+
+    # Easiest: own result fixed (every combination of it), then the
+    # smallest set of other results that keeps it in outright.
+    best = None
+    for own_bits in range(1 << len(own)):
+        base = 0
+        for k, i in enumerate(own):
+            if (own_bits >> k) & 1:
+                base |= 1 << i
+        p_own = 1.0
+        for k, i in enumerate(own):
+            p_own *= probs[i] if (own_bits >> k) & 1 else 1 - probs[i]
+        for size in range(len(others) + 1):
+            if best and size > best[0]:
+                break
+            for fixed in combinations(others, size):
+                for vals in range(1 << size):
+                    combo_fixed = base
+                    p = p_own
+                    for k, i in enumerate(fixed):
+                        if (vals >> k) & 1:
+                            combo_fixed |= 1 << i
+                            p *= probs[i]
+                        else:
+                            p *= 1 - probs[i]
+                    free = [i for i in others if i not in fixed]
+                    ok = True
+                    for f in range(1 << len(free)):
+                        c = combo_fixed
+                        for k, i in enumerate(free):
+                            if (f >> k) & 1:
+                                c |= 1 << i
+                        if st[c] != 1:
+                            ok = False
+                            break
+                    if ok and (best is None or size < best[0] or (size == best[0] and p > best[1])):
+                        best = (size, p, combo_fixed, [(i, (vals >> k) & 1) for k, i in enumerate(fixed)])
+    easiest = None
+    if best:
+        _, _, c, conds = best
+        text = own_text(c)
+        if conds:
+            easiest = text + " and " + " and ".join(result_text(i, v) for i, v in conds) + "."
+        else:
+            easiest = text + ". Nothing else needed."
+
+    # Hardest: likeliest tie it gets in through only by a tiebreaker.
+    found = {}
+    for c in range(1 << n_games):
+        if h2h_ties and c in h2h_ties and m in h2h_ties[c][0] and m in h2h_ties[c][2]:
+            grp, seats, _ = h2h_ties[c]
+            key = (own_text(c), grp, seats, "h2h")
+        elif st[c] == 2 and ties and c in ties:
+            grp, seats = ties[c]
+            key = (own_text(c), grp, seats, "points")
+        else:
+            continue
+        found[key] = found.get(key, 0.0) + weights[c]
+    hardest = None
+    if found:
+        (own_t, grp, seats, kind), _ = max(found.items(), key=lambda kv: kv[1])
+        rivals = [t for t in grp if t != m]
+        tied = _join([name(t) for t in rivals])
+        spot = "" if seats == 1 else f" for {seats} spots"
+        if kind == "h2h":
+            how = "head-to-head, and you win it."
+        else:
+            ahead = sorted((t for t in rivals if points[t] > points[m]), key=lambda t: points[t])
+            behind = sorted((t for t in rivals if points[t] <= points[m]), key=lambda t: -points[t])
+            if seats == 1:
+                # Must finish ahead of every one of them.
+                bits = ([f"outscore {_join([f'{name(t)} by more than {points[t] - points[m]:.2f}' for t in ahead])}"]
+                        if ahead else []) + \
+                       ([f"don't get outscored by {_join([f'{name(t)} by more than {points[m] - points[t]:.2f}' for t in behind])}"]
+                        if behind else [])
+                how = "total points: " + "; ".join(bits) + "."
+            else:
+                # Only has to finish ahead of len(rivals) - (seats - 1) of them.
+                beat = len(rivals) - (seats - 1)
+                gaps = ([f"you lead {_join([f'{name(t)} by {points[m] - points[t]:.2f}' for t in behind])}"]
+                        if behind else []) + \
+                       ([f"you trail {_join([f'{name(t)} by {points[t] - points[m]:.2f}' for t in ahead])}"]
+                        if ahead else [])
+                how = (f"total points, and you need to finish ahead of {beat} of the {len(rivals)}. "
+                       f"Going in, " + "; ".join(gaps) + ".")
+        hardest = f"{own_t} and end up tied with {tied}{spot}. Tiebreaker: {how}"
+    return easiest, hardest
+
+
 def describe(group, own):
     """Plain words for a set of own-result patterns (frozensets of the
     names of opponents beaten): "Win out", "Any 2 wins", "Beat X",
@@ -397,6 +513,9 @@ def team_paths(m, managers, statuses, wins, losses, games, game_weeks, spots,
         "in_share": round(counts[1] / total, 4),
         "lines": [{"when": w, "text": t, "kind": k, "tiebreak": tb} for _, _, w, t, k, tb in lines],
         "key_game": key_game,
+        "summary": (dict(zip(("easiest", "hardest"),
+                             easiest_and_hardest(m, managers, st, games, probs, weights, points, ties, h2h_ties)))
+                    if last_week and status != "clinched" else None),
         "cheering": (cheering(m, managers, st, games, game_weeks, probs, weights, points, ties)
                      if weights and status != "clinched" else []),
     }

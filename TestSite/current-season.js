@@ -1152,6 +1152,15 @@ function renderPlayoffPaths(data) {
         .replace("CLINCHED.", '<span class="pp-yes">CLINCHED.</span>')
         .replace("ELIMINATED.", '<span class="pp-no">ELIMINATED.</span>');
       const lines = t.lines.map((l) => `<li><b>${escapeHtml(l.when)}:</b> ${word(l.text)}${tieBlock(l.tiebreak)}</li>`).join("");
+      // Last week: the short version up top, every scenario folded away.
+      const sm = t.summary;
+      const short = sm
+        ? `<div class="pp-path"><span>Easiest path</span>${sm.easiest ? escapeHtml(sm.easiest) : "None without a tiebreaker."}</div>`
+          + (sm.hardest ? `<div class="pp-path pp-path-hard"><span>Hardest path</span>${escapeHtml(sm.hardest)}</div>` : "")
+        : "";
+      const linesHtml = sm
+        ? `<details class="pp-all"><summary>Every scenario</summary><ul class="pp-lines">${lines}</ul></details>`
+        : `<ul class="pp-lines">${lines}</ul>`;
       return `
         <details class="pp-team">
           <summary>
@@ -1162,9 +1171,10 @@ function renderPlayoffPaths(data) {
           </summary>
           <div class="pp-body">
             <div class="pp-left">Left: ${t.remaining.map((r) => `Wk ${r.week} ${escapeHtml(r.opponent)}`).join(" · ")}</div>
-            ${keyHtml}
+            ${sm ? "" : keyHtml}
+            ${short}
             ${cheer}
-            <ul class="pp-lines">${lines}</ul>
+            ${t.status === "clinched" ? `<ul class="pp-lines">${lines}</ul>` : linesHtml}
           </div>
         </details>`;
     }).join("");
