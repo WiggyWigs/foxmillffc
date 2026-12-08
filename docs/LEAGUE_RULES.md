@@ -98,8 +98,9 @@ Legacy Score = 2.0 × (playoff appearances / seasons)
 ### Playoff Paths and Path to a Bye
 
 * Current Season page, after Weeks 11, 12 and 13 (Path to a Bye after Weeks 12 and 13 only): one row per team that can still make the top 6 (or the top 2), including teams only alive through a points tiebreaker.
-* Exact, not simulated: every win/loss combination of the remaining regular-season games on the ESPN schedule, ranked with the standings rules above (win %, head-to-head among the tied teams, then total points). A combination where a team's place depends on total points counts as a tiebreaker, neither in nor out.
+* Exact, not simulated: every win/loss combination of the remaining regular-season games on the ESPN schedule, ranked by win %. Teams tied for the last spots are treated as a total-points tiebreaker: the head-to-head step is skipped here because it rarely decides one, and skipping it never calls a team clinched or out on head-to-head it might not get. (The standings, playoff odds and Stat of the Week still use the full rules.) A combination that comes down to total points counts as a tiebreaker, neither in nor out.
 * Each line covers a set of the team's own results and says CLINCHED, ELIMINATED, "only alive through a total-points tiebreaker", or "needs N of [teams] to finish below W wins": in without a tiebreaker if so; the list is every team that can still reach W wins.
+* With one week left, each line that can end in a points tiebreaker lists every team it could be tied with and the current points gap: "Outscore" the ones ahead of it by more than the gap, and don't get outscored by the ones behind it by more than the gap.
 * Key game: of the team's remaining games, the one where a win instead of a loss adds the most combinations where they're in without a tiebreaker (every other game a coin flip).
 
 ## 10. Weekly recap content
