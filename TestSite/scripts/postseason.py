@@ -116,11 +116,16 @@ def _seed_tiebreak(manager, standings, season):
 
 def _label(f):
     """The story label for "How we got here", by rule (first that fits)."""
-    if f["seed"] == PLAYOFF_SPOTS or f["clinch_week"] is None or (
-            f["seed_tiebreak"] and f["seed"] >= PLAYOFF_SPOTS - 1):
+    # A tiebreaker at the cut line is the purest "skin of their teeth".
+    # A team that charged in from outside the field is a surge, even if it
+    # only clinched in the final week; anyone else who was still sweating
+    # in the final week, or took the last seed, barely got in.
+    if f["seed_tiebreak"] and f["seed"] >= PLAYOFF_SPOTS - 1:
         return "By the skin of their teeth"
     if f["worst_rank_after_week_7"] > PLAYOFF_SPOTS and f["last_4_wins"] >= 3:
         return "Late-season surge"
+    if f["seed"] == PLAYOFF_SPOTS or f["clinch_week"] is None:
+        return "By the skin of their teeth"
     if f["rank_after_week_10"] <= 3 and f["seed"] >= f["rank_after_week_10"] + 2:
         return "Held on for dear life"
     if f["weeks_at_1"] >= 9:
