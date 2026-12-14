@@ -1677,8 +1677,53 @@ POSTSEASON_FACT_RULES = (
     "the manager's name followed by a colon. Write the facts as plain "
     "English, never field names. Never name a month or a calendar date "
     "(say 'Week 9', not 'October'). The league has 12 teams: a rank of 12 "
-    "is last; never call any other rank last or 'the bottom'."
+    "is last; never call any other rank last or 'the bottom'. Every "
+    "statement must be one of the facts given, stated plainly. Assume "
+    "nothing: never guess a cause, a motive, a feeling, or what 'probably' "
+    "happened or decided something; never read meaning into a number "
+    "beyond what it says (a luck factor is a number, not proof of "
+    "anything); never calculate a new number (a difference, a total, an "
+    "average or a count): use numbers exactly as given, rounded at most. "
+    "Jokes and insults are welcome only when the fact under them is given; "
+    "use manager_background as written, without adding to it."
 )
+
+
+_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _unbacked_numbers(text, facts_text):
+    """Numbers in the AI's text that aren't a number from the facts (or a
+    rounding of one, or a decimal fact written as a percentage)."""
+    known = {6, 12, 14}  # playoff spots, teams, regular-season weeks
+    for tok in _NUM_RE.findall(facts_text):
+        x = float(tok.replace(",", ""))
+        known.update({round(x, 2), round(x, 1), round(x)})
+        if 0 < x < 1:
+            known.update({round(x * 100, 1), round(x * 100)})
+    bad = []
+    for tok in _NUM_RE.findall(text):
+        x = float(tok.replace(",", "").rstrip("."))
+        if round(x, 2) not in known and tok not in bad:
+            bad.append(tok)
+    return bad
+
+
+def call_claude_checked(system, user, label):
+    """call_claude, then one retry if the text uses numbers that aren't in
+    the facts."""
+    text = call_claude(system, user)
+    bad = _unbacked_numbers(text or "", user)
+    if text and bad:
+        print(f"  {label}: numbers not in the facts {bad}; rewriting once.")
+        retry = (user + "\n\nYour previous draft used these numbers, which are "
+                 f"not in the facts: {', '.join(bad)}. Write it again using only "
+                 "numbers given above, and assume nothing.")
+        text = call_claude(system, retry)
+        still = _unbacked_numbers(text or "", user)
+        if still:
+            print(f"WARNING: {label}: still uses numbers not in the facts: {still}")
+    return text
 
 POSTSEASON_LABEL_MEANINGS = {
     "By the skin of their teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
@@ -1812,13 +1857,13 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
     for team in data.get("teams", []):
         m = team["story"]["manager"]
         try:
-            team["how_we_got_here"] = call_claude(*build_how_we_got_here_prompt(team["story"], tone))
+            team["how_we_got_here"] = call_claude_checked(*build_how_we_got_here_prompt(team["story"], tone), f"How We Got Here ({m})")
             print(f"Post-season: How We Got Here written for {m} ({team['story']['label']}).")
         except Exception as e:
             print(f"WARNING: How We Got Here failed for {m}: {e}")
             team["how_we_got_here"] = None
         try:
-            team["whos_who"] = call_claude(*build_whos_who_prompt(team["career"], flavor(m), tone))
+            team["whos_who"] = call_claude_checked(*build_whos_who_prompt(team["career"], flavor(m), tone), f"Who's Who ({m})")
             print(f"Post-season: Who's Who written for {m}.")
         except Exception as e:
             print(f"WARNING: Who's Who failed for {m}: {e}")
@@ -1826,8 +1871,9 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
     for mu in data["matchups"]:
         a, b = mu["away"]["manager"], mu["home"]["manager"]
         try:
-            mu["narrative"] = call_claude(*build_postseason_matchup_prompt(
-                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]))
+            mu["narrative"] = call_claude_checked(*build_postseason_matchup_prompt(
+                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]),
+                f"{data['round']} preview ({a} vs {b})")
             print(f"Post-season: {data['round']} preview written for {a} vs {b}.")
         except Exception as e:
             print(f"WARNING: {data['round']} preview failed for {a} vs {b}: {e}")
