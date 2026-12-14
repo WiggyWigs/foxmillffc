@@ -882,7 +882,7 @@ def build_game_narrative_context(game, week, year, stats, lore, old_stats, rotat
     return context, away, home, away_team, home_team, loser
 
 
-def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, rotation_state):
+def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, rotation_state, impact=None):
     context, away, home, away_team, home_team, loser = build_game_narrative_context(
         closest_game, week, year, stats, lore, old_stats, rotation_state
     )
@@ -942,9 +942,22 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         "and never describe a change in them. If previous_week_pct "
         "equals current_week_pct, say it held steady."
     )
-    user = (
+    intro = (
         f"Write a recap of the closest game of Week {week}, {year} — this "
         f"was the tightest matchup of the week by score margin:\n"
+    )
+    if impact:
+        intro = (
+            f"Write a recap of the Impact Game of Week {week}, {year}, the last "
+            f"week of the regular season. It was chosen because its result "
+            f"changed the playoff field more than any other game: "
+            f"{impact['explanation']} The recap MUST include the sentence "
+            f"'{impact['sentence']}' word for word, followed by who those "
+            f"people are and what the other result would have meant for them, "
+            f"using only the facts in this paragraph:\n"
+        )
+    user = (
+        intro +
         f"{json.dumps(context, indent=2)}\n\n"
         f"Mention the final score and margin. If "
         f"all_time_smallest_margin_rank is present, this is a real, "
@@ -2529,6 +2542,53 @@ def build_record_books_entries(week_games, week, year, stats):
     return entries
 
 
+# --- Final-week Impact Game: the result that moved the playoff field ---
+
+FINAL_REGULAR_WEEK = 14
+IMPACT_PLAYOFF_SPOTS = 6
+
+
+def _names(people):
+    people = list(people)
+    return people[0] if len(people) == 1 else ", ".join(people[:-1]) + f" and {people[-1]}"
+
+
+def playoff_impact(stats, week, year):
+    """For each game of the final regular-season week: flip its result
+    (winner and loser swap, every score stays the same) and count the
+    managers whose playoff in/out changes. Returns {frozenset(managers):
+    {"count", "sentence", "explanation"}}."""
+    from ingest_csv import rank_season_games
+    games = stats.get("games", [])
+    season = [g for g in games if g["year"] == year and g["game_type"] == "Regular"]
+    roster = sorted({g[f"{side}_manager"] for g in season for side in ("away", "home")})
+
+    def field(season_games):
+        return {r["manager"] for r in rank_season_games(season_games, roster)[:IMPACT_PLAYOFF_SPOTS]}
+
+    actual = field(season)
+    out = {}
+    for g in season:
+        if week_num(g["week"]) != week or g["tie"]:
+            continue
+        flipped = dict(g, winner=g["loser"], loser=g["winner"])
+        alt = field([flipped if x is g else x for x in season])
+        would_miss = sorted(actual - alt)   # in now, out with the other result
+        would_make = sorted(alt - actual)   # out now, in with the other result
+        count = len(would_miss) + len(would_make)
+        sentence = f"The result of this game impacted {count} people's playoffs."
+        if count:
+            explanation = (f"Had {g['loser']} beaten {g['winner']} instead, "
+                           f"{_names(would_make)} would have made the playoffs and "
+                           f"{_names(would_miss)} would have missed them.")
+        else:
+            explanation = "The other result would not have changed who made the playoffs."
+        out[frozenset((g["away_manager"], g["home_manager"]))] = {
+            "count": count, "sentence": sentence, "explanation": explanation,
+        }
+    return out
+
+
 # --- Main ---------------------------------------------------------------
 
 def main():
@@ -2565,19 +2625,48 @@ def main():
     closest_game = None
     try:
         if week_games:
-            closest_game = min(week_games, key=lambda g: g["margin"])
-            tied = [g for g in week_games if g["margin"] == closest_game["margin"]]
-            others = sorted(g["margin"] for g in week_games if g is not closest_game)
-            print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
-            print(f"Reason: closest final margin of week {week} "
-                  f"({closest_game['margin']} pts; next closest "
-                  f"{others[0] if others else 'n/a'} pts)"
-                  + (f"; tied with {len(tied) - 1} other game(s), first in schedule order wins"
-                     if len(tied) > 1 else "") + ".")
+            impact = None
+            impacts = {}
+            if week == FINAL_REGULAR_WEEK:
+                try:
+                    impacts = playoff_impact(stats, week, year)
+                except Exception as e:
+                    print(f"WARNING: playoff impact check failed, using the closest game: {e}")
+            key = lambda g: frozenset((g["away_manager"], g["home_manager"]))
+            if impacts:
+                # Final week: the result that moved the most people in or out
+                # of the playoffs; a tie goes to the closest game.
+                for g in week_games:
+                    i = impacts.get(key(g), {"count": 0})
+                    print(f"  Playoff impact: {g['away_manager']} vs {g['home_manager']}: "
+                          f"{i['count']} people (margin {g['margin']}).")
+                closest_game = min(week_games, key=lambda g: (-impacts.get(key(g), {"count": 0})["count"], g["margin"]))
+                impact = impacts.get(key(closest_game))
+                if impact and impact["count"]:
+                    print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                    print(f"Reason: its result changed the playoffs for {impact['count']} people "
+                          f"(most this week; ties go to the closest game). {impact['explanation']}")
+                else:
+                    impact = None
+                    print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                    print("Reason: no result changed the playoff field, so the closest game.")
+            else:
+                closest_game = min(week_games, key=lambda g: g["margin"])
+                tied = [g for g in week_games if g["margin"] == closest_game["margin"]]
+                others = sorted(g["margin"] for g in week_games if g is not closest_game)
+                print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                print(f"Reason: closest final margin of week {week} "
+                      f"({closest_game['margin']} pts; next closest "
+                      f"{others[0] if others else 'n/a'} pts)"
+                      + (f"; tied with {len(tied) - 1} other game(s), first in schedule order wins"
+                         if len(tied) > 1 else "") + ".")
             system, user, recap_away_team, recap_home_team = build_recap_prompt(
-                closest_game, week, year, stats, lore, old_stats, tone, rotation_state
+                closest_game, week, year, stats, lore, old_stats, tone, rotation_state, impact
             )
             recap_text = fix_meeting_count(call_claude(system, user), closest_game["all_time_meetings"])
+            if impact and recap_text and impact["sentence"] not in recap_text:
+                # The required sentence is the point of the pick: never lose it.
+                recap_text = f"{impact['sentence']} {impact['explanation']} {recap_text}"
             print("Generated Previous Weekend Recap.")
         else:
             print("No completed games found — skipping recap.")
