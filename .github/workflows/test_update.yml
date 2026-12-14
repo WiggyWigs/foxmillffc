@@ -106,17 +106,26 @@ jobs:
           fi
           python TestSite/scripts/generate_recap.py
 
+      # Once the regular season is complete, draws the Points Champion
+      # card back into TestSite/images/cards/awards/. It never overwrites a
+      # back that exists. Promote the new back to live like any other image.
+      - name: Draw the Points Champion card back
+        continue-on-error: true
+        run: python TestSite/scripts/award_cards.py
+
       - name: Commit and push TestSite data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # Only TestSite/data/ is committed. TestSite/scripts/ stays a
+          # Only TestSite/data/ is committed (plus a new card back, below). TestSite/scripts/ stays a
           # byte-for-byte twin of NewSite/scripts/ (refresh_testsite.yml
           # owns that), so run-time edits to state files there are dropped.
           git add TestSite/data/stats.json TestSite/data/upcoming_matchups.json TestSite/data/player_lineups.json TestSite/data/manager_roster.json
           git add TestSite/data/remaining_schedule.json 2>/dev/null || true
           git add TestSite/data/draft_results.json 2>/dev/null || true
           git add TestSite/data/fastest-to-25-wins-banner.png 2>/dev/null || true
+          # The one exception outside data/: a newly drawn Points Champion back.
+          git add 'TestSite/images/cards/awards/points-champion-*-back.jpg' 2>/dev/null || true
           git diff --cached --quiet && echo "No changes to commit" && exit 0
           git commit -m "TEST update: cutoff ${{ inputs.cutoff_year }} week ${{ inputs.cutoff_week }}"
           git push
