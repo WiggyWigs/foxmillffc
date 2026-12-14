@@ -2866,6 +2866,44 @@ body.pc-hide-badges .pc-badges { display: none; }
   color: var(--rust);
   font-weight: 700;
 }
+/* --- The Post-Season (Current Season page) --- */
+.ps-team { margin: 0.4rem auto 1rem; max-width: 760px; }
+.ps-team-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+.ps-seed { color: var(--rust); font-weight: 700; }
+.ps-name { font-family: 'Cinzel Decorative', serif; font-weight: 700; color: var(--navy); }
+.ps-rec { color: var(--ink-soft); font-size: 0.92rem; }
+.ps-label {
+  margin-left: auto;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--rust);
+  border: 1px solid var(--rust);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+}
+.ps-matchup {
+  max-width: 760px;
+  margin: 0.6rem auto 1.2rem;
+  border-left: 3px solid var(--navy);
+  padding: 0.3rem 0 0.3rem 0.8rem;
+}
+.ps-matchup-head { font-weight: 700; color: var(--navy); font-size: 1.05rem; }
+.ps-vs { color: var(--rust); margin: 0 0.3rem; }
+.ps-odds { font-size: 0.82rem; color: var(--ink-soft); margin: 0.1rem 0 0.3rem; }
+.ps-final { border-left: 5px solid var(--rust); }
+.ps-final .ps-matchup-head { font-size: 1.25rem; }
+.ps-bye { font-style: italic; }
+
 .pp-lines { list-style: none; margin: 0; padding: 0; }
 .pp-lines li { font-size: 0.92rem; line-height: 1.45; padding: 0.3rem 0; border-bottom: 1px dotted var(--hairline); }
 .pp-lines li:last-child { border-bottom: none; }

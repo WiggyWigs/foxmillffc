@@ -76,11 +76,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 });
 
+// Unreleased base sets and special cards (card-collection.js) only show
+// with ?preview=1 in the URL.
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+function baseSeason(year) {
+  return PREVIEW || !UNRELEASED_SEASONS.includes(Number(year)) ? playerCards.seasons?.[year] : undefined;
+}
+
+function specialCards() {
+  return SPECIAL_CARDS.filter((c) => PREVIEW || !c.preview);
+}
+
 // Every season with regular-season cards or a special card, newest first.
 function cardYears() {
   const years = new Set([
-    ...Object.keys(playerCards.seasons || {}),
-    ...SPECIAL_CARDS.map((c) => String(c.year)),
+    ...Object.keys(playerCards.seasons || {}).filter((y) => baseSeason(y)),
+    ...specialCards().map((c) => String(c.year)),
   ]);
   return [...years].sort((a, b) => Number(b) - Number(a));
 }
@@ -93,7 +105,7 @@ function render(choice) {
     years.map((y) => seasonHtml(y, all)).join("")
     || `<p class="load-state">No trading cards for ${escapeHtml(choice)} yet.</p>`;
 
-  const s = all ? null : playerCards.seasons?.[choice];
+  const s = all ? null : baseSeason(choice);
   document.getElementById("pc-title").textContent = all ? "Trading Cards" : `${choice} Trading Cards`;
   const tap = canClickBadges ? "Click" : "Tap";
   let meta = all ? `${tap} a card to see it up close.` : `${tap} a card to flip it over.`;
@@ -111,11 +123,11 @@ function render(choice) {
 // One season's cards, grouped in CARD_SECTIONS order. Empty sections are
 // left out. "All" adds a heading for each season.
 function seasonHtml(year, withHeading) {
-  const s = playerCards.seasons?.[year];
+  const s = baseSeason(year);
   const sections = CARD_SECTIONS.map((sec) => {
     const items = sec.id === "regular"
       ? (s ? s.cards.map((card) => ({ season: s, card })) : [])
-      : SPECIAL_CARDS
+      : specialCards()
           .filter((c) => String(c.year) === year && c.section === sec.id)
           .sort((a, b) => awardOrder(a) - awardOrder(b))
           .map((special) => ({ special }));

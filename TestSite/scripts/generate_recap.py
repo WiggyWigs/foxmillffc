@@ -1652,6 +1652,171 @@ def build_playoff_preview_prompt(away, home, all_games, stats, lore, old_stats,
     return system, user
 
 
+# --- Post-Season section (publications after Week 14, the quarterfinals and
+# the semifinals). postseason.py computes every fact; these prompts only
+# write them up. Replaces Game of the Week in those weeks.
+
+POSTSEASON_FACT_RULES = (
+    "Use ONLY the facts given — never invent player names, stats, scores, "
+    "history or background beyond what's provided. Do not use markdown "
+    "formatting. Whenever you state a point total, write it as 'X points'. "
+    "Whenever you state a percentage, write it as 'X%'. Do not start with "
+    "the manager's name followed by a colon. Write the facts as plain "
+    "English, never field names."
+)
+
+POSTSEASON_LABEL_MEANINGS = {
+    "By the skin of their teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
+    "Late-season surge": "was outside the playoff picture after the midpoint and closed hot",
+    "Held on for dear life": "was near the top around Week 10, then limped to the finish but still got in",
+    "Wire to wire": "sat at #1 for most of the season",
+    "Never a doubt": "was in the top 6 nearly all season and clinched early",
+    "Steady climb": "a steady, unspectacular path into the field",
+}
+
+
+def build_how_we_got_here_prompt(story, tone):
+    """'How we got here': one playoff team's season in 4-5 sentences,
+    built around its computed story label."""
+    facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins",)}
+    facts["story_label_meaning"] = POSTSEASON_LABEL_MEANINGS.get(story["label"], "")
+    system = (
+        f"{tone}\n\n"
+        "You are writing the 'How We Got Here' blurb for one playoff team on a "
+        "private fantasy football league's website: how their regular season "
+        "went and how they made the playoffs. story_label is the angle (e.g. "
+        "'Never a doubt', 'By the skin of their teeth') — build the blurb around "
+        "it and you may use the phrase itself. Write exactly 4 or 5 sentences. "
+        "Use the facts that tell the story (clinch week, worst point in the "
+        "standings, late-season record, streaks, a tiebreaker that decided "
+        "their seed, a signature win or ugly loss) — don't list every number. "
+        "clinch_week is the week they mathematically clinched a spot; if it is "
+        "absent they didn't clinch until the final week. If seed_tiebreak is "
+        "present, their seed came down to a tiebreaker with those teams, "
+        "decided as stated. " + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the blurb for this team:\n{json.dumps(facts, indent=2)}"
+
+
+def build_whos_who_prompt(career, flavor, tone):
+    """'Who's who': a snarky broadcaster take on one playoff manager's
+    track record — a joke built from a stat, not a stat list."""
+    facts = dict(career)
+    if flavor:
+        facts["manager_background"] = flavor
+    system = (
+        f"{tone}\n\n"
+        "You are a snarky sports broadcaster writing the 'Who's Who' line for "
+        "one manager in a private fantasy football league's playoffs. 2 or 3 "
+        "sentences, 35 to 60 words. Do NOT recite stats — pick the one or two "
+        "facts with the most comedic potential and spin them, like: \"Greg's "
+        "in his fourth playoffs, nothing new for him\" or \"This is Dan's first "
+        "playoff appearance, we can hear his knees shaking from here.\" "
+        "playoff_appearance_number counts this season; first_playoff_appearance "
+        "true means this is their first ever. points_titles and championships "
+        "list seasons. manager_background is real ammunition if present. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the line for this manager:\n{json.dumps(facts, indent=2)}"
+
+
+POSTSEASON_ROUND_STYLE = {
+    "Quarterfinal": (120, 160, "a first-round playoff preview"),
+    "Semifinal": (170, 220, "a semifinal preview with real pomp and circumstance — "
+                  "the stakes are a trip to the championship game, so write it bigger "
+                  "than a regular-season preview"),
+    "Championship": (320, 400, "THE championship game preview — the biggest stage of the "
+                     "season. Make it feel like a title-fight hype piece: the stakes, each "
+                     "side's road here (this_postseason), the case for each team, and a "
+                     "closing line that sends it off. Three or four paragraphs separated "
+                     "by blank lines"),
+}
+
+
+def build_postseason_matchup_prompt(m, round_label, flavors, tone, all_games):
+    """A playoff game preview, sized up each round."""
+    lo, hi, what = POSTSEASON_ROUND_STYLE[round_label]
+    a, b = m["away"]["manager"], m["home"]["manager"]
+    facts = dict(m)
+    facts["round"] = round_label
+    facts["all_time_series"] = h2h_text(a, b, all_games)
+    for side, mgr in (("away", a), ("home", b)):
+        if flavors.get(mgr):
+            facts[side] = dict(facts[side], manager_background=flavors[mgr])
+    system = (
+        f"{tone}\n\n"
+        f"You are writing {what} for a private fantasy football league's "
+        f"website. Between {lo} and {hi} words — a hard requirement. Seeds, "
+        "records, this season's meeting(s), the all-time series (write it "
+        "exactly as all_time_series gives it), past playoff meetings, recent "
+        "scoring, each side's top and hottest player and the win chance from "
+        "season scoring are all fair game; pick what makes the best story. "
+        "manager_background is real ammunition if present. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the preview:\n{json.dumps(facts, indent=2)}"
+
+
+def bye_text(note):
+    """The one-line bye note (no AI): how past bye teams have done."""
+    if not note:
+        return None
+    n, t, f, w = note["seasons"], note["bye_teams"], note["reached_final"], note["won_title"]
+    seasons = f"{n} season{'s' if n != 1 else ''}"
+    return (f"The two bye teams skip round one and wait. Since {note['first_year']}, "
+            f"bye teams have reached the championship game {f} of {t} times and won the "
+            f"title in {w} of {seasons}. The week off is a head start, not a guarantee.")
+
+
+def generate_postseason(phase, stats, lore, rotation_state, tone):
+    """stats["postseason"] for this publication: postseason.py's facts
+    plus the AI write-ups. Each write-up fails softly on its own."""
+    import postseason
+    from ingest_csv import load_roster
+    lineups = []
+    if PLAYER_LINEUPS_PATH.exists():
+        with open(PLAYER_LINEUPS_PATH) as f:
+            lineups = json.load(f)
+    upcoming = None
+    if UPCOMING_MATCHUPS_PATH.exists():
+        with open(UPCOMING_MATCHUPS_PATH) as f:
+            upcoming = json.load(f)
+    data = postseason.build(phase, stats["games"], load_roster(), stats.get("power_rankings"),
+                            lineups, upcoming)
+    flavors = {}
+
+    def flavor(m):
+        if m not in flavors:
+            flavors[m] = get_manager_flavor(m, stats, lore, rotation_state)
+        return flavors[m]
+
+    for team in data.get("teams", []):
+        m = team["story"]["manager"]
+        try:
+            team["how_we_got_here"] = call_claude(*build_how_we_got_here_prompt(team["story"], tone))
+            print(f"Post-season: How We Got Here written for {m} ({team['story']['label']}).")
+        except Exception as e:
+            print(f"WARNING: How We Got Here failed for {m}: {e}")
+            team["how_we_got_here"] = None
+        try:
+            team["whos_who"] = call_claude(*build_whos_who_prompt(team["career"], flavor(m), tone))
+            print(f"Post-season: Who's Who written for {m}.")
+        except Exception as e:
+            print(f"WARNING: Who's Who failed for {m}: {e}")
+            team["whos_who"] = None
+    for mu in data["matchups"]:
+        a, b = mu["away"]["manager"], mu["home"]["manager"]
+        try:
+            mu["narrative"] = call_claude(*build_postseason_matchup_prompt(
+                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]))
+            print(f"Post-season: {data['round']} preview written for {a} vs {b}.")
+        except Exception as e:
+            print(f"WARNING: {data['round']} preview failed for {a} vs {b}: {e}")
+            mu["narrative"] = None
+    data["bye_text"] = bye_text(data.get("bye_note"))
+    return data
+
+
 # --- This Week in Club History (a flashback callout — deliberately no lore) ---
 
 
@@ -2432,6 +2597,19 @@ def main():
     if closest_game:
         impact_game_managers = {closest_game["away_manager"], closest_game["home_manager"]}
 
+    # After Week 14 and through the semifinals, the Post-Season section
+    # replaces Game of the Week.
+    postseason_phase = None
+    if year:
+        phase = determine_recap_phase(stats.get("games", []), year)
+        postseason_phase = phase if phase in ("week14_done", "qf_done", "sf_done") else None
+    postseason_data = None
+    if postseason_phase:
+        try:
+            postseason_data = generate_postseason(postseason_phase, stats, lore, rotation_state, tone)
+        except Exception as e:
+            print(f"WARNING: Post-Season section failed: {e}")
+
     # --- Game of the Week: two separate calls, selection then writing ---
     # Splitting this into two focused calls (rather than one call doing
     # both) keeps each call's reasoning burden small, which is what
@@ -2442,7 +2620,9 @@ def main():
     upcoming = None
     gotw_managers = set()
     try:
-        if UPCOMING_MATCHUPS_PATH.exists():
+        if postseason_phase:
+            print(f"Post-season ({postseason_phase}): no Game of the Week; the Post-Season section replaces it.")
+        elif UPCOMING_MATCHUPS_PATH.exists():
             with open(UPCOMING_MATCHUPS_PATH) as f:
                 upcoming = json.load(f)
             enriched = build_enriched_matchups(upcoming, stats, lore, old_stats, rotation_state)
@@ -2628,7 +2808,8 @@ def main():
     else:
         print("No Club History game selected this week (ingest_csv.py found no candidate).")
 
-    if (recap_text is None and gotw_text is None and not any(callouts.values())
+    if (recap_text is None and gotw_text is None and postseason_data is None
+            and not any(callouts.values())
             and current_highest_scoring_players is None
             and current_lowest_scoring_teams is None
             and not record_books_entries
@@ -2675,6 +2856,10 @@ def main():
         "callouts": callouts,
         "record_books_entries": record_books_entries,
     }
+    if postseason_data:
+        stats["postseason"] = postseason_data
+    else:
+        stats.pop("postseason", None)
     stats["current_highest_scoring_players"] = current_highest_scoring_players
     stats["current_lowest_scoring_teams"] = current_lowest_scoring_teams
     with open(STATS_PATH, "w") as f:

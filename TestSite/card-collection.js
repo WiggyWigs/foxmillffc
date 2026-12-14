@@ -6,6 +6,10 @@
 //   <file>-front.jpg and <file>-back.jpg
 // A missing front shows a plain stand-in with the award and manager name.
 //
+// Not released yet: a base set listed in UNRELEASED_SEASONS, or a special
+// card with preview: true, is left off the page unless the URL has
+// ?preview=1 (works on either site). Remove the flag to release it.
+//
 // Sections are shown in CARD_SECTIONS order for each season, after that
 // season's regular-season cards. Within Special Inserts, awards
 // follow AWARD_ORDER. To add a new kind of card, add its section or award
@@ -19,6 +23,8 @@ const CARD_SECTIONS = [
 
 const AWARD_ORDER = ["Points Champion", "Division Champion", "Last Place"];
 
+const UNRELEASED_SEASONS = [2025];
+
 const SPECIAL_CARDS = [
   { year: 2023, section: "recognition", award: "Points Champion", manager: "Greg Wigton",
     file: "points-champion-2023-greg-wigton" },
@@ -27,8 +33,10 @@ const SPECIAL_CARDS = [
   { year: 2025, section: "recognition", award: "Points Champion", manager: "Greg Wigton",
     file: "points-champion-2025-greg-wigton" },
   { year: 2025, section: "recognition", award: "Last Place", manager: "Daniel Bahamonde",
-    file: "last-place-2025-daniel-bahamonde" },
+    file: "last-place-2025-daniel-bahamonde", preview: true },
+  { year: 2026, section: "recognition", award: "Points Champion", manager: "Blake Pratt",
+    file: "points-champion-2026-blake-pratt" },
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
-    file: "punishment-2026-daniel-bahamonde" },
+    file: "punishment-2026-daniel-bahamonde", preview: true },
 ];
