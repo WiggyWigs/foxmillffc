@@ -950,7 +950,7 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         intro = (
             f"Write a recap of the Impact Game of Week {week}, {year}, the last "
             f"week of the regular season. It was chosen because its result "
-            f"changed the playoff field more than any other game: "
+            f"changed the playoff field and seeding more than any other game: "
             f"{impact['explanation']} The recap MUST include the sentence "
             f"'{impact['sentence']}' word for word, followed by who those "
             f"people are and what the other result would have meant for them, "
@@ -2605,36 +2605,50 @@ def _names(people):
     return people[0] if len(people) == 1 else ", ".join(people[:-1]) + f" and {people[-1]}"
 
 
+def _ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def playoff_impact(stats, week, year):
     """For each game of the final regular-season week: flip its result
     (winner and loser swap, every score stays the same) and count the
-    managers whose playoff in/out changes. Returns {frozenset(managers):
+    managers whose playoff picture changes: making or missing the
+    playoffs, or a different seed. Returns {frozenset(managers):
     {"count", "sentence", "explanation"}}."""
     from ingest_csv import rank_season_games
     games = stats.get("games", [])
     season = [g for g in games if g["year"] == year and g["game_type"] == "Regular"]
     roster = sorted({g[f"{side}_manager"] for g in season for side in ("away", "home")})
 
-    def field(season_games):
-        return {r["manager"] for r in rank_season_games(season_games, roster)[:IMPACT_PLAYOFF_SPOTS]}
+    def seeds(season_games):
+        top = rank_season_games(season_games, roster)[:IMPACT_PLAYOFF_SPOTS]
+        return {r["manager"]: i + 1 for i, r in enumerate(top)}
 
-    actual = field(season)
+    actual = seeds(season)
     out = {}
     for g in season:
         if week_num(g["week"]) != week or g["tie"]:
             continue
         flipped = dict(g, winner=g["loser"], loser=g["winner"])
-        alt = field([flipped if x is g else x for x in season])
-        would_miss = sorted(actual - alt)   # in now, out with the other result
-        would_make = sorted(alt - actual)   # out now, in with the other result
-        count = len(would_miss) + len(would_make)
+        alt = seeds([flipped if x is g else x for x in season])
+        changes = []
+        # Order: who'd get in, who'd drop out, then seed moves by actual seed.
+        for m in sorted(set(alt) - set(actual), key=alt.get):
+            changes.append(f"{m} would have made the playoffs as the {_ordinal(alt[m])} seed")
+        for m in sorted(set(actual) - set(alt), key=actual.get):
+            changes.append(f"{m} would have missed the playoffs instead of being the "
+                           f"{_ordinal(actual[m])} seed")
+        for m in sorted(set(actual) & set(alt), key=actual.get):
+            if actual[m] != alt[m]:
+                changes.append(f"{m} would have been the {_ordinal(alt[m])} seed "
+                               f"instead of the {_ordinal(actual[m])}")
+        count = len(changes)
         sentence = f"The result of this game impacted {count} people's playoffs."
         if count:
             explanation = (f"Had {g['loser']} beaten {g['winner']} instead, "
-                           f"{_names(would_make)} would have made the playoffs and "
-                           f"{_names(would_miss)} would have missed them.")
+                           + "; ".join(changes) + ".")
         else:
-            explanation = "The other result would not have changed who made the playoffs."
+            explanation = "The other result would not have changed who made the playoffs or any seed."
         out[frozenset((g["away_manager"], g["home_manager"]))] = {
             "count": count, "sentence": sentence, "explanation": explanation,
         }
@@ -2696,7 +2710,7 @@ def main():
                 impact = impacts.get(key(closest_game))
                 if impact and impact["count"]:
                     print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
-                    print(f"Reason: its result changed the playoffs for {impact['count']} people "
+                    print(f"Reason: its result changed the playoffs or seeding for {impact['count']} people "
                           f"(most this week; ties go to the closest game). {impact['explanation']}")
                 else:
                     impact = None
@@ -2837,7 +2851,9 @@ def main():
     # selection-priority note above). Selection is fully deterministic
     # (find_honorable_mention) — only the write-up itself is AI.
     try:
-        if week_games and closest_game:
+        if week_games and closest_game and week == FINAL_REGULAR_WEEK:
+            print("Honorable Mention skipped: final regular-season week.")
+        elif week_games and closest_game:
             excluded_managers = impact_game_managers | gotw_managers
             hm_game, hm_reason, hm_blowout_detail = find_honorable_mention(
                 week_games, closest_game, stats, excluded_managers
