@@ -1685,7 +1685,10 @@ POSTSEASON_FACT_RULES = (
     "anything); never calculate a new number (a difference, a total, an "
     "average or a count): use numbers exactly as given, rounded at most. "
     "Jokes and insults are welcome only when the fact under them is given; "
-    "use manager_background as written, without adding to it."
+    "use manager_background as written, without adding to it. Never say "
+    "something was the only, first, last, best or worst one, or that a "
+    "team never or always did something, unless a fact says exactly that. "
+    "Every score and point total is followed by the word 'points'."
 )
 
 
@@ -1711,7 +1714,11 @@ def _unbacked_numbers(text, facts_text):
 
 def _clean(text):
     """No markdown emphasis: the page shows text as written."""
-    return re.sub(r"\*+", "", text) if text else text
+    if not text:
+        return text
+    text = re.sub(r"\*+", "", text)
+    # 1682.82 -> 1,682.82 (point totals; plain years have no decimals)
+    return re.sub(r"(?<![\d,.])(\d{4,})(?=\.\d)", lambda m: f"{int(m.group(1)):,}", text)
 
 
 def call_claude_checked(system, user, label, max_words=None):
@@ -1754,13 +1761,20 @@ def build_how_we_got_here_prompt(story, tone):
     built around its computed story label."""
     # luck_factor stays out: given it, the AI keeps reading meaning into it.
     facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins", "luck_factor")}
+    # "Longest losing streak: 1" came out as "only ever lost once in a row".
+    if facts.get("longest_losing_streak") == 1:
+        del facts["longest_losing_streak"]
+        facts["never_lost_two_in_a_row"] = True
     facts["story_label_meaning"] = POSTSEASON_LABEL_MEANINGS.get(story["label"], "")
     system = (
         f"{tone}\n\n"
         "You are writing the 'How We Got Here' blurb for one playoff team on a "
         "private fantasy football league's website: how their regular season "
         "went and how they made the playoffs. story_label is the angle: build "
-        "the blurb around it, and you may use that exact phrase once. Never use "
+        "the blurb around it, and you may use that exact phrase once. Never "
+        "dispute, question or undercut it ('never a doubt is a stretch'). The "
+        "record counts every loss: never call one loss the only stain or the "
+        "record spotless unless it has no losses. Never use "
         "the phrase of any other angle, and never call the label a title or "
         "say the season 'says' it. Write exactly 4 or 5 sentences, 90 to 120 "
         "words in total; that is a hard limit. "
