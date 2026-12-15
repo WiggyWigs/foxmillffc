@@ -512,12 +512,12 @@ def series_story(g, all_games):
     if not (bw or bl or bt):
         return f"{w} won their first-ever meeting with {l}."
     if bw > bl:
-        return f"{w} extended an all-time series lead over {l} to {aw}-{al}{t} ({w} led {bw}-{bl}{t} going in)."
+        return f"{w} extended an all-time series lead over {l} to {aw}-{al}{t}."
     if bw == bl:
-        return f"{w} took a {aw}-{al}{t} lead in the all-time series with {l} (it was tied {bw}-{bl}{t} going in)."
+        return f"{w} took a {aw}-{al}{t} lead in the all-time series with {l}."
     if aw == al:
-        return f"{w} tied the all-time series with {l} at {aw}-{al}{t} ({l} led {bl}-{bw}{t} going in)."
-    return f"{w} cut {l}'s all-time series lead to {al}-{aw}{t} ({l} led {bl}-{bw}{t} going in)."
+        return f"{w} tied the all-time series with {l} at {aw}-{al}{t}."
+    return f"{w} cut {l}'s all-time series lead to {al}-{aw}{t}."
 
 
 def get_week_games(stats):
@@ -1075,8 +1075,9 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         f"all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
         f"meeting. If you mention the all-time series, use series_story "
-        f"(it says who led going in and where it stands now) and keep who led "
-        f"exactly as it says. h2h_record is the all-time series AFTER this game (it already "
+        f"(the verb says how it stood going in: extended a lead, took the lead, "
+        f"tied it, or cut a lead) and keep who leads exactly as it says; don't "
+        f"add the record going in, it's already implied. h2h_record is the all-time series AFTER this game (it already "
         f"counts this result); h2h_record_before_this_game is how it stood going "
         f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
         f"tied Y-Y') and never work out a series yourself — don't invent "
