@@ -19,6 +19,7 @@ Seeds are the final regular-season standings (rank_season_games, same
 tiebreakers as the site). Imported by generate_recap.py; writes nothing.
 """
 
+import statistics
 from collections import defaultdict
 from itertools import combinations
 
@@ -140,32 +141,79 @@ def _ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def _label(f):
-    """The story label for "How we got here", by rule (first that fits)."""
-    # A tiebreaker at the cut line is the purest "skin of their teeth".
-    # A team that charged in from outside the field is a surge, even if it
-    # only clinched in the final week; anyone else who was still sweating
-    # in the final week, or took the last seed, barely got in.
+# Story labels for "How we got here", in priority order: a team gets the
+# first one it fits that no higher-priority team has taken (each label is
+# used once a season). Mr. Consistent / Wild Ride are relative (steadiest /
+# most up-and-down weekly scoring of the six) and Steady climb fits anyone.
+LABEL_ORDER = [
+    "By the Skin of Their Teeth", "Late-Season Surge", "Held On for Dear Life",
+    "Ran Out of Gas", "Late Bloomer", "Wire to Wire", "Top Dog", "Early Lock",
+    "Never a Doubt", "Mr. Consistent", "Wild Ride", "Steady Climb",
+]
+EARLY_LOCK_WEEK = 11
+
+
+def _label_fits(f):
+    """Every absolute label this team's facts fit, in LABEL_ORDER."""
+    fits = set()
     if f["seed_tiebreak"] and f["seed"] >= PLAYOFF_SPOTS - 1:
-        return "By the skin of their teeth"
+        fits.add("By the Skin of Their Teeth")
     if f["worst_rank_after_week_7"] > PLAYOFF_SPOTS and f["last_4_wins"] >= 3:
-        return "Late-season surge"
-    if f["seed"] == PLAYOFF_SPOTS or f["clinch_week"] is None:
-        return "By the skin of their teeth"
+        fits.add("Late-Season Surge")
+    # Not clinched until the final week only counts from the 4 seed down:
+    # a 3 seed that closed 6-1 (Daniel 2026) surged, it didn't scrape in.
+    if f["seed"] == PLAYOFF_SPOTS or (f["clinch_week"] is None and f["seed"] >= 4):
+        fits.add("By the Skin of Their Teeth")
     # Near the top at Week 10, then slid: "held on" only when the playoff
-    # spot itself was in doubt late (not clinched until Week 12 or later);
-    # a team that had clinched early just ran out of gas (Jay 2025: #1 for
-    # 10 weeks, clinched by Week 10, 1-3 finish, lost the bye).
+    # spot itself was in doubt late; a team that had clinched early just
+    # ran out of gas (Jay 2025: #1 for 10 weeks, clinched by Week 10, 1-3).
     slid = f["rank_after_week_10"] <= 3 and f["seed"] > f["rank_after_week_10"]
-    if slid and f["seed"] >= f["rank_after_week_10"] + 2 and f["clinch_week"] >= REGULAR_SEASON_GAMES - 2:
-        return "Held on for dear life"
+    if slid and f["seed"] >= f["rank_after_week_10"] + 2 and (f["clinch_week"] or 99) >= REGULAR_SEASON_GAMES - 2:
+        fits.add("Held On for Dear Life")
     if slid and f["last_4_wins"] <= 1:
-        return "Ran out of gas"
-    if f["weeks_at_1"] >= 9:
-        return "Wire to wire"
+        fits.add("Ran Out of Gas")
+    w, l = f["first_half_wins"], f["first_half_losses"]
+    if l > w:
+        fits.add("Late Bloomer")
+    if f["weeks_at_1"] >= 9 and f["seed"] == 1:
+        fits.add("Wire to Wire")
+    if f["seed"] == 1:
+        fits.add("Top Dog")
+    if f["clinch_week"] is not None and f["clinch_week"] <= EARLY_LOCK_WEEK:
+        fits.add("Early Lock")
     if f["weeks_in_top_6"] >= REGULAR_SEASON_GAMES - 2:
-        return "Never a doubt"
-    return "Steady climb"
+        fits.add("Never a Doubt")
+    fits.add("Steady Climb")
+    return fits
+
+
+def assign_labels(stories):
+    """Give each playoff team (story dicts, seed order) a label nobody else
+    has, preferring each team's highest-priority fit; ties go to the higher
+    seed. Sets story["label"] and story["label_fits"]."""
+    from itertools import permutations
+    spreads = [st["weekly_score_spread"] for st in stories]
+    options = []
+    for st in stories:
+        fits = _label_fits(st)
+        if st["weekly_score_spread"] == min(spreads):
+            fits.add("Mr. Consistent")
+        if st["weekly_score_spread"] == max(spreads):
+            fits.add("Wild Ride")
+        options.append([lab for lab in LABEL_ORDER if lab in fits])
+    best = None
+    pool = [lab for lab in LABEL_ORDER if any(lab in o for o in options)]
+    for combo in permutations(pool, len(stories)):
+        if all(lab in o for lab, o in zip(combo, options)):
+            ranks = tuple(o.index(lab) for lab, o in zip(combo, options))
+            key = (sum(ranks), ranks)
+            if best is None or key < best[0]:
+                best = (key, combo)
+    for i, st in enumerate(stories):
+        st["label_fits"] = options[i]
+        # No unique set possible (very unlikely): fall back to each team's
+        # own best fit, even if repeated.
+        st["label"] = best[1][i] if best else options[i][0]
 
 
 def team_story(manager, seed, standings, season, roster, points_rank, luck):
@@ -197,6 +245,9 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "points_rank": points_rank,
         "luck_factor": f"{luck * 100:+.1f}%" if luck is not None else None,
         "first_half_record": _record(results[:half]),
+        "first_half_wins": results[:half].count("W"),
+        "first_half_losses": results[:half].count("L"),
+        "weekly_score_spread": round(statistics.pstdev([_side(g, manager)[0] for g in mine]), 2),
         "second_half_record": _record(results[half:]),
         "last_4_record": _record(results[-4:]),
         "last_4_wins": results[-4:].count("W"),
@@ -217,7 +268,6 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "biggest_win": game_line(*big_win) if big_win[0] > 0 else None,
         "worst_loss": game_line(*bad_loss) if bad_loss[0] < 0 else None,
     }
-    facts["label"] = _label(facts)
     return facts
 
 
@@ -538,6 +588,7 @@ def build(phase, all_games, roster, power, lineups, upcoming):
         out["teams"] = [{"story": team_story(m, s, standings, season, roster, points_rank[m], luck.get(m)),
                          "career": career(m, year, all_games, roster)}
                         for m, s in sorted(seeds.items(), key=lambda kv: kv[1])]
+        assign_labels([t["story"] for t in out["teams"]])
         out["bye_note"] = bye_note(all_games, year)
         pa_order = sorted(standings, key=lambda r: -r["points_against"])
         against_rank = {r["manager"]: i + 1 for i, r in enumerate(pa_order)}
