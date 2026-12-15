@@ -365,9 +365,9 @@ def call_claude(system_prompt, user_prompt, max_tokens=12000):
 
 # If the model spends the whole token cap thinking it returns no text
 # (TEST run 2026 Week 14: the Impact Game came back empty with
-# stop_reason='max_tokens'). Each retry gives it more room and asks it
-# to think less, so a long, fact-heavy prompt still gets written.
-THINKING_RETRIES = [(16000, "medium"), (16000, "low")]
+# stop_reason='max_tokens'). First retry: same full thinking, much more
+# room. Only if that also runs dry does it think less (last resort).
+THINKING_RETRIES = [(32000, None), (32000, "medium")]
 
 
 def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
@@ -411,7 +411,7 @@ def _post_claude(system_prompt, user_prompt, max_tokens, effort=None):
             "content-type": "application/json",
         },
         json=body,
-        timeout=400,
+        timeout=600,
     )
     resp.raise_for_status()
     return resp.json()
