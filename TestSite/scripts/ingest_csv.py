@@ -3564,7 +3564,10 @@ def main():
     new_pp = stats["playoff_probabilities"] or {}
     new_key = (new_pp.get("season"), new_pp.get("current_week"))
     old_key = (old_pp.get("season"), old_pp.get("current_week"))
-    if old_pp.get("visible") and None not in old_key and old_key < new_key:
+    # After the regular season the new odds have no current_week (None):
+    # comparing (2026, 13) < (2026, None) crashed the first live run
+    # after Week 14, so both keys must be complete before comparing.
+    if old_pp.get("visible") and None not in old_key and None not in new_key and old_key < new_key:
         stats["playoff_probabilities_last_week"] = old_pp       # normal weekly run
     elif not (old_last_week and old_key == new_key):
         stats.pop("playoff_probabilities_last_week", None)      # nothing earlier to compare with
