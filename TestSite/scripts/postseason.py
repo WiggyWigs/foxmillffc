@@ -59,9 +59,10 @@ def _ordinal(n):
     return f"{n}{suffix}"
 
 
-def _clinch_week(manager, season, roster):
-    """The week the manager mathematically clinched a playoff spot, or None
-    if it took the final week. Exact (every remaining result, real
+def _clinch_week(manager, season, roster, spots=PLAYOFF_SPOTS, want=1):
+    """The week the manager mathematically clinched a top-`spots` finish
+    (a playoff spot, or with spots=BYE_SPOTS a bye), or None if it took
+    the final week. Exact (every remaining result, real
     schedule, the site's tiebreakers, a points tiebreaker counted as not
     clinched) once few enough games remain; the schedule-blind bound
     before that."""
@@ -76,10 +77,10 @@ def _clinch_week(manager, season, roster):
             managers = [r["manager"] for r in st]
             idx = {m: i for i, m in enumerate(managers)}
             games = [(idx[g["away_manager"]], idx[g["home_manager"]]) for g in later]
-            statuses, _ = playoff_paths.enumerate_statuses(played, managers, games, PLAYOFF_SPOTS)
-            if all(s == 1 for s in statuses[idx[manager]]):
+            statuses, _ = playoff_paths.enumerate_statuses(played, managers, games, spots)
+            if all(s == want for s in statuses[idx[manager]]):
                 return wk
-        else:
+        elif spots == PLAYOFF_SPOTS and want == 1:
             records = {r["manager"]: (r["wins"], r["losses"]) for r in st}
             played_n = {r["manager"]: r["wins"] + r["losses"] + r["ties"] for r in st}
             if manager in compute_clinched_playoffs(records, played_n):
@@ -111,7 +112,27 @@ def _seed_tiebreak(manager, standings, season):
         else:
             undecided = True
     by = "total points" if undecided or len({beat[m] for m in tied}) < len(tied) else "head-to-head"
-    return {"tied_with": [m for m in tied if m != manager], "decided_by": by}
+    seed_of = {r["manager"]: i + 1 for i, r in enumerate(standings)}
+    lo, hi = min(seed_of[m] for m in tied), max(seed_of[m] for m in tied)
+    if lo <= BYE_SPOTS < hi:
+        stake = (f"the last first-round bye (the {_ordinal(BYE_SPOTS)} seed); "
+                 "the team that lost the tiebreaker plays in the quarterfinals")
+    elif lo <= PLAYOFF_SPOTS < hi:
+        stake = "the last playoff spot; the team that lost the tiebreaker missed the playoffs"
+    else:
+        stake = "seeding only: every tied team finished in the same playoff tier"
+    return {
+        "tied_with": [m for m in tied if m != manager],
+        "shared_record": f"{me['wins']}-{me['losses']}" + (f"-{me['ties']}" if me["ties"] else ""),
+        "decided_by": by,
+        "what_it_decided": stake,
+        "seeds": {m: seed_of[m] for m in tied},
+        "won_the_tiebreaker": seed_of[manager] == lo,
+    }
+
+
+def _ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def _label(f):
@@ -126,8 +147,15 @@ def _label(f):
         return "Late-season surge"
     if f["seed"] == PLAYOFF_SPOTS or f["clinch_week"] is None:
         return "By the skin of their teeth"
-    if f["rank_after_week_10"] <= 3 and f["seed"] >= f["rank_after_week_10"] + 2:
+    # Near the top at Week 10, then slid: "held on" only when the playoff
+    # spot itself was in doubt late (not clinched until Week 12 or later);
+    # a team that had clinched early just ran out of gas (Jay 2025: #1 for
+    # 10 weeks, clinched by Week 10, 1-3 finish, lost the bye).
+    slid = f["rank_after_week_10"] <= 3 and f["seed"] > f["rank_after_week_10"]
+    if slid and f["seed"] >= f["rank_after_week_10"] + 2 and f["clinch_week"] >= REGULAR_SEASON_GAMES - 2:
         return "Held on for dear life"
+    if slid and f["last_4_wins"] <= 1:
+        return "Ran out of gas"
     if f["weeks_at_1"] >= 9:
         return "Wire to wire"
     if f["weeks_in_top_6"] >= REGULAR_SEASON_GAMES - 2:
@@ -177,12 +205,140 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "worst_rank_after_week_7": max(ranks[w] for w in weeks if w >= 7),
         "rank_after_week_10": ranks.get(10, ranks[weeks[-1]]),
         "clinch_week": _clinch_week(manager, season, roster),
+        "has_bye": seed <= BYE_SPOTS,
+        "clinched_bye_week": (_clinch_week(manager, season, roster, BYE_SPOTS)
+                              if seed <= BYE_SPOTS else None),
         "seed_tiebreak": _seed_tiebreak(manager, standings, season),
         "biggest_win": game_line(*big_win) if big_win[0] > 0 else None,
         "worst_loss": game_line(*bad_loss) if bad_loss[0] < 0 else None,
     }
     facts["label"] = _label(facts)
     return facts
+
+
+def miss_story(manager, rank, standings, season, roster, points_rank, against_rank):
+    """Facts for one non-playoff team's "See you next year" write-up."""
+    mine = sorted((g for g in season if manager in (g["away_manager"], g["home_manager"])),
+                  key=lambda g: _week_sort_key(g["week"]))
+    results = [_side(g, manager)[3] for g in mine]
+    weeks = sorted({_week_sort_key(g["week"]) for g in season})
+    ranks = {}
+    for wk in weeks:
+        st = rank_season_games([g for g in season if _week_sort_key(g["week"]) <= wk], roster)
+        ranks[wk] = next(i + 1 for i, r in enumerate(st) if r["manager"] == manager)
+    n = len(standings)   # this season's teams (the roster file lists every past manager too)
+    row = next(r for r in standings if r["manager"] == manager)
+
+    lows = 0
+    for wk in weeks:
+        scores = [(g["away_score"], g["away_manager"]) for g in season if _week_sort_key(g["week"]) == wk]
+        scores += [(g["home_score"], g["home_manager"]) for g in season if _week_sort_key(g["week"]) == wk]
+        bottom = min(sc for sc, _ in scores)
+        lows += any(m == manager and sc == bottom for sc, m in scores)
+    low_g = min(mine, key=lambda g: _side(g, manager)[0])
+    own, opp, opp_score, _ = _side(low_g, manager)
+    margins = [(_side(g, manager)[0] - _side(g, manager)[2], g) for g in mine]
+    bad = min(margins, key=lambda x: x[0])
+
+    facts = {
+        "manager": manager,
+        "final_rank": rank,
+        "teams_in_league": n,
+        "record": _record(results),
+        "points_for": round(row["points_for"], 2),
+        "points_rank": points_rank,
+        "points_against": round(row["points_against"], 2),
+        "points_against_rank": against_rank,
+        "longest_losing_streak": _longest(results, "L"),
+        "lowest_score": {"week": _week_sort_key(low_g["week"]), "points": round(own, 2),
+                         "opponent": opp, "opponent_points": round(opp_score, 2)},
+        "weeks_with_the_leagues_lowest_score": lows,
+        "weeks_in_last_place": sum(1 for w in weeks if ranks[w] == n),
+        "best_rank_all_season": min(ranks.values()),
+        "eliminated_by_week": _clinch_week(manager, season, roster, PLAYOFF_SPOTS, want=0),
+    }
+    if bad[0] < 0:
+        o_own, o_opp, o_opp_score, _ = _side(bad[1], manager)
+        facts["worst_loss"] = {"week": _week_sort_key(bad[1]["week"]), "opponent": o_opp,
+                               "score": f"{o_own:.2f}-{o_opp_score:.2f}"}
+    if rank == n:
+        facts["last_place"] = True
+        facts["clinched_last_place_by_week"] = _clinch_week(manager, season, roster, n - 1, want=0)
+    return facts
+
+
+def _points_race(season):
+    """Regular-season points per manager, most first."""
+    pf = defaultdict(float)
+    for g in season:
+        pf[g["away_manager"]] += g["away_score"]
+        pf[g["home_manager"]] += g["home_score"]
+    return sorted(pf.items(), key=lambda kv: -kv[1])
+
+
+def points_champion(all_games, year):
+    """Facts for the Points Champion section after Week 14: the season's
+    regular-season points leader, how they won it, and their points-title
+    history (titles, and how close they came in earlier seasons)."""
+    season = [g for g in all_games if g["year"] == year and g["game_type"] == "Regular"]
+    weeks = sorted({_week_sort_key(g["week"]) for g in season})
+    race = _points_race(season)
+    champ, total = race[0]
+    mine = sorted((g for g in season if champ in (g["away_manager"], g["home_manager"])),
+                  key=lambda g: _week_sort_key(g["week"]))
+    results = [_side(g, champ)[3] for g in mine]
+    best = max(mine, key=lambda g: _side(g, champ)[0])
+    b_own, b_opp, b_opp_score, b_res = _side(best, champ)
+    highs = 0
+    for wk in weeks:
+        wk_games = [g for g in season if _week_sort_key(g["week"]) == wk]
+        top = max(max(g["away_score"], g["home_score"]) for g in wk_games)
+        highs += any(_side(g, champ)[0] == top for g in wk_games
+                     if champ in (g["away_manager"], g["home_manager"]))
+    margins = [_side(g, champ)[0] - _side(g, champ)[2] for g in mine]
+    team_name = mine[-1]["away_team"] if mine[-1]["away_manager"] == champ else mine[-1]["home_team"]
+
+    history = []
+    for y in sorted({g["year"] for g in all_games if g["year"] < year}):
+        past = [g for g in all_games if g["year"] == y and g["game_type"] == "Regular"]
+        prace = _points_race(past)
+        managers = [m for m, _ in prace]
+        if champ not in managers:
+            continue
+        rank = managers.index(champ) + 1
+        mine_total = dict(prace)[champ]
+        entry = {"year": y, "points_rank": rank, "points": round(mine_total, 2)}
+        if rank == 1:
+            entry["won_the_points_title"] = True
+        else:
+            entry["points_champion_that_year"] = prace[0][0]
+            entry["points_behind_the_champion"] = round(prace[0][1] - mine_total, 2)
+        history.append(entry)
+
+    slug = "-".join("".join(c for c in w if c.isalnum()) for w in champ.lower().split())
+    return {
+        "year": year,
+        "manager": champ,
+        "team": team_name,
+        "card_file": f"points-champion-{year}-{slug}",
+        "facts": {
+            "manager": champ,
+            "season": year,
+            "total_points": round(total, 2),
+            "points_per_game": round(total / len(mine), 2),
+            "record": _record(results),
+            "runner_up": race[1][0],
+            "margin_over_runner_up": round(total - race[1][1], 2),
+            "points_above_league_average": round(total - sum(v for _, v in race) / len(race), 2),
+            "biggest_week": {"week": _week_sort_key(best["week"]), "points": round(b_own, 2),
+                             "opponent": b_opp, "opponent_points": round(b_opp_score, 2),
+                             "result": "won" if b_res == "W" else "lost" if b_res == "L" else "tied"},
+            "weeks_with_the_leagues_highest_score": highs,
+            "average_scoring_margin": round(sum(margins) / len(margins), 2),
+            "previous_points_titles": [h["year"] for h in history if h.get("won_the_points_title")],
+            "previous_seasons": history,
+        },
+    }
 
 
 def career(manager, year, all_games, roster):
@@ -378,6 +534,11 @@ def build(phase, all_games, roster, power, lineups, upcoming):
                          "career": career(m, year, all_games, roster)}
                         for m, s in sorted(seeds.items(), key=lambda kv: kv[1])]
         out["bye_note"] = bye_note(all_games, year)
+        pa_order = sorted(standings, key=lambda r: -r["points_against"])
+        against_rank = {r["manager"]: i + 1 for i, r in enumerate(pa_order)}
+        out["missed"] = [{"story": miss_story(r["manager"], i + 1, standings, season, roster,
+                                              points_rank[r["manager"]], against_rank[r["manager"]])}
+                         for i, r in reversed(list(enumerate(standings))) if i >= PLAYOFF_SPOTS]
     out["matchups"] = [matchup_facts(a, b, seeds, year, all_games, lineups, strength)
                        for a, b in pairings(phase, seeds, all_games, year, upcoming)]
     return out

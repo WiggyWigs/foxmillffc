@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Each section renders independently — one section's bug should
   // never take down the rest of the page.
-  const sections = [renderRecap, renderStandings, renderPlayoffProbability, renderPlayoffPaths, renderPowerRankings, renderRecordBooks, renderWeekBadges, renderPostSeason];
+  const sections = [renderRecap, renderStandings, renderPlayoffProbability, renderPlayoffPaths, renderPowerRankings, renderRecordBooks, renderWeekBadges, renderPostSeason, renderPointsChampion];
   for (const renderFn of sections) {
     try {
       renderFn(data);
@@ -435,6 +435,18 @@ function renderPostSeason(data) {
       ${t.whos_who ? para(t.whos_who) : missing}</div>`).join(""));
   }
 
+  if (Array.isArray(ps.missed) && ps.missed.length) {
+    parts.push(sub("See You Next Year"));
+    parts.push(ps.missed.map((t) => {
+      const s = t.story;
+      return `<div class="ps-team ps-missed">
+        <div class="ps-team-head"><span class="ps-seed">${ordinal(s.final_rank)}</span>
+          <span class="ps-name">${esc(s.manager)}</span><span class="ps-rec">${esc(s.record)}</span>
+          ${s.last_place ? '<span class="ps-label ps-last">Last place</span>' : ""}</div>
+        ${t.see_you_next_year ? para(t.see_you_next_year) : missing}</div>`;
+    }).join(""));
+  }
+
   if ((ps.matchups || []).length) {
     parts.push(sub({ Quarterfinal: "Round 1", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
@@ -452,6 +464,51 @@ function renderPostSeason(data) {
   }
 
   body.innerHTML = parts.join("");
+  section.style.display = "";
+}
+
+// Points Champion: the card (front, tap to flip to the back) and the
+// write-up, under the Impact Game once the regular season is over.
+function renderPointsChampion(data) {
+  const pc = data.points_champion;
+  const section = document.getElementById("points-champ-section");
+  if (!section) return;
+  if (!pc || !pc.manager) {
+    section.style.display = "none";
+    return;
+  }
+  document.getElementById("points-champ-heading").textContent = `${pc.year} Points Champion`;
+  document.getElementById("points-champ-subtitle").textContent =
+    pc.team ? `${pc.manager} · ${pc.team}` : pc.manager;
+
+  const base = `images/cards/awards/${pc.card_file}`;
+  const img = document.getElementById("points-champ-img");
+  const card = document.getElementById("points-champ-card");
+  const hint = document.getElementById("points-champ-hint");
+  let side = "front";
+  img.alt = `${pc.manager}, ${pc.year} Points Champion card`;
+  img.onerror = () => {
+    if (side === "back") {
+      // No back yet: stay on the front and stop offering the flip.
+      side = "front";
+      img.src = `${base}-front.jpg`;
+      card.disabled = true;
+      hint.style.display = "none";
+    } else {
+      card.style.display = "none";
+      hint.style.display = "none";
+    }
+  };
+  img.src = `${base}-front.jpg`;
+  card.onclick = () => {
+    side = side === "front" ? "back" : "front";
+    img.src = `${base}-${side}.jpg`;
+  };
+
+  const text = document.getElementById("points-champ-text");
+  text.innerHTML = pc.text
+    ? pc.text.split(/\n\s*\n/).map((p) => `<p class="recap-text">${escapeHtml(p.trim())}</p>`).join("")
+    : '<p class="load-state">Write-up not available.</p>';
   section.style.display = "";
 }
 
