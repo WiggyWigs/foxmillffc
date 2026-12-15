@@ -363,11 +363,46 @@ def call_claude(system_prompt, user_prompt, max_tokens=12000):
     raise RuntimeError(f"AI kept correcting itself out loud ({slip!r}); nothing published.")
 
 
+# If the model spends the whole token cap thinking it returns no text
+# (TEST run 2026 Week 14: the Impact Game came back empty with
+# stop_reason='max_tokens'). Each retry gives it more room and asks it
+# to think less, so a long, fact-heavy prompt still gets written.
+THINKING_RETRIES = [(16000, "medium"), (16000, "low")]
+
+
 def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
+    tries = [(max_tokens, None)] + THINKING_RETRIES
+    for i, (cap, effort) in enumerate(tries):
+        data = _post_claude(system_prompt, user_prompt, cap, effort)
+        text = "".join(b["text"] for b in data["content"] if b["type"] == "text").strip()
+        if text:
+            return text
+        stop_reason = data.get("stop_reason")
+        if stop_reason == "max_tokens" and i + 1 < len(tries):
+            nxt = tries[i + 1]
+            print(f"  AI used its whole token cap thinking and wrote nothing; "
+                  f"retrying with effort={nxt[1]!r}, max_tokens={nxt[0]}.")
+            continue
+        # Surface the actual API response so the real cause is visible in
+        # the Action log instead of quietly saving an empty string.
+        raise RuntimeError(
+            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
+            f"Full response: {json.dumps(data)[:500]}"
+        )
+
+
+def _post_claude(system_prompt, user_prompt, max_tokens, effort=None):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set")
-
+    body = {
+        "model": MODEL,
+        "max_tokens": max_tokens,
+        "system": system_prompt,
+        "messages": [{"role": "user", "content": user_prompt}],
+    }
+    if effort:
+        body["output_config"] = {"effort": effort}
     resp = requests.post(
         API_URL,
         headers={
@@ -375,29 +410,11 @@ def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         },
-        json={
-            "model": MODEL,
-            "max_tokens": max_tokens,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": user_prompt}],
-        },
-        timeout=240,
+        json=body,
+        timeout=400,
     )
     resp.raise_for_status()
-    data = resp.json()
-    text = "".join(block["text"] for block in data["content"] if block["type"] == "text").strip()
-
-    if not text:
-        # This happened silently before — no exception, but nothing
-        # usable either. Surface the actual API response so the real
-        # cause (stop_reason, content filtering, etc.) is visible in
-        # the Action log instead of just quietly saving an empty string.
-        stop_reason = data.get("stop_reason")
-        raise RuntimeError(
-            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
-            f"Full response: {json.dumps(data)[:500]}"
-        )
-    return text
+    return resp.json()
 
 
 # --- Shared helpers -------------------------------------------------------
