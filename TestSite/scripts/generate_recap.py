@@ -1015,11 +1015,20 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         intro = (
             f"Write a recap of the Impact Game of Week {week}, {year}, the last "
             f"week of the regular season. It was chosen because its result "
-            f"changed the playoff field and seeding more than any other game: "
-            f"{impact['explanation']} The recap MUST include the sentence "
-            f"'{impact['sentence']}' word for word, followed by who those "
-            f"people are and what the other result would have meant for them, "
-            f"using only the facts in this paragraph:\n"
+            f"changed the playoff field and seeding more than any other game.\n"
+            f"WHAT ACTUALLY HAPPENED (final): {impact.get('actual_result', '')}\n"
+            f"WHAT THE OTHER RESULT WOULD HAVE MEANT: {impact['explanation']}\n"
+            f"Structure: (1) open with the stakes paid off: what this result "
+            f"actually did to the two managers who played it (who is in, who is "
+            f"out, who got the bye), with the final score. That is the headline; "
+            f"never bury it. (2) The sentence '{impact['sentence']}' word for word. "
+            f"(3) The ripple for everyone else in one or two sentences, grouped "
+            f"by what happened to them (e.g. who got in because of it, who got "
+            f"knocked down a seed), not a clause-by-clause list and not 'instead "
+            f"of' over and over. Use only the facts in these two paragraphs for "
+            f"playoff and seed claims. The all-time series and player "
+            f"performances are optional colour: cut them before cutting any of "
+            f"the playoff story. Game facts:\n"
         )
     user = (
         intro +
@@ -2793,6 +2802,7 @@ def build_record_books_entries(week_games, week, year, stats):
 
 FINAL_REGULAR_WEEK = 14
 IMPACT_PLAYOFF_SPOTS = 6
+IMPACT_BYE_SPOTS = 2  # seeds 1-2 get a first-round bye (playoff_paths.BYE_SPOTS)
 
 
 def _names(people):
@@ -2833,6 +2843,16 @@ def playoff_impact(stats, week, year):
             if actual[m] != alt[m]:
                 changes.append(f"{m} would have been the {_ordinal(alt[m])} seed "
                                f"instead of the {_ordinal(actual[m])}")
+        # What the real result did, for the same people: the story the
+        # recap leads with (the what-ifs alone read like a spreadsheet).
+        def status(m, seed_map):
+            if m not in seed_map:
+                return "missed the playoffs"
+            bye = " with a first-round bye" if seed_map[m] <= IMPACT_BYE_SPOTS else ""
+            return f"made the playoffs as the {_ordinal(seed_map[m])} seed{bye}"
+        affected = [m for m in roster if (m in actual) != (m in alt) or actual.get(m) != alt.get(m)]
+        players = [g["winner"], g["loser"]]
+        actual_result = "; ".join(f"{m} {status(m, actual)}" for m in players + [m for m in affected if m not in players]) + "."
         count = len(changes)
         sentence = f"The result of this game impacted {count} people's playoffs."
         if count:
@@ -2842,6 +2862,7 @@ def playoff_impact(stats, week, year):
             explanation = "The other result would not have changed who made the playoffs or any seed."
         out[frozenset((g["away_manager"], g["home_manager"]))] = {
             "count": count, "sentence": sentence, "explanation": explanation,
+            "actual_result": actual_result,
         }
     return out
 
