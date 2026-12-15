@@ -1858,13 +1858,18 @@ def call_claude_checked(system, user, label, max_words=None):
     return text
 
 POSTSEASON_LABEL_MEANINGS = {
-    "By the skin of their teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
-    "Late-season surge": "was outside the playoff picture after the midpoint and closed hot",
-    "Held on for dear life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
-    "Ran out of gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
-    "Wire to wire": "sat at #1 for most of the season",
-    "Never a doubt": "was in the top 6 nearly all season and clinched early",
-    "Steady climb": "a steady, unspectacular path into the field",
+    "By the Skin of Their Teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
+    "Late-Season Surge": "was outside the playoff picture after the midpoint and closed hot",
+    "Held On for Dear Life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
+    "Ran Out of Gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
+    "Wire to Wire": "was #1 in the standings every week from Week 3 to the end of the regular season",
+    "Never a Doubt": "was in the top 6 nearly all season and clinched early",
+    "Steady Climb": "a steady, unspectacular path into the field",
+    "Top Dog": "finished as the 1 seed",
+    "Early Lock": "clinched a playoff spot early (by Week 11)",
+    "Late Bloomer": "had a losing record at the halfway point and still made the playoffs",
+    "Mr. Consistent": "had the steadiest week-to-week scoring of the six playoff teams",
+    "Wild Ride": "had the most up-and-down week-to-week scoring of the six playoff teams",
 }
 
 
@@ -1872,7 +1877,8 @@ def build_how_we_got_here_prompt(story, tone):
     """'How we got here': one playoff team's season in 4-5 sentences,
     built around its computed story label."""
     # luck_factor stays out: given it, the AI keeps reading meaning into it.
-    facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins", "luck_factor")}
+    facts = {k: v for k, v in story.items() if v is not None and k not in (
+        "last_4_wins", "luck_factor", "label_fits", "at_1_from_week_3", "first_half_wins", "first_half_losses")}
     # Say exactly what each clinch was: a playoff spot, or a bye.
     if "clinch_week" in facts:
         facts["clinched_playoff_spot_week"] = facts.pop("clinch_week")
