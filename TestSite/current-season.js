@@ -411,7 +411,7 @@ function renderPostSeason(data) {
   const esc = escapeHtml;
   const para = (txt) => (txt || "").split(/\n\s*\n/).map((p) => `<p class="recap-text">${esc(p.trim())}</p>`).join("");
   const missing = '<p class="load-state">Write-up not available.</p>';
-  const sub = (title) => `<h4 class="hw-sub">${esc(title)}</h4>`;
+  const sub = (title) => `<h4 class="hw-sub ps-sub">${esc(title)}</h4>`;
   const parts = [];
 
   document.getElementById("postseason-subtitle").textContent =
