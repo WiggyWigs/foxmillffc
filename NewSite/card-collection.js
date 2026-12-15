@@ -4,8 +4,9 @@
 //
 // Images live in images/cards/awards/:
 //   <file>-front.jpg and <file>-back.jpg
-// frontOnly: true shows just the front here (no flip); the back is only
-// shown on the current-week page.
+// frontOnly: true shows just the front here (no flip), for a card with no back.
+// seasonBack: {rank, writeup, footer} flips to that season's regular back
+// (the rank's template and game list) with a write-up and a footer.
 // A missing front shows a plain stand-in with the award and manager name.
 //
 // Not released yet: a base set listed in UNRELEASED_SEASONS, or a special
@@ -37,7 +38,18 @@ const SPECIAL_CARDS = [
   { year: 2025, section: "recognition", award: "Last Place", manager: "Daniel Bahamonde",
     file: "last-place-2025-daniel-bahamonde", preview: true },
   { year: 2026, section: "recognition", award: "Points Champion", manager: "Blake Pratt",
-    file: "points-champion-2026-blake-pratt", frontOnly: true },
+    file: "points-champion-2026-blake-pratt" },
+  // Back: the regular 2026 back for 12th place, with a write-up instead of
+  // the stats (facts checked against the 2026 game log).
+  { year: 2026, section: "recognition", award: "Last Place", manager: "Kevin Mallon",
+    file: "last-place-2026-kevin-mallon",
+    seasonBack: {
+      rank: 12,
+      writeup: "Kevin finished last at 2-12 with the league's fewest points, averaging "
+        + "86.01 a week, 21.98 below the league average. He opened 0-8, failed to reach "
+        + "100 points in 11 of 14 games and had last place locked up by Week 12.",
+      footer: "Special Insert: Last Place - 2026",
+    } },
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
     file: "punishment-2026-daniel-bahamonde", preview: true },
