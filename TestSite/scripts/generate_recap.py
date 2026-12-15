@@ -363,11 +363,46 @@ def call_claude(system_prompt, user_prompt, max_tokens=12000):
     raise RuntimeError(f"AI kept correcting itself out loud ({slip!r}); nothing published.")
 
 
+# If the model spends the whole token cap thinking it returns no text
+# (TEST run 2026 Week 14: the Impact Game came back empty with
+# stop_reason='max_tokens'). First retry: same full thinking, much more
+# room. Only if that also runs dry does it think less (last resort).
+THINKING_RETRIES = [(32000, None), (32000, "medium")]
+
+
 def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
+    tries = [(max_tokens, None)] + THINKING_RETRIES
+    for i, (cap, effort) in enumerate(tries):
+        data = _post_claude(system_prompt, user_prompt, cap, effort)
+        text = "".join(b["text"] for b in data["content"] if b["type"] == "text").strip()
+        if text:
+            return text
+        stop_reason = data.get("stop_reason")
+        if stop_reason == "max_tokens" and i + 1 < len(tries):
+            nxt = tries[i + 1]
+            print(f"  AI used its whole token cap thinking and wrote nothing; "
+                  f"retrying with effort={nxt[1]!r}, max_tokens={nxt[0]}.")
+            continue
+        # Surface the actual API response so the real cause is visible in
+        # the Action log instead of quietly saving an empty string.
+        raise RuntimeError(
+            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
+            f"Full response: {json.dumps(data)[:500]}"
+        )
+
+
+def _post_claude(system_prompt, user_prompt, max_tokens, effort=None):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set")
-
+    body = {
+        "model": MODEL,
+        "max_tokens": max_tokens,
+        "system": system_prompt,
+        "messages": [{"role": "user", "content": user_prompt}],
+    }
+    if effort:
+        body["output_config"] = {"effort": effort}
     resp = requests.post(
         API_URL,
         headers={
@@ -375,29 +410,11 @@ def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         },
-        json={
-            "model": MODEL,
-            "max_tokens": max_tokens,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": user_prompt}],
-        },
-        timeout=240,
+        json=body,
+        timeout=600,
     )
     resp.raise_for_status()
-    data = resp.json()
-    text = "".join(block["text"] for block in data["content"] if block["type"] == "text").strip()
-
-    if not text:
-        # This happened silently before — no exception, but nothing
-        # usable either. Surface the actual API response so the real
-        # cause (stop_reason, content filtering, etc.) is visible in
-        # the Action log instead of just quietly saving an empty string.
-        stop_reason = data.get("stop_reason")
-        raise RuntimeError(
-            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
-            f"Full response: {json.dumps(data)[:500]}"
-        )
-    return text
+    return resp.json()
 
 
 # --- Shared helpers -------------------------------------------------------
@@ -998,11 +1015,20 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         intro = (
             f"Write a recap of the Impact Game of Week {week}, {year}, the last "
             f"week of the regular season. It was chosen because its result "
-            f"changed the playoff field and seeding more than any other game: "
-            f"{impact['explanation']} The recap MUST include the sentence "
-            f"'{impact['sentence']}' word for word, followed by who those "
-            f"people are and what the other result would have meant for them, "
-            f"using only the facts in this paragraph:\n"
+            f"changed the playoff field and seeding more than any other game.\n"
+            f"WHAT ACTUALLY HAPPENED (final): {impact.get('actual_result', '')}\n"
+            f"WHAT THE OTHER RESULT WOULD HAVE MEANT: {impact['explanation']}\n"
+            f"Structure: (1) open with the stakes paid off: what this result "
+            f"actually did to the two managers who played it (who is in, who is "
+            f"out, who got the bye), with the final score. That is the headline; "
+            f"never bury it. (2) The sentence '{impact['sentence']}' word for word. "
+            f"(3) The ripple for everyone else in one or two sentences, grouped "
+            f"by what happened to them (e.g. who got in because of it, who got "
+            f"knocked down a seed), not a clause-by-clause list and not 'instead "
+            f"of' over and over. Use only the facts in these two paragraphs for "
+            f"playoff and seed claims. The all-time series and player "
+            f"performances are optional colour: cut them before cutting any of "
+            f"the playoff story. Game facts:\n"
         )
     user = (
         intro +
@@ -2776,6 +2802,7 @@ def build_record_books_entries(week_games, week, year, stats):
 
 FINAL_REGULAR_WEEK = 14
 IMPACT_PLAYOFF_SPOTS = 6
+IMPACT_BYE_SPOTS = 2  # seeds 1-2 get a first-round bye (playoff_paths.BYE_SPOTS)
 
 
 def _names(people):
@@ -2816,6 +2843,16 @@ def playoff_impact(stats, week, year):
             if actual[m] != alt[m]:
                 changes.append(f"{m} would have been the {_ordinal(alt[m])} seed "
                                f"instead of the {_ordinal(actual[m])}")
+        # What the real result did, for the same people: the story the
+        # recap leads with (the what-ifs alone read like a spreadsheet).
+        def status(m, seed_map):
+            if m not in seed_map:
+                return "missed the playoffs"
+            bye = " with a first-round bye" if seed_map[m] <= IMPACT_BYE_SPOTS else ""
+            return f"made the playoffs as the {_ordinal(seed_map[m])} seed{bye}"
+        affected = [m for m in roster if (m in actual) != (m in alt) or actual.get(m) != alt.get(m)]
+        players = [g["winner"], g["loser"]]
+        actual_result = "; ".join(f"{m} {status(m, actual)}" for m in players + [m for m in affected if m not in players]) + "."
         count = len(changes)
         sentence = f"The result of this game impacted {count} people's playoffs."
         if count:
@@ -2825,6 +2862,7 @@ def playoff_impact(stats, week, year):
             explanation = "The other result would not have changed who made the playoffs or any seed."
         out[frozenset((g["away_manager"], g["home_manager"]))] = {
             "count": count, "sentence": sentence, "explanation": explanation,
+            "actual_result": actual_result,
         }
     return out
 
