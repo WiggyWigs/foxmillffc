@@ -1,31 +1,4 @@
 {
   "year": 2026,
-  "weeks": {
-    "14": [
-      {
-        "away_manager": "Jason Carlton",
-        "home_manager": "Josh Davis"
-      },
-      {
-        "away_manager": "Brian Kleinhenz",
-        "home_manager": "Daniel Bahamonde"
-      },
-      {
-        "away_manager": "John Schauder",
-        "home_manager": "Eddie McCumiskey"
-      },
-      {
-        "away_manager": "Jay Nelson",
-        "home_manager": "Blake Pratt"
-      },
-      {
-        "away_manager": "Brian Harris",
-        "home_manager": "Carl Bruce"
-      },
-      {
-        "away_manager": "Greg Wigton",
-        "home_manager": "Kevin Mallon"
-      }
-    ]
-  }
+  "weeks": {}
 }
