@@ -1824,6 +1824,27 @@ def build_whos_who_prompt(career, flavor, tone):
     return system, f"Write the line for this manager:\n{json.dumps(facts, indent=2)}"
 
 
+def build_points_champion_prompt(facts, tone):
+    """The Points Champion write-up under the Impact Game after Week 14."""
+    system = (
+        f"{tone}\n\n"
+        "You are writing the Points Champion write-up for a private fantasy football "
+        "league's website: the manager who scored the most regular-season points. "
+        "Write 5 to 7 sentences, 100 to 150 words, on how they won it. You must "
+        "mention their points_per_game, their biggest_week (week, points and "
+        "opponent), weeks_with_the_leagues_highest_score, and their "
+        "average_scoring_margin (points per game more than their opponents, or "
+        "fewer if negative). Then their history: previous_points_titles are seasons "
+        "they already won it (if any, say so); previous_seasons gives every earlier "
+        "season's points rank, and points_behind_the_champion says how close they "
+        "came when they didn't win. If they have never won it before, say this is "
+        "their first, and use how close they came. If previous_seasons is empty, "
+        "this is their first season in the league's records. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the Points Champion write-up:\n{json.dumps(facts, indent=2)}"
+
+
 LAST_PLACE_PUNISHMENT_PATH = SCRIPT_DIR / "last_place_punishment.json"
 
 
@@ -2861,6 +2882,19 @@ def main():
         except Exception as e:
             print(f"WARNING: Post-Season section failed: {e}")
 
+    # Points Champion: under the Impact Game, once the regular season ends.
+    points_champion_data = None
+    if postseason_phase == "week14_done":
+        try:
+            import postseason
+            points_champion_data = postseason.points_champion(stats["games"], year)
+            points_champion_data["text"] = call_claude_checked(
+                *build_points_champion_prompt(points_champion_data["facts"], tone),
+                f"Points Champion ({points_champion_data['manager']})", 150)
+            print(f"Points Champion written for {points_champion_data['manager']}.")
+        except Exception as e:
+            print(f"WARNING: Points Champion section failed: {e}")
+
     # --- Game of the Week: two separate calls, selection then writing ---
     # Splitting this into two focused calls (rather than one call doing
     # both) keeps each call's reasoning burden small, which is what
@@ -3062,6 +3096,7 @@ def main():
         print("No Club History game selected this week (ingest_csv.py found no candidate).")
 
     if (recap_text is None and gotw_text is None and postseason_data is None
+            and points_champion_data is None
             and not any(callouts.values())
             and current_highest_scoring_players is None
             and current_lowest_scoring_teams is None
@@ -3113,6 +3148,10 @@ def main():
         stats["postseason"] = postseason_data
     else:
         stats.pop("postseason", None)
+    if points_champion_data:
+        stats["points_champion"] = points_champion_data
+    else:
+        stats.pop("points_champion", None)
     stats["current_highest_scoring_players"] = current_highest_scoring_players
     stats["current_lowest_scoring_teams"] = current_lowest_scoring_teams
     with open(STATS_PATH, "w") as f:

@@ -267,6 +267,80 @@ def miss_story(manager, rank, standings, season, roster, points_rank, against_ra
     return facts
 
 
+def _points_race(season):
+    """Regular-season points per manager, most first."""
+    pf = defaultdict(float)
+    for g in season:
+        pf[g["away_manager"]] += g["away_score"]
+        pf[g["home_manager"]] += g["home_score"]
+    return sorted(pf.items(), key=lambda kv: -kv[1])
+
+
+def points_champion(all_games, year):
+    """Facts for the Points Champion section after Week 14: the season's
+    regular-season points leader, how they won it, and their points-title
+    history (titles, and how close they came in earlier seasons)."""
+    season = [g for g in all_games if g["year"] == year and g["game_type"] == "Regular"]
+    weeks = sorted({_week_sort_key(g["week"]) for g in season})
+    race = _points_race(season)
+    champ, total = race[0]
+    mine = sorted((g for g in season if champ in (g["away_manager"], g["home_manager"])),
+                  key=lambda g: _week_sort_key(g["week"]))
+    results = [_side(g, champ)[3] for g in mine]
+    best = max(mine, key=lambda g: _side(g, champ)[0])
+    b_own, b_opp, b_opp_score, b_res = _side(best, champ)
+    highs = 0
+    for wk in weeks:
+        wk_games = [g for g in season if _week_sort_key(g["week"]) == wk]
+        top = max(max(g["away_score"], g["home_score"]) for g in wk_games)
+        highs += any(_side(g, champ)[0] == top for g in wk_games
+                     if champ in (g["away_manager"], g["home_manager"]))
+    margins = [_side(g, champ)[0] - _side(g, champ)[2] for g in mine]
+    team_name = mine[-1]["away_team"] if mine[-1]["away_manager"] == champ else mine[-1]["home_team"]
+
+    history = []
+    for y in sorted({g["year"] for g in all_games if g["year"] < year}):
+        past = [g for g in all_games if g["year"] == y and g["game_type"] == "Regular"]
+        prace = _points_race(past)
+        managers = [m for m, _ in prace]
+        if champ not in managers:
+            continue
+        rank = managers.index(champ) + 1
+        mine_total = dict(prace)[champ]
+        entry = {"year": y, "points_rank": rank, "points": round(mine_total, 2)}
+        if rank == 1:
+            entry["won_the_points_title"] = True
+        else:
+            entry["points_champion_that_year"] = prace[0][0]
+            entry["points_behind_the_champion"] = round(prace[0][1] - mine_total, 2)
+        history.append(entry)
+
+    slug = "-".join("".join(c for c in w if c.isalnum()) for w in champ.lower().split())
+    return {
+        "year": year,
+        "manager": champ,
+        "team": team_name,
+        "card_file": f"points-champion-{year}-{slug}",
+        "facts": {
+            "manager": champ,
+            "season": year,
+            "total_points": round(total, 2),
+            "points_per_game": round(total / len(mine), 2),
+            "record": _record(results),
+            "runner_up": race[1][0],
+            "margin_over_runner_up": round(total - race[1][1], 2),
+            "points_above_league_average": round(total - sum(v for _, v in race) / len(race), 2),
+            "biggest_week": {"week": _week_sort_key(best["week"]), "points": round(b_own, 2),
+                             "opponent": b_opp, "opponent_points": round(b_opp_score, 2),
+                             "result": "won" if b_res == "W" else "lost" if b_res == "L" else "tied"},
+            "weeks_with_the_leagues_highest_score": highs,
+            "average_scoring_margin": round(sum(margins) / len(margins), 2),
+            "previous_points_titles": [h["year"] for h in history if h.get("won_the_points_title")],
+            "previous_seasons": history,
+        },
+    }
+
+
 def career(manager, year, all_games, roster):
     """Facts for one playoff team's "Who's who" write-up, across every
     season through this one (this season's playoff trip included)."""
