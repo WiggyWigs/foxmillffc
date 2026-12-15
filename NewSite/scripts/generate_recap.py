@@ -320,11 +320,89 @@ def get_playoff_probability_trend(manager, old_stats, new_stats):
 
 # --- Claude API ---------------------------------------------------------
 
+# The AI correcting itself in the published text ("3-3 nope, wait, that
+# stays tied 3-3"). Never allowed on the page.
+_THINKING_ALOUD = re.compile(
+    r"\bnope\b|(?:^|[.,;:!?\u2014-]\s*)wait[,.!\u2014]|\bscratch that\b|\bcorrection\b"
+    r"|\bon second thought\b|\bor rather\b|\blet me (?:re)?(?:check|think|recount)\b"
+    r"|\bhmm+\b|\bI mean,|\bactually, no\b|\bno, wait\b",
+    re.IGNORECASE)
+
+
+_SCORE_PAIR = re.compile(r"(?<![\d.,])(\d{1,3}\.\d{1,2})(\s*(?:to|-|\u2013|\u2014)\s*)(\d{1,3}\.\d{1,2})(?![\d.])")
+
+
+def high_score_first(text):
+    """'72.60 to 117.76' -> '117.76 to 72.60': scores always read high first."""
+    def swap(m):
+        a, sep, b = m.group(1), m.group(2), m.group(3)
+        return f"{b}{sep}{a}" if float(a) < float(b) else m.group(0)
+    return _SCORE_PAIR.sub(swap, text) if text else text
+
+
+def thinking_aloud(text):
+    """The phrase if the text has the AI second-guessing itself, else None."""
+    m = _THINKING_ALOUD.search(text or "")
+    return m.group(0).strip() if m else None
+
+
 def call_claude(system_prompt, user_prompt, max_tokens=12000):
+    """One AI write-up. A draft that corrects itself out loud is rewritten
+    (up to two more tries); if every try does, nothing is published."""
+    prompt = user_prompt
+    for attempt in range(3):
+        text = _call_claude_once(system_prompt, prompt, max_tokens)
+        slip = thinking_aloud(text)
+        if not slip:
+            return high_score_first(text)
+        print(f"  AI draft corrected itself out loud ({slip!r}); rewriting.")
+        prompt = (user_prompt + "\n\nYour previous draft corrected itself mid-sentence "
+                  f"({slip!r}). Decide every fact before you write, using the facts exactly "
+                  "as given, and write only the finished text: no second-guessing, no "
+                  "'wait', no corrections.")
+    raise RuntimeError(f"AI kept correcting itself out loud ({slip!r}); nothing published.")
+
+
+# If the model spends the whole token cap thinking it returns no text
+# (TEST run 2026 Week 14: the Impact Game came back empty with
+# stop_reason='max_tokens'). First retry: same full thinking, much more
+# room. Only if that also runs dry does it think less (last resort).
+THINKING_RETRIES = [(32000, None), (32000, "medium")]
+
+
+def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
+    tries = [(max_tokens, None)] + THINKING_RETRIES
+    for i, (cap, effort) in enumerate(tries):
+        data = _post_claude(system_prompt, user_prompt, cap, effort)
+        text = "".join(b["text"] for b in data["content"] if b["type"] == "text").strip()
+        if text:
+            return text
+        stop_reason = data.get("stop_reason")
+        if stop_reason == "max_tokens" and i + 1 < len(tries):
+            nxt = tries[i + 1]
+            print(f"  AI used its whole token cap thinking and wrote nothing; "
+                  f"retrying with effort={nxt[1]!r}, max_tokens={nxt[0]}.")
+            continue
+        # Surface the actual API response so the real cause is visible in
+        # the Action log instead of quietly saving an empty string.
+        raise RuntimeError(
+            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
+            f"Full response: {json.dumps(data)[:500]}"
+        )
+
+
+def _post_claude(system_prompt, user_prompt, max_tokens, effort=None):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set")
-
+    body = {
+        "model": MODEL,
+        "max_tokens": max_tokens,
+        "system": system_prompt,
+        "messages": [{"role": "user", "content": user_prompt}],
+    }
+    if effort:
+        body["output_config"] = {"effort": effort}
     resp = requests.post(
         API_URL,
         headers={
@@ -332,29 +410,11 @@ def call_claude(system_prompt, user_prompt, max_tokens=12000):
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         },
-        json={
-            "model": MODEL,
-            "max_tokens": max_tokens,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": user_prompt}],
-        },
-        timeout=240,
+        json=body,
+        timeout=600,
     )
     resp.raise_for_status()
-    data = resp.json()
-    text = "".join(block["text"] for block in data["content"] if block["type"] == "text").strip()
-
-    if not text:
-        # This happened silently before — no exception, but nothing
-        # usable either. Surface the actual API response so the real
-        # cause (stop_reason, content filtering, etc.) is visible in
-        # the Action log instead of just quietly saving an empty string.
-        stop_reason = data.get("stop_reason")
-        raise RuntimeError(
-            f"Claude returned no usable text (stop_reason={stop_reason!r}). "
-            f"Full response: {json.dumps(data)[:500]}"
-        )
-    return text
+    return resp.json()
 
 
 # --- Shared helpers -------------------------------------------------------
@@ -438,6 +498,28 @@ def h2h_text(manager_a, manager_b, all_games):
     return f"series tied {a}-{b}{tie_part}"
 
 
+def series_story(g, all_games):
+    """One finished sentence on what this game did to the all-time series,
+    from the winner's side, so the write-up can't flip who led (a TEST
+    recap had the leader 'trailing 4-3 going in'). None for a tie."""
+    if g.get("tie") or not g.get("winner"):
+        return None
+    w, l = g["winner"], g["loser"]
+    before = [x for x in all_games if x is not g]
+    bw, bl, bt = h2h_record(w, l, before)
+    aw, al, at = h2h_record(w, l, all_games)
+    t = f"-{at}" if at else ""
+    if not (bw or bl or bt):
+        return f"{w} won their first-ever meeting with {l}."
+    if bw > bl:
+        return f"{w} extended an all-time series lead over {l} to {aw}-{al}{t}."
+    if bw == bl:
+        return f"{w} took a {aw}-{al}{t} lead in the all-time series with {l}."
+    if aw == al:
+        return f"{w} tied the all-time series with {l} at {aw}-{al}{t}."
+    return f"{w} cut {l}'s all-time series lead to {al}-{aw}{t}."
+
+
 def get_week_games(stats):
     """All of the most recently completed week's games, with H2H
     context for each."""
@@ -466,6 +548,12 @@ def get_week_games(stats):
             "margin": round(g["score_diff"], 2),
             "all_time_meetings": len(h2h_games),
             "h2h_record": h2h_text(away, home, stats["games"]),
+            # The same series going into this game. With only the after-game
+            # record the AI argued with itself on the page ("nudging the
+            # series to 3-3 nope, wait, that stays tied 3-3").
+            "h2h_record_before_this_game": h2h_text(
+                away, home, [gg for gg in stats["games"] if gg is not g]) or "they had never met",
+            "series_story": series_story(g, stats["games"]),
         })
     return enriched, latest_week, current_year
 
@@ -882,7 +970,7 @@ def build_game_narrative_context(game, week, year, stats, lore, old_stats, rotat
     return context, away, home, away_team, home_team, loser
 
 
-def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, rotation_state):
+def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, rotation_state, impact=None):
     context, away, home, away_team, home_team, loser = build_game_narrative_context(
         closest_game, week, year, stats, lore, old_stats, rotation_state
     )
@@ -942,11 +1030,37 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         "and never describe a change in them. If previous_week_pct "
         "equals current_week_pct, say it held steady."
     )
-    user = (
+    intro = (
         f"Write a recap of the closest game of Week {week}, {year} — this "
         f"was the tightest matchup of the week by score margin:\n"
+    )
+    if impact:
+        intro = (
+            f"Write a recap of the Impact Game of Week {week}, {year}, the last "
+            f"week of the regular season. It was chosen because its result "
+            f"changed the playoff field and seeding more than any other game.\n"
+            f"WHAT ACTUALLY HAPPENED (final): {impact.get('actual_result', '')}\n"
+            f"WHAT THIS RESULT DID TO EACH PERSON (the only source for who moved "
+            f"up, who moved down, who got in, who got knocked out, and who gained "
+            f"or lost a bye; keep each person's direction exactly as written, and "
+            f"never say anyone gained or lost a bye unless their line says so):\n- "
+            + "\n- ".join(impact.get('what_this_result_did', [impact['explanation']])) + "\n"
+            f"Structure: (1) open with the stakes paid off: what this result "
+            f"actually did to the two managers who played it (who is in, who is "
+            f"out, who got the bye), with the final score. That is the headline; "
+            f"never bury it. (2) The sentence '{impact['sentence']}' word for word. "
+            f"(3) The ripple for everyone else in one or two sentences, grouped "
+            f"by what happened to them (e.g. who got in because of it, who got "
+            f"knocked down a seed), not a clause-by-clause list and not 'instead "
+            f"of' over and over. Use only the facts in these two paragraphs for "
+            f"playoff and seed claims. The all-time series and player "
+            f"performances are optional colour: cut them before cutting any of "
+            f"the playoff story. Game facts:\n"
+        )
+    user = (
+        intro +
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If "
         f"all_time_smallest_margin_rank is present, this is a real, "
         f"verified fact: state that number as an ordinal (rank N is "
         f"'the Nth smallest margin of victory in league history', or "
@@ -960,9 +1074,13 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         f"of the closest games ever. If "
         f"all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. If you mention the all-time series, use series_story "
+        f"(the verb says how it stood going in: extended a lead, took the lead, "
+        f"tied it, or cut a lead) and keep who leads exactly as it says; don't "
+        f"add the record going in, it's already implied. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
@@ -1339,11 +1457,12 @@ def build_honorable_mention_prompt(game, week, year, stats, lore, old_stats, ton
     user = (
         f"Write the Honorable Mention recap for this Week {week}, {year} game:\n"
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If all_time_meetings is "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
@@ -1519,7 +1638,7 @@ def build_playoff_recap_prompt(game, round_label, week, year, stats, lore, old_s
     user = (
         f"Write the recap of this {round_label} game, Week {week}, "
         f"{year}:\n{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. This is a real playoff "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. This is a real playoff "
         f"elimination game (or the path to the championship) — the "
         f"stakes matter, make that clear."
     )
@@ -1650,6 +1769,357 @@ def build_playoff_preview_prompt(away, home, all_games, stats, lore, old_stats,
     )
     user = f"Write the preview for this {round_label} matchup:\n{json.dumps(context, indent=2)}"
     return system, user
+
+
+# --- Post-Season section (publications after Week 14, the quarterfinals and
+# the semifinals). postseason.py computes every fact; these prompts only
+# write them up. Replaces Game of the Week in those weeks.
+
+POSTSEASON_FACT_RULES = (
+    "Use ONLY the facts given — never invent player names, stats, scores, "
+    "history or background beyond what's provided. Do not use markdown "
+    "formatting. Whenever you state a point total, write it as 'X points'. "
+    "Whenever you state a percentage, write it as 'X%'. Do not start with "
+    "the manager's name followed by a colon. Write the facts as plain "
+    "English, never field names. Never name a month or a calendar date "
+    "(say 'Week 9', not 'October'). The league has 12 teams: a rank of 12 "
+    "is last; never call any other rank last or 'the bottom'. Every "
+    "statement must be one of the facts given, stated plainly. Assume "
+    "nothing: never guess a cause, a motive, a feeling, or what 'probably' "
+    "happened or decided something; never read meaning into a number "
+    "beyond what it says (a luck factor is a number, not proof of "
+    "anything); never calculate a new number (a difference, a total, an "
+    "average or a count): use numbers exactly as given, rounded at most. "
+    "Jokes and insults are welcome only when the fact under them is given; "
+    "use manager_background as written, without adding to it. Never say "
+    "something was the only, first, last, best or worst one, or that a "
+    "team never or always did something, unless a fact says exactly that. "
+    "Every score and point total is followed by the word 'points'. Write every "
+    "game score high score first ('117.76 to 72.60'), whichever team the "
+    "sentence is about."
+)
+
+
+_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _unbacked_numbers(text, facts_text):
+    """Numbers in the AI's text that aren't a number from the facts (or a
+    rounding of one, or a decimal fact written as a percentage)."""
+    known = {6, 12, 14}  # playoff spots, teams, regular-season weeks
+    for tok in _NUM_RE.findall(facts_text):
+        x = float(tok.replace(",", ""))
+        known.update({round(x, 2), round(x, 1), round(x)})
+        if 0 < x < 1:
+            known.update({round(x * 100, 1), round(x * 100)})
+    bad = []
+    for tok in _NUM_RE.findall(text):
+        x = float(tok.replace(",", "").rstrip("."))
+        if round(x, 2) not in known and tok not in bad:
+            bad.append(tok)
+    return bad
+
+
+def _clean(text):
+    """No markdown emphasis: the page shows text as written."""
+    if not text:
+        return text
+    text = re.sub(r"\*+", "", text)
+    # House wording: "outscored", never "out-pointed".
+    text = re.sub(r"\bout-?point(ed|ing|s)?\b",
+                  lambda m: "outscor" + {"ed": "ed", "ing": "ing", "s": "es"}.get(m.group(1) or "", "e"),
+                  text, flags=re.IGNORECASE)
+    # 1682.82 -> 1,682.82 (point totals; plain years have no decimals)
+    return re.sub(r"(?<![\d,.])(\d{4,})(?=\.\d)", lambda m: f"{int(m.group(1)):,}", text)
+
+
+def call_claude_checked(system, user, label, max_words=None):
+    """call_claude, then one retry if the text uses numbers that aren't in
+    the facts or runs over max_words."""
+    text = _clean(call_claude(system, user))
+    bad = _unbacked_numbers(text or "", user)
+    words = len((text or "").split())
+    too_long = bool(max_words and words > max_words)
+    if text and (bad or too_long):
+        notes = []
+        if bad:
+            print(f"  {label}: numbers not in the facts {bad}; rewriting once.")
+            notes.append(f"It used these numbers, which are not in the facts: "
+                         f"{', '.join(bad)}. Use only numbers given above, and assume nothing.")
+        if too_long:
+            print(f"  {label}: {words} words, over {max_words}; rewriting once.")
+            notes.append(f"It was {words} words; the limit is {max_words}.")
+        text = _clean(call_claude(system, user + "\n\nYour previous draft broke the rules. "
+                                  + " ".join(notes) + " Write it again."))
+        still = _unbacked_numbers(text or "", user)
+        if still:
+            print(f"WARNING: {label}: still uses numbers not in the facts: {still}")
+        if max_words and len((text or "").split()) > max_words:
+            print(f"WARNING: {label}: still {len(text.split())} words, over {max_words}.")
+    return text
+
+POSTSEASON_LABEL_MEANINGS = {
+    "By the Skin of Their Teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
+    "Late-Season Surge": "was outside the playoff picture after the midpoint and closed hot",
+    "Held On for Dear Life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
+    "Ran Out of Gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
+    "Wire to Wire": "was #1 in the standings every week from Week 3 to the end of the regular season",
+    "Never a Doubt": "was in the top 6 nearly all season and clinched early",
+    "Steady Climb": "a steady, unspectacular path into the field",
+    "Top Dog": "finished as the 1 seed",
+    "Early Lock": "clinched a playoff spot early (by Week 11)",
+    "Late Bloomer": "had a losing record at the halfway point and still made the playoffs",
+    "Mr. Consistent": "had the steadiest week-to-week scoring of the six playoff teams",
+    "Wild Ride": "had the most up-and-down week-to-week scoring of the six playoff teams",
+}
+
+
+def build_how_we_got_here_prompt(story, tone):
+    """'How we got here': one playoff team's season in 4-5 sentences,
+    built around its computed story label."""
+    # luck_factor stays out: given it, the AI keeps reading meaning into it.
+    facts = {k: v for k, v in story.items() if v is not None and k not in (
+        "last_4_wins", "luck_factor", "label_fits", "at_1_from_week_3", "first_half_wins", "first_half_losses")}
+    # Say exactly what each clinch was: a playoff spot, or a bye.
+    if "clinch_week" in facts:
+        facts["clinched_playoff_spot_week"] = facts.pop("clinch_week")
+    if not facts.get("has_bye"):
+        facts.pop("has_bye", None)
+    # "Longest losing streak: 1" came out as "only ever lost once in a row".
+    if facts.get("longest_losing_streak") == 1:
+        del facts["longest_losing_streak"]
+        facts["never_lost_two_in_a_row"] = True
+    facts["story_label_meaning"] = POSTSEASON_LABEL_MEANINGS.get(story["label"], "")
+    system = (
+        f"{tone}\n\n"
+        "You are writing the 'How We Got Here' blurb for one playoff team on a "
+        "private fantasy football league's website: how their regular season "
+        "went and how they made the playoffs. story_label is the angle: build "
+        "the blurb around it, and you may use that exact phrase once. Never "
+        "dispute, question or undercut it ('never a doubt is a stretch'). The "
+        "record counts every loss: never call one loss the only stain or the "
+        "record spotless unless it has no losses. Never use "
+        "the phrase of any other angle, and never call the label a title or "
+        "say the season 'says' it. Write exactly 4 or 5 sentences, 90 to 120 "
+        "words in total; that is a hard limit. "
+        "Use the facts that tell the story (clinch week, worst point in the "
+        "standings, late-season record, streaks, a tiebreaker that decided "
+        "their seed, a signature win or ugly loss) — don't list every number. "
+        "clinched_playoff_spot_week: they had mathematically clinched a playoff "
+        "spot by that week (say 'by Week N'); if it is absent they didn't clinch "
+        "one until the final week. has_bye means their seed comes with a "
+        "first-round bye; clinched_bye_week: they had locked up the bye by that "
+        "week (say 'by Week N'), and if it is "
+        "absent with has_bye, the bye wasn't settled until the final week. Name "
+        "each clinch for what it was (a playoff spot or the bye), never just "
+        "'clinched'. If seed_tiebreak is present, their seed came down to a "
+        "tiebreaker: say who they were tied with and at what record, how it was "
+        "decided, and exactly what_it_decided (e.g. the last bye, and where the "
+        "other team ended up); never reduce it to just a seed number. " + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the blurb for this team:\n{json.dumps(facts, indent=2)}"
+
+
+def build_whos_who_prompt(career, flavor, tone):
+    """'Who's who': a snarky broadcaster take on one playoff manager's
+    track record — a joke built from a stat, not a stat list."""
+    facts = dict(career)
+    if flavor:
+        facts["manager_background"] = flavor
+    system = (
+        f"{tone}\n\n"
+        "You are a snarky sports broadcaster writing the 'Who's Who' line for "
+        "one manager in a private fantasy football league's playoffs. 2 or 3 "
+        "sentences, 35 to 60 words. Do NOT recite stats — pick the one or two "
+        "facts with the most comedic potential and spin them, like: \"Greg's "
+        "in his fourth playoffs, nothing new for him\" or \"This is Dan's first "
+        "playoff appearance, we can hear his knees shaking from here.\" "
+        "playoff_appearance_number counts this season; first_playoff_appearance "
+        "true means this is their first ever. points_titles and championships "
+        "list seasons. manager_background is real ammunition if present. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the line for this manager:\n{json.dumps(facts, indent=2)}"
+
+
+def build_points_champion_prompt(facts, tone):
+    """The Points Champion write-up under the Impact Game after Week 14."""
+    system = (
+        f"{tone}\n\n"
+        "You are writing the Points Champion write-up for a private fantasy football "
+        "league's website: the manager who scored the most regular-season points. "
+        "Write 5 to 7 sentences, 100 to 150 words, on how they won it. You must "
+        "mention their points_per_game, their biggest_week (week, points and "
+        "opponent), weeks_with_the_leagues_highest_score, and their "
+        "average_scoring_margin, worded as 'outscored opponents by X points per "
+        "game on average' (if it is negative: 'was outscored by X points per game "
+        "on average'); never 'out-pointed' or any other verb. Then their history: previous_points_titles are seasons "
+        "they already won it (if any, say so); previous_seasons gives every earlier "
+        "season's points rank, and points_behind_the_champion says how close they "
+        "came when they didn't win. If they have never won it before, say this is "
+        "their first, and use how close they came. If previous_seasons is empty, "
+        "this is their first season in the league's records. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the Points Champion write-up:\n{json.dumps(facts, indent=2)}"
+
+
+LAST_PLACE_PUNISHMENT_PATH = SCRIPT_DIR / "last_place_punishment.json"
+
+
+def last_place_punishment(year):
+    try:
+        with open(LAST_PLACE_PUNISHMENT_PATH) as f:
+            return (json.load(f).get("punishments") or {}).get(str(year)) or None
+    except (OSError, ValueError):
+        return None
+
+
+def build_see_you_prompt(story, flavor, tone, punishment):
+    """'See you next year': a brutal, witty send-off for one team that
+    missed the playoffs, 3-5 sentences."""
+    facts = {k: v for k, v in story.items() if v is not None}
+    if story.get("eliminated_by_week") is None:
+        facts["eliminated_in_the_final_week"] = True
+    if story.get("last_place"):
+        if story.get("clinched_last_place_by_week") is None:
+            facts["last_place_not_settled_until_the_final_week"] = True
+        facts["pending_punishment"] = punishment or (
+            "a punishment awaits: call it just 'the punishment' or 'a punishment', "
+            "with no details or guesses about what it is")
+    if flavor:
+        facts["manager_background"] = flavor
+    must = ""
+    if story.get("last_place"):
+        must = ("This team finished LAST. You must say so plainly, say the week they "
+                "locked up last place (clinched_last_place_by_week: 'by Week N'; or that "
+                "it wasn't settled until the final week), and call out the pending "
+                "punishment exactly as pending_punishment describes it. ")
+    system = (
+        f"{tone}\n\n"
+        "You are writing the 'See You Next Year' send-off for one team that missed "
+        "the playoffs in a private fantasy football league. Be brutally honest about "
+        "why they were bad, with sharp, witty put-downs. Write 3 to 5 sentences, 50 "
+        "to 100 words. final_rank is where they finished out of teams_in_league. "
+        "eliminated_by_week: they were mathematically out of the playoffs by that "
+        "week (say 'by Week N'); eliminated_in_the_final_week means they hung on to "
+        "a chance until Week 14. A high points_against_rank (1 = most points scored "
+        "against them) is bad luck, a low points_rank (1 = most points) is bad "
+        "football: roast the right one. " + must + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the send-off for this team:\n{json.dumps(facts, indent=2)}"
+
+
+POSTSEASON_ROUND_STYLE = {
+    "Quarterfinal": (120, 160, "a first-round playoff preview"),
+    "Semifinal": (170, 220, "a semifinal preview with real pomp and circumstance — "
+                  "the stakes are a trip to the championship game, so write it bigger "
+                  "than a regular-season preview"),
+    "Championship": (320, 400, "THE championship game preview — the biggest stage of the "
+                     "season. Make it feel like a title-fight hype piece: the stakes, each "
+                     "side's road here (this_postseason), the case for each team, and a "
+                     "closing line that sends it off. Three or four paragraphs separated "
+                     "by blank lines"),
+}
+
+
+def build_postseason_matchup_prompt(m, round_label, flavors, tone, all_games):
+    """A playoff game preview, sized up each round."""
+    lo, hi, what = POSTSEASON_ROUND_STYLE[round_label]
+    a, b = m["away"]["manager"], m["home"]["manager"]
+    facts = dict(m)
+    facts["round"] = round_label
+    facts["all_time_series"] = h2h_text(a, b, all_games)
+    for side, mgr in (("away", a), ("home", b)):
+        if flavors.get(mgr):
+            facts[side] = dict(facts[side], manager_background=flavors[mgr])
+    system = (
+        f"{tone}\n\n"
+        f"You are writing {what} for a private fantasy football league's "
+        f"website. Between {lo} and {hi} words — a hard requirement. Seeds, "
+        "records, this season's meeting(s), the all-time series (keep its "
+        "record exactly as all_time_series gives it, e.g. 'Jay Nelson leads "
+        "1-0', inside a natural sentence; never write 'the series sits at "
+        "X leads'), past playoff meetings, recent "
+        "scoring, each side's top and hottest player and the win chance from "
+        "season scoring are all fair game; pick what makes the best story. "
+        "manager_background is real ammunition if present. "
+        + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the preview:\n{json.dumps(facts, indent=2)}"
+
+
+def bye_text(note):
+    """The one-line bye note (no AI): how past bye teams have done."""
+    if not note:
+        return None
+    n, t, f, w = note["seasons"], note["bye_teams"], note["reached_final"], note["won_title"]
+    seasons = f"{n} season{'s' if n != 1 else ''}"
+    return (f"The two bye teams skip round one and wait. Since {note['first_year']}, "
+            f"bye teams have reached the championship game {f} of {t} times and won the "
+            f"title in {w} of {seasons}. The week off is a head start, not a guarantee.")
+
+
+def generate_postseason(phase, stats, lore, rotation_state, tone):
+    """stats["postseason"] for this publication: postseason.py's facts
+    plus the AI write-ups. Each write-up fails softly on its own."""
+    import postseason
+    from ingest_csv import load_roster
+    lineups = []
+    if PLAYER_LINEUPS_PATH.exists():
+        with open(PLAYER_LINEUPS_PATH) as f:
+            lineups = json.load(f)
+    upcoming = None
+    if UPCOMING_MATCHUPS_PATH.exists():
+        with open(UPCOMING_MATCHUPS_PATH) as f:
+            upcoming = json.load(f)
+    data = postseason.build(phase, stats["games"], load_roster(), stats.get("power_rankings"),
+                            lineups, upcoming)
+    flavors = {}
+
+    def flavor(m):
+        if m not in flavors:
+            flavors[m] = get_manager_flavor(m, stats, lore, rotation_state)
+        return flavors[m]
+
+    for team in data.get("teams", []):
+        m = team["story"]["manager"]
+        try:
+            team["how_we_got_here"] = call_claude_checked(*build_how_we_got_here_prompt(team["story"], tone), f"How We Got Here ({m})", 120)
+            print(f"Post-season: How We Got Here written for {m} ({team['story']['label']}).")
+        except Exception as e:
+            print(f"WARNING: How We Got Here failed for {m}: {e}")
+            team["how_we_got_here"] = None
+        try:
+            team["whos_who"] = call_claude_checked(*build_whos_who_prompt(team["career"], flavor(m), tone), f"Who's Who ({m})", 60)
+            print(f"Post-season: Who's Who written for {m}.")
+        except Exception as e:
+            print(f"WARNING: Who's Who failed for {m}: {e}")
+            team["whos_who"] = None
+    punishment = last_place_punishment(data["season"])
+    for team in data.get("missed", []):
+        m = team["story"]["manager"]
+        try:
+            team["see_you_next_year"] = call_claude_checked(
+                *build_see_you_prompt(team["story"], flavor(m), tone, punishment),
+                f"See You Next Year ({m})", 100)
+            print(f"Post-season: See You Next Year written for {m} ({_ordinal(team['story']['final_rank'])}).")
+        except Exception as e:
+            print(f"WARNING: See You Next Year failed for {m}: {e}")
+            team["see_you_next_year"] = None
+    for mu in data["matchups"]:
+        a, b = mu["away"]["manager"], mu["home"]["manager"]
+        try:
+            mu["narrative"] = call_claude_checked(*build_postseason_matchup_prompt(
+                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]),
+                f"{data['round']} preview ({a} vs {b})",
+                POSTSEASON_ROUND_STYLE[data["round"]][1])
+            print(f"Post-season: {data['round']} preview written for {a} vs {b}.")
+        except Exception as e:
+            print(f"WARNING: {data['round']} preview failed for {a} vs {b}: {e}")
+            mu["narrative"] = None
+    data["bye_text"] = bye_text(data.get("bye_note"))
+    return data
 
 
 # --- This Week in Club History (a flashback callout — deliberately no lore) ---
@@ -2364,6 +2834,101 @@ def build_record_books_entries(week_games, week, year, stats):
     return entries
 
 
+# --- Final-week Impact Game: the result that moved the playoff field ---
+
+FINAL_REGULAR_WEEK = 14
+IMPACT_PLAYOFF_SPOTS = 6
+IMPACT_BYE_SPOTS = 2  # seeds 1-2 get a first-round bye (playoff_paths.BYE_SPOTS)
+
+
+def _names(people):
+    people = list(people)
+    return people[0] if len(people) == 1 else ", ".join(people[:-1]) + f" and {people[-1]}"
+
+
+def playoff_impact(stats, week, year):
+    """For each game of the final regular-season week: flip its result
+    (winner and loser swap, every score stays the same) and count the
+    managers whose playoff picture changes: making or missing the
+    playoffs, or a different seed. Returns {frozenset(managers):
+    {"count", "sentence", "explanation"}}."""
+    from ingest_csv import rank_season_games
+    games = stats.get("games", [])
+    season = [g for g in games if g["year"] == year and g["game_type"] == "Regular"]
+    roster = sorted({g[f"{side}_manager"] for g in season for side in ("away", "home")})
+
+    def seeds(season_games):
+        top = rank_season_games(season_games, roster)[:IMPACT_PLAYOFF_SPOTS]
+        return {r["manager"]: i + 1 for i, r in enumerate(top)}
+
+    actual = seeds(season)
+    out = {}
+    for g in season:
+        if week_num(g["week"]) != week or g["tie"]:
+            continue
+        flipped = dict(g, winner=g["loser"], loser=g["winner"])
+        alt = seeds([flipped if x is g else x for x in season])
+        changes = []
+        # Order: who'd get in, who'd drop out, then seed moves by actual seed.
+        for m in sorted(set(alt) - set(actual), key=alt.get):
+            changes.append(f"{m} would have made the playoffs as the {_ordinal(alt[m])} seed")
+        for m in sorted(set(actual) - set(alt), key=actual.get):
+            changes.append(f"{m} would have missed the playoffs instead of being the "
+                           f"{_ordinal(actual[m])} seed")
+        for m in sorted(set(actual) & set(alt), key=actual.get):
+            if actual[m] != alt[m]:
+                changes.append(f"{m} would have been the {_ordinal(alt[m])} seed "
+                               f"instead of the {_ordinal(actual[m])}")
+        # What the real result did, for the same people: the story the
+        # recap leads with (the what-ifs alone read like a spreadsheet).
+        def status(m, seed_map):
+            if m not in seed_map:
+                return "missed the playoffs"
+            bye = " with a first-round bye" if seed_map[m] <= IMPACT_BYE_SPOTS else ""
+            return f"made the playoffs as the {_ordinal(seed_map[m])} seed{bye}"
+        affected = [m for m in roster if (m in actual) != (m in alt) or actual.get(m) != alt.get(m)]
+        players = [g["winner"], g["loser"]]
+        ordered = players + sorted((m for m in affected if m not in players), key=lambda m: actual.get(m, 99))
+        actual_result = "; ".join(f"{m} {status(m, actual)}" for m in ordered) + "."
+
+        def seed_words(n):
+            bye = " with a first-round bye" if n <= IMPACT_BYE_SPOTS else ""
+            return f"the {_ordinal(n)} seed{bye}"
+
+        def effect(m):
+            # Spelled out with direction, so the write-up can't turn "cost
+            # the 1 seed, kept the bye" into "bumped up to 2 and lost the bye".
+            a, b = actual.get(m), alt.get(m)
+            if a and not b:
+                return f"{m}: this result put {m} in the playoffs as {seed_words(a)}; the other result would have left {m} out."
+            if b and not a:
+                return f"{m}: this result knocked {m} out of the playoffs; the other result would have made {m} {seed_words(b)}."
+            move = "up" if a < b else "down"
+            line = f"{m}: this result moved {m} {move} from the {_ordinal(b)} seed to the {_ordinal(a)} seed"
+            ab, bb = a <= IMPACT_BYE_SPOTS, b <= IMPACT_BYE_SPOTS
+            if ab and bb:
+                line += f"; {m} has a first-round bye either way, so the bye was not at stake for {m}"
+            elif ab:
+                line += f", which gave {m} a first-round bye"
+            elif bb:
+                line += f", which cost {m} a first-round bye"
+            return line + "."
+        what_this_result_did = [effect(m) for m in ordered if m in affected]
+        count = len(changes)
+        sentence = f"The result of this game impacted {count} people's playoffs."
+        if count:
+            explanation = (f"Had {g['loser']} beaten {g['winner']} instead, "
+                           + "; ".join(changes) + ".")
+        else:
+            explanation = "The other result would not have changed who made the playoffs or any seed."
+        out[frozenset((g["away_manager"], g["home_manager"]))] = {
+            "count": count, "sentence": sentence, "explanation": explanation,
+            "actual_result": actual_result,
+            "what_this_result_did": what_this_result_did,
+        }
+    return out
+
+
 # --- Main ---------------------------------------------------------------
 
 def main():
@@ -2400,19 +2965,48 @@ def main():
     closest_game = None
     try:
         if week_games:
-            closest_game = min(week_games, key=lambda g: g["margin"])
-            tied = [g for g in week_games if g["margin"] == closest_game["margin"]]
-            others = sorted(g["margin"] for g in week_games if g is not closest_game)
-            print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
-            print(f"Reason: closest final margin of week {week} "
-                  f"({closest_game['margin']} pts; next closest "
-                  f"{others[0] if others else 'n/a'} pts)"
-                  + (f"; tied with {len(tied) - 1} other game(s), first in schedule order wins"
-                     if len(tied) > 1 else "") + ".")
+            impact = None
+            impacts = {}
+            if week == FINAL_REGULAR_WEEK:
+                try:
+                    impacts = playoff_impact(stats, week, year)
+                except Exception as e:
+                    print(f"WARNING: playoff impact check failed, using the closest game: {e}")
+            key = lambda g: frozenset((g["away_manager"], g["home_manager"]))
+            if impacts:
+                # Final week: the result that moved the most people in or out
+                # of the playoffs; a tie goes to the closest game.
+                for g in week_games:
+                    i = impacts.get(key(g), {"count": 0})
+                    print(f"  Playoff impact: {g['away_manager']} vs {g['home_manager']}: "
+                          f"{i['count']} people (margin {g['margin']}).")
+                closest_game = min(week_games, key=lambda g: (-impacts.get(key(g), {"count": 0})["count"], g["margin"]))
+                impact = impacts.get(key(closest_game))
+                if impact and impact["count"]:
+                    print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                    print(f"Reason: its result changed the playoffs or seeding for {impact['count']} people "
+                          f"(most this week; ties go to the closest game). {impact['explanation']}")
+                else:
+                    impact = None
+                    print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                    print("Reason: no result changed the playoff field, so the closest game.")
+            else:
+                closest_game = min(week_games, key=lambda g: g["margin"])
+                tied = [g for g in week_games if g["margin"] == closest_game["margin"]]
+                others = sorted(g["margin"] for g in week_games if g is not closest_game)
+                print(f"Impact Game selected: {closest_game['away_manager']} vs {closest_game['home_manager']}.")
+                print(f"Reason: closest final margin of week {week} "
+                      f"({closest_game['margin']} pts; next closest "
+                      f"{others[0] if others else 'n/a'} pts)"
+                      + (f"; tied with {len(tied) - 1} other game(s), first in schedule order wins"
+                         if len(tied) > 1 else "") + ".")
             system, user, recap_away_team, recap_home_team = build_recap_prompt(
-                closest_game, week, year, stats, lore, old_stats, tone, rotation_state
+                closest_game, week, year, stats, lore, old_stats, tone, rotation_state, impact
             )
             recap_text = fix_meeting_count(call_claude(system, user), closest_game["all_time_meetings"])
+            if impact and recap_text and impact["sentence"] not in recap_text:
+                # The required sentence is the point of the pick: never lose it.
+                recap_text = f"{impact['sentence']} {impact['explanation']} {recap_text}"
             print("Generated Previous Weekend Recap.")
         else:
             print("No completed games found — skipping recap.")
@@ -2432,6 +3026,32 @@ def main():
     if closest_game:
         impact_game_managers = {closest_game["away_manager"], closest_game["home_manager"]}
 
+    # After Week 14 and through the semifinals, the Post-Season section
+    # replaces Game of the Week.
+    postseason_phase = None
+    if year:
+        phase = determine_recap_phase(stats.get("games", []), year)
+        postseason_phase = phase if phase in ("week14_done", "qf_done", "sf_done") else None
+    postseason_data = None
+    if postseason_phase:
+        try:
+            postseason_data = generate_postseason(postseason_phase, stats, lore, rotation_state, tone)
+        except Exception as e:
+            print(f"WARNING: Post-Season section failed: {e}")
+
+    # Points Champion: under the Impact Game, once the regular season ends.
+    points_champion_data = None
+    if postseason_phase == "week14_done":
+        try:
+            import postseason
+            points_champion_data = postseason.points_champion(stats["games"], year)
+            points_champion_data["text"] = call_claude_checked(
+                *build_points_champion_prompt(points_champion_data["facts"], tone),
+                f"Points Champion ({points_champion_data['manager']})", 150)
+            print(f"Points Champion written for {points_champion_data['manager']}.")
+        except Exception as e:
+            print(f"WARNING: Points Champion section failed: {e}")
+
     # --- Game of the Week: two separate calls, selection then writing ---
     # Splitting this into two focused calls (rather than one call doing
     # both) keeps each call's reasoning burden small, which is what
@@ -2442,7 +3062,9 @@ def main():
     upcoming = None
     gotw_managers = set()
     try:
-        if UPCOMING_MATCHUPS_PATH.exists():
+        if postseason_phase:
+            print(f"Post-season ({postseason_phase}): no Game of the Week; the Post-Season section replaces it.")
+        elif UPCOMING_MATCHUPS_PATH.exists():
             with open(UPCOMING_MATCHUPS_PATH) as f:
                 upcoming = json.load(f)
             enriched = build_enriched_matchups(upcoming, stats, lore, old_stats, rotation_state)
@@ -2516,7 +3138,9 @@ def main():
     # selection-priority note above). Selection is fully deterministic
     # (find_honorable_mention) — only the write-up itself is AI.
     try:
-        if week_games and closest_game:
+        if week_games and closest_game and week == FINAL_REGULAR_WEEK:
+            print("Honorable Mention skipped: final regular-season week.")
+        elif week_games and closest_game:
             excluded_managers = impact_game_managers | gotw_managers
             hm_game, hm_reason, hm_blowout_detail = find_honorable_mention(
                 week_games, closest_game, stats, excluded_managers
@@ -2628,7 +3252,9 @@ def main():
     else:
         print("No Club History game selected this week (ingest_csv.py found no candidate).")
 
-    if (recap_text is None and gotw_text is None and not any(callouts.values())
+    if (recap_text is None and gotw_text is None and postseason_data is None
+            and points_champion_data is None
+            and not any(callouts.values())
             and current_highest_scoring_players is None
             and current_lowest_scoring_teams is None
             and not record_books_entries
@@ -2675,6 +3301,14 @@ def main():
         "callouts": callouts,
         "record_books_entries": record_books_entries,
     }
+    if postseason_data:
+        stats["postseason"] = postseason_data
+    else:
+        stats.pop("postseason", None)
+    if points_champion_data:
+        stats["points_champion"] = points_champion_data
+    else:
+        stats.pop("points_champion", None)
     stats["current_highest_scoring_players"] = current_highest_scoring_players
     stats["current_lowest_scoring_teams"] = current_lowest_scoring_teams
     with open(STATS_PATH, "w") as f:

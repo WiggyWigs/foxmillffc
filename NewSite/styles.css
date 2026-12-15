@@ -2866,6 +2866,78 @@ body.pc-hide-badges .pc-badges { display: none; }
   color: var(--rust);
   font-weight: 700;
 }
+/* --- The Post-Season (Current Season page) --- */
+.ps-team { margin: 0.4rem auto 1rem; max-width: 760px; }
+/* Orange rule under each Post-Season sub-heading. */
+.ps-sub::after {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 2px;
+  background: var(--rust);
+  margin: 0.35rem auto 0;
+}
+/* Thin grey rule under each team's name + label block. */
+.ps-team-head {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.ps-team-line { font-size: 1.05rem; }
+.ps-tag {
+  font-style: italic;
+  color: var(--rust);
+  font-size: 0.95rem;
+  margin-top: 0.1rem;
+}
+.ps-seed { color: var(--rust); font-weight: 700; }
+.ps-name { font-family: 'Cinzel Decorative', serif; font-weight: 700; color: var(--navy); }
+.ps-rec { color: var(--ink-soft); font-size: 0.92rem; }
+.pchamp-wrap {
+  text-align: center;
+  margin: 0.6rem auto 0.4rem;
+}
+.pchamp-card {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  width: min(320px, 80vw);
+}
+.pchamp-card:disabled {
+  cursor: default;
+}
+.pchamp-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.pchamp-hint {
+  font-size: 0.8rem;
+  color: var(--navy-light);
+  margin: 0.4rem 0 0;
+}
+.ps-matchup {
+  max-width: 760px;
+  margin: 0.6rem auto 1.2rem;
+}
+.ps-matchup-head { font-weight: 700; color: var(--navy); font-size: 1.05rem; text-align: center; }
+.ps-bar {
+  height: 3px;
+  background: var(--navy);
+  border-radius: 2px;
+  margin: 0.4rem 0 0.5rem;
+}
+.ps-final .ps-bar { height: 5px; background: var(--rust); }
+.ps-vs { color: var(--rust); margin: 0 0.3rem; }
+.ps-odds { font-size: 0.82rem; color: var(--ink-soft); margin: 0.1rem 0 0.3rem; text-align: center; }
+.ps-final .ps-matchup-head { font-size: 1.25rem; }
+.ps-bye { font-style: italic; }
+
 .pp-lines { list-style: none; margin: 0; padding: 0; }
 .pp-lines li { font-size: 0.92rem; line-height: 1.45; padding: 0.3rem 0; border-bottom: 1px dotted var(--hairline); }
 .pp-lines li:last-child { border-bottom: none; }

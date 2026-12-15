@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Each section renders independently — one section's bug should
   // never take down the rest of the page.
-  const sections = [renderRecap, renderStandings, renderPlayoffProbability, renderPlayoffPaths, renderPowerRankings, renderRecordBooks, renderWeekBadges];
+  const sections = [renderRecap, renderStandings, renderPlayoffProbability, renderPlayoffPaths, renderPowerRankings, renderRecordBooks, renderWeekBadges, renderPostSeason, renderPointsChampion];
   for (const renderFn of sections) {
     try {
       renderFn(data);
@@ -385,6 +385,135 @@ function openHalfwayModal(pop) {
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
   if (closeBtn) closeBtn.focus();
+}
+
+// "The Post-Season" (generate_recap.py / postseason.py): from the
+// publication after Week 14 through the semifinals. Round 1: How We Got
+// Here, Who's Who, the two quarterfinal previews and the bye note. Then the
+// semifinal previews, then the championship. While it's showing, Game of
+// the Week, Playoff Probability and the Playoff Paths sections are hidden.
+function renderPostSeason(data) {
+  const ps = data.postseason;
+  const section = document.getElementById("postseason-section");
+  const body = document.getElementById("postseason-body");
+  if (!section || !body) return;
+  if (!ps) {
+    section.style.display = "none";
+    return;
+  }
+  ["gotw-block", "playoff-prob-divider", "playoff-prob-section", "playoff-paths-divider",
+   "playoff-paths-section", "bye-paths-divider", "bye-paths-section", "prime-time-divider",
+   "prime-time-section"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+
+  const esc = escapeHtml;
+  const para = (txt) => (txt || "").split(/\n\s*\n/).map((p) => `<p class="recap-text">${esc(p.trim())}</p>`).join("");
+  const missing = '<p class="load-state">Write-up not available.</p>';
+  const sub = (title) => `<h4 class="hw-sub ps-sub">${esc(title)}</h4>`;
+  const parts = [];
+
+  document.getElementById("postseason-subtitle").textContent =
+    { Quarterfinal: `${ps.season} Playoffs`, Semifinal: `${ps.season} Playoffs · Semifinals`,
+      Championship: `${ps.season} Championship` }[ps.round] || "";
+  document.getElementById("postseason-heading").textContent =
+    ps.round === "Championship" ? "The Championship" : "The Post-Season";
+
+  // Centered "#1 Blake Pratt 10-4", with an optional italic line under it.
+  const head = (rank, manager, record, tag) => `
+    <div class="ps-team-head">
+      <div class="ps-team-line"><span class="ps-seed">${esc(rank)}</span>
+        <span class="ps-name">${esc(manager)}</span>${record ? ` <span class="ps-rec">${esc(record)}</span>` : ""}</div>
+      ${tag ? `<div class="ps-tag">${esc(tag)}</div>` : ""}
+    </div>`;
+  if (Array.isArray(ps.teams) && ps.teams.length) {
+    parts.push(sub("How We Got Here"));
+    parts.push(ps.teams.map((t) => `<div class="ps-team">
+      ${head(`#${t.story.seed}`, t.story.manager, t.story.record, t.story.label)}
+      ${t.how_we_got_here ? para(t.how_we_got_here) : missing}</div>`).join(""));
+    parts.push(sub("Playoff Profiles"));
+    parts.push(ps.teams.map((t) => `<div class="ps-team">
+      ${head(`#${t.story.seed}`, t.story.manager, t.story.record,
+        t.career.first_playoff_appearance ? "Playoff debut"
+          : `${ordinal(t.career.playoff_appearance_number)} playoffs`)}
+      ${t.whos_who ? para(t.whos_who) : missing}</div>`).join(""));
+  }
+
+  if (Array.isArray(ps.missed) && ps.missed.length) {
+    parts.push(sub("See You Next Year"));
+    parts.push(ps.missed.map((t) => {
+      const s = t.story;
+      return `<div class="ps-team ps-missed">
+        ${head(ordinal(s.final_rank), s.manager, s.record, s.last_place ? "Last place" : "")}
+        ${t.see_you_next_year ? para(t.see_you_next_year) : missing}</div>`;
+    }).join(""));
+  }
+
+  if ((ps.matchups || []).length) {
+    parts.push(sub({ Quarterfinal: "Round 1 Matchups", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
+    if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
+    parts.push(ps.matchups.map((m) => {
+      const side = (s) => `#${s.seed} ${esc(s.manager)} <span class="ps-rec">(${esc(s.record)})</span>`;
+      const odds = Object.entries(m.win_chance_from_season_scoring || {})
+        .map(([k, v]) => `${esc(k.split(" ")[0])} ${v}%`).join(" · ");
+      return `
+        <div class="ps-matchup${ps.round === "Championship" ? " ps-final" : ""}">
+          <div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>
+          ${odds ? `<div class="ps-odds">Win chance from season scoring: ${odds}</div>` : ""}
+          <div class="ps-bar"></div>
+          ${m.narrative ? para(m.narrative) : missing}
+        </div>`;
+    }).join(""));
+  }
+
+  body.innerHTML = parts.join("");
+  section.style.display = "";
+}
+
+// Points Champion: the card (front, tap to flip to the back) and the
+// write-up, under the Impact Game once the regular season is over.
+function renderPointsChampion(data) {
+  const pc = data.points_champion;
+  const section = document.getElementById("points-champ-section");
+  if (!section) return;
+  if (!pc || !pc.manager) {
+    section.style.display = "none";
+    return;
+  }
+  document.getElementById("points-champ-heading").textContent = `${pc.year} Points Champion`;
+  document.getElementById("points-champ-subtitle").textContent =
+    pc.team ? `${pc.manager} · ${pc.team}` : pc.manager;
+
+  const base = `images/cards/awards/${pc.card_file}`;
+  const img = document.getElementById("points-champ-img");
+  const card = document.getElementById("points-champ-card");
+  const hint = document.getElementById("points-champ-hint");
+  let side = "front";
+  img.alt = `${pc.manager}, ${pc.year} Points Champion card`;
+  img.onerror = () => {
+    if (side === "back") {
+      // No back yet: stay on the front and stop offering the flip.
+      side = "front";
+      img.src = `${base}-front.jpg`;
+      card.disabled = true;
+      hint.style.display = "none";
+    } else {
+      card.style.display = "none";
+      hint.style.display = "none";
+    }
+  };
+  img.src = `${base}-front.jpg`;
+  card.onclick = () => {
+    side = side === "front" ? "back" : "front";
+    img.src = `${base}-${side}.jpg`;
+  };
+
+  const text = document.getElementById("points-champ-text");
+  text.innerHTML = pc.text
+    ? pc.text.split(/\n\s*\n/).map((p) => `<p class="recap-text">${escapeHtml(p.trim())}</p>`).join("")
+    : '<p class="load-state">Write-up not available.</p>';
+  section.style.display = "";
 }
 
 function renderHonorableMention(recap) {

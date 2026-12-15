@@ -2030,6 +2030,65 @@ def _games_back(row, line):
 # Week 11 Stat of the Week: the worst parlay win % this season, from the
 # league's Parlay Google Sheet (the same published CSV parlay.js reads).
 PARLAY_WEEK = 11
+POINTS_CHAMP_WEEK = REGULAR_SEASON_GAMES  # Stat of the Week after the last regular-season week
+
+
+def _points_champion_title_stat(all_games, season_games, current_year):
+    """Stat of the Week after Week 14: how often the regular-season points
+    champion went on to win the championship, each past points champion
+    and how far they got, and this year's points champion. None if no
+    complete past season."""
+    def points_leader(games):
+        pf = defaultdict(float)
+        for g in games:
+            pf[g["away_manager"]] += g["away_score"]
+            pf[g["home_manager"]] += g["home_score"]
+        return max(pf, key=pf.get)
+
+    round_names = {"Quarterfinal": "the quarterfinals", "Semifinal": "the semifinals",
+                   "Championship": "the championship game"}
+    past = []
+    for year in sorted({g["year"] for g in all_games if g["year"] < current_year}):
+        title = [g for g in all_games if g["year"] == year and g["game_type"] == "Championship" and not g["tie"]]
+        if not title:
+            continue
+        leader = points_leader([g for g in all_games if g["year"] == year and g["game_type"] == "Regular"])
+        mine = [g for g in all_games if g["year"] == year and g["game_type"] != "Regular"
+                and leader in (g["away_manager"], g["home_manager"])]
+        if title[0]["winner"] == leader:
+            fate = "won it"
+        elif not mine:
+            fate = "missed the playoffs"
+        else:
+            last = max(mine, key=lambda g: _week_sort_key(g["week"]))
+            fate = f"lost in {round_names.get(last['game_type'], 'the playoffs')}"
+        past.append({"year": year, "manager": leader, "fate": fate})
+    if not past:
+        return None
+    won = [p for p in past if p["fate"] == "won it"]
+    pct = round(100 * len(won) / len(past), 1)
+    now = points_leader(season_games)
+    winners = _join_and(f"{p['manager']} ({p['year']})" for p in won)
+    others = "; ".join(f"{p['manager']} ({p['year']}) {p['fate']}" for p in past if p["fate"] != "won it")
+    narrative = (f"The chance the regular-season points champion goes on to win the championship. "
+                 f"Since {past[0]['year']}, the points champion has won it {len(won)} of {len(past)} time{'s' if len(past) != 1 else ''}"
+                 + (f": {winners}." if won else ".")
+                 + (f" {others}." if others else "") + "\n")
+    first = now.split()[0]
+    closing = (f"Based on history, {first} is the favorite to lift the trophy. Can anyone beat {first}?"
+               if pct > 50 else
+               f"Based on history, the points title won't be enough for {first}. Who takes the trophy instead?")
+    return {
+        "reason": "points_champion_title", "value": pct,
+        "sample_size": len(past), "points_champions_won": len(won),
+        "record_label": "points champion",
+        "this_year_teams": [now],
+        "teams_label": "This year's points champion",
+        "narrative": narrative,
+        "closing": closing,
+    }
+
+
 WIN_OUT_WEEK = 12   # Stat of the Week after Week 12: two games left
 WIN_OUT_RECORD = (6, 6)
 CLINCH_COUNT_WEEK = 13  # Stat of the Week after Week 13: clinched teams, one week left
@@ -2720,6 +2779,10 @@ def compute_stat_of_the_week(all_games, roster_names):
     record, only hits, past seasons, where it ranks all-time (seasons
     with 7+ decided picks). Skipped if the sheet can't be read.
 
+    Week 14 - _points_champion_title_stat: how often the regular-season
+    points champion went on to win the title, and this year's points
+    champion.
+
     Week 12 - _win_out_stat: playoff odds at 6-6, split by whether those
     teams won their last two, plus a footnote on how often the top two
     kept a bye. #1 vs #2 still takes priority.
@@ -2802,6 +2865,9 @@ def compute_stat_of_the_week(all_games, roster_names):
 
     if last_completed_week == WIN_OUT_WEEK:
         return _win_out_stat(all_games, season_games, current_year, roster_names)
+
+    if last_completed_week == POINTS_CHAMP_WEEK:
+        return _points_champion_title_stat(all_games, season_games, current_year)
 
     if last_completed_week == CLINCH_COUNT_WEEK:
         try:

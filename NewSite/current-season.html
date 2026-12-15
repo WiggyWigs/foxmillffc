@@ -29,6 +29,29 @@
       <p class="load-state">Loading recap&hellip;</p>
     </div>
 
+    <div class="record-section" id="callouts-section" style="display:none;">
+      <hr class="section-divider recap-tight-divider">
+      <h3 class="season-subhead tgl-heading" id="callouts-heading">Highs and Lows</h3>
+      <hr class="recap-thin-divider">
+      <div class="callout-grid" id="callout-grid"></div>
+    </div>
+
+    <div id="points-champ-section" style="display:none;">
+      <hr class="section-divider recap-tight-divider">
+      <div class="recap-header-block">
+        <h3 class="season-subhead" id="points-champ-heading">Points Champion</h3>
+        <hr class="recap-thin-divider">
+        <p class="recap-matchup-subtitle" id="points-champ-subtitle"></p>
+      </div>
+      <div class="pchamp-wrap">
+        <button type="button" class="pchamp-card" id="points-champ-card" aria-label="Flip the card">
+          <img id="points-champ-img" alt="">
+        </button>
+        <p class="pchamp-hint" id="points-champ-hint">Tap the card to flip it</p>
+      </div>
+      <div id="points-champ-text" class="recap-tight-wrap"></div>
+    </div>
+
     <div id="honorable-mention-wrap" class="recap-tight-wrap" style="display:none;">
       <hr class="section-divider recap-tight-divider">
       <div class="box-score-card honorable-mention-card" id="honorable-mention-card">
@@ -50,6 +73,7 @@
       </div>
     </div>
 
+    <div id="gotw-block">
     <hr class="section-divider recap-tight-divider">
     <div class="recap-header-block">
       <h3 class="season-subhead" id="recap-gotw-heading">Game of the Week</h3>
@@ -60,12 +84,13 @@
     <div id="recap-gotw-wrap" class="recap-tight-wrap">
       <p class="load-state">Loading preview&hellip;</p>
     </div>
-
-    <div class="record-section" id="callouts-section" style="display:none;">
+    </div>
+    <div class="record-section" id="postseason-section" style="display:none;">
       <hr class="section-divider recap-tight-divider">
-      <h3 class="season-subhead tgl-heading" id="callouts-heading">Highs and Lows</h3>
+      <h3 class="season-subhead tgl-heading" id="postseason-heading">The Post-Season</h3>
+      <p class="recap-matchup-subtitle" id="postseason-subtitle"></p>
       <hr class="recap-thin-divider">
-      <div class="callout-grid" id="callout-grid"></div>
+      <div id="postseason-body"></div>
     </div>
 
     <hr class="section-divider" id="analytics-divider" style="display:none;">
@@ -157,9 +182,9 @@
       </p>
     </div>
 
-    <hr class="section-divider">
+    <hr class="section-divider" id="playoff-prob-divider">
 
-    <div class="record-section">
+    <div class="record-section" id="playoff-prob-section">
       <h3 class="season-subhead tgl-heading">Playoff Probability</h3>
       <hr class="recap-thin-divider">
       <p class="msi-meta" id="playoff-prob-meta"></p>
