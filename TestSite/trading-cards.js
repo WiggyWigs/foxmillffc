@@ -437,9 +437,13 @@ function openModal(s, card, focusBadgeId) {
 function openSpecialModal(c) {
   document.getElementById("pcModalBadge").textContent = `${c.year} Trading Card`;
   document.getElementById("pcModalName").textContent = "Special Insert";
-  document.getElementById("pcModalCard").innerHTML =
-    flipCardHtml(specialFaceHtml(c, "front", false), specialFaceHtml(c, "back", false));
-  setupFlip(document.getElementById("pcModalCard"));
+  const box = document.getElementById("pcModalCard");
+  if (c.frontOnly) {
+    box.innerHTML = specialFaceHtml(c, "front", false);
+  } else {
+    box.innerHTML = flipCardHtml(specialFaceHtml(c, "front", false), specialFaceHtml(c, "back", false));
+    setupFlip(box);
+  }
   showModal(true);
 }
 

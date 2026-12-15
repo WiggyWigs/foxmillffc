@@ -498,6 +498,28 @@ def h2h_text(manager_a, manager_b, all_games):
     return f"series tied {a}-{b}{tie_part}"
 
 
+def series_story(g, all_games):
+    """One finished sentence on what this game did to the all-time series,
+    from the winner's side, so the write-up can't flip who led (a TEST
+    recap had the leader 'trailing 4-3 going in'). None for a tie."""
+    if g.get("tie") or not g.get("winner"):
+        return None
+    w, l = g["winner"], g["loser"]
+    before = [x for x in all_games if x is not g]
+    bw, bl, bt = h2h_record(w, l, before)
+    aw, al, at = h2h_record(w, l, all_games)
+    t = f"-{at}" if at else ""
+    if not (bw or bl or bt):
+        return f"{w} won their first-ever meeting with {l}."
+    if bw > bl:
+        return f"{w} extended an all-time series lead over {l} to {aw}-{al}{t} ({w} led {bw}-{bl}{t} going in)."
+    if bw == bl:
+        return f"{w} took a {aw}-{al}{t} lead in the all-time series with {l} (it was tied {bw}-{bl}{t} going in)."
+    if aw == al:
+        return f"{w} tied the all-time series with {l} at {aw}-{al}{t} ({l} led {bl}-{bw}{t} going in)."
+    return f"{w} cut {l}'s all-time series lead to {al}-{aw}{t} ({l} led {bl}-{bw}{t} going in)."
+
+
 def get_week_games(stats):
     """All of the most recently completed week's games, with H2H
     context for each."""
@@ -531,6 +553,7 @@ def get_week_games(stats):
             # series to 3-3 nope, wait, that stays tied 3-3").
             "h2h_record_before_this_game": h2h_text(
                 away, home, [gg for gg in stats["games"] if gg is not g]) or "they had never met",
+            "series_story": series_story(g, stats["games"]),
         })
     return enriched, latest_week, current_year
 
@@ -1017,7 +1040,11 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
             f"week of the regular season. It was chosen because its result "
             f"changed the playoff field and seeding more than any other game.\n"
             f"WHAT ACTUALLY HAPPENED (final): {impact.get('actual_result', '')}\n"
-            f"WHAT THE OTHER RESULT WOULD HAVE MEANT: {impact['explanation']}\n"
+            f"WHAT THIS RESULT DID TO EACH PERSON (the only source for who moved "
+            f"up, who moved down, who got in, who got knocked out, and who gained "
+            f"or lost a bye; keep each person's direction exactly as written, and "
+            f"never say anyone gained or lost a bye unless their line says so):\n- "
+            + "\n- ".join(impact.get('what_this_result_did', [impact['explanation']])) + "\n"
             f"Structure: (1) open with the stakes paid off: what this result "
             f"actually did to the two managers who played it (who is in, who is "
             f"out, who got the bye), with the final score. That is the headline; "
@@ -1047,7 +1074,9 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         f"of the closest games ever. If "
         f"all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"meeting. If you mention the all-time series, use series_story "
+        f"(it says who led going in and where it stands now) and keep who led "
+        f"exactly as it says. h2h_record is the all-time series AFTER this game (it already "
         f"counts this result); h2h_record_before_this_game is how it stood going "
         f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
         f"tied Y-Y') and never work out a series yourself — don't invent "
@@ -1829,13 +1858,18 @@ def call_claude_checked(system, user, label, max_words=None):
     return text
 
 POSTSEASON_LABEL_MEANINGS = {
-    "By the skin of their teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
-    "Late-season surge": "was outside the playoff picture after the midpoint and closed hot",
-    "Held on for dear life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
-    "Ran out of gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
-    "Wire to wire": "sat at #1 for most of the season",
-    "Never a doubt": "was in the top 6 nearly all season and clinched early",
-    "Steady climb": "a steady, unspectacular path into the field",
+    "By the Skin of Their Teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
+    "Late-Season Surge": "was outside the playoff picture after the midpoint and closed hot",
+    "Held On for Dear Life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
+    "Ran Out of Gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
+    "Wire to Wire": "was #1 in the standings every week from Week 3 to the end of the regular season",
+    "Never a Doubt": "was in the top 6 nearly all season and clinched early",
+    "Steady Climb": "a steady, unspectacular path into the field",
+    "Top Dog": "finished as the 1 seed",
+    "Early Lock": "clinched a playoff spot early (by Week 11)",
+    "Late Bloomer": "had a losing record at the halfway point and still made the playoffs",
+    "Mr. Consistent": "had the steadiest week-to-week scoring of the six playoff teams",
+    "Wild Ride": "had the most up-and-down week-to-week scoring of the six playoff teams",
 }
 
 
@@ -1843,7 +1877,8 @@ def build_how_we_got_here_prompt(story, tone):
     """'How we got here': one playoff team's season in 4-5 sentences,
     built around its computed story label."""
     # luck_factor stays out: given it, the AI keeps reading meaning into it.
-    facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins", "luck_factor")}
+    facts = {k: v for k, v in story.items() if v is not None and k not in (
+        "last_4_wins", "luck_factor", "label_fits", "at_1_from_week_3", "first_half_wins", "first_half_losses")}
     # Say exactly what each clinch was: a playoff spot, or a bye.
     if "clinch_week" in facts:
         facts["clinched_playoff_spot_week"] = facts.pop("clinch_week")
@@ -2852,7 +2887,32 @@ def playoff_impact(stats, week, year):
             return f"made the playoffs as the {_ordinal(seed_map[m])} seed{bye}"
         affected = [m for m in roster if (m in actual) != (m in alt) or actual.get(m) != alt.get(m)]
         players = [g["winner"], g["loser"]]
-        actual_result = "; ".join(f"{m} {status(m, actual)}" for m in players + [m for m in affected if m not in players]) + "."
+        ordered = players + sorted((m for m in affected if m not in players), key=lambda m: actual.get(m, 99))
+        actual_result = "; ".join(f"{m} {status(m, actual)}" for m in ordered) + "."
+
+        def seed_words(n):
+            bye = " with a first-round bye" if n <= IMPACT_BYE_SPOTS else ""
+            return f"the {_ordinal(n)} seed{bye}"
+
+        def effect(m):
+            # Spelled out with direction, so the write-up can't turn "cost
+            # the 1 seed, kept the bye" into "bumped up to 2 and lost the bye".
+            a, b = actual.get(m), alt.get(m)
+            if a and not b:
+                return f"{m}: this result put {m} in the playoffs as {seed_words(a)}; the other result would have left {m} out."
+            if b and not a:
+                return f"{m}: this result knocked {m} out of the playoffs; the other result would have made {m} {seed_words(b)}."
+            move = "up" if a < b else "down"
+            line = f"{m}: this result moved {m} {move} from the {_ordinal(b)} seed to the {_ordinal(a)} seed"
+            ab, bb = a <= IMPACT_BYE_SPOTS, b <= IMPACT_BYE_SPOTS
+            if ab and bb:
+                line += f"; {m} has a first-round bye either way, so the bye was not at stake for {m}"
+            elif ab:
+                line += f", which gave {m} a first-round bye"
+            elif bb:
+                line += f", which cost {m} a first-round bye"
+            return line + "."
+        what_this_result_did = [effect(m) for m in ordered if m in affected]
         count = len(changes)
         sentence = f"The result of this game impacted {count} people's playoffs."
         if count:
@@ -2863,6 +2923,7 @@ def playoff_impact(stats, week, year):
         out[frozenset((g["away_manager"], g["home_manager"]))] = {
             "count": count, "sentence": sentence, "explanation": explanation,
             "actual_result": actual_result,
+            "what_this_result_did": what_this_result_did,
         }
     return out
 

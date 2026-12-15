@@ -139,6 +139,23 @@ def season_summary(games, year):
 
 
 def write_up(s, history):
+    """The card's write-up: the main sentence, plus a second one when a
+    first-time champion had finished runner-up before (Blake Pratt 2026:
+    second in 2024 and 2025, and the tightest race yet)."""
+    text = _main_sentence(s, history)
+    me = s["manager"]
+    seconds = [h["year"] for h in history if h["runner_up"] == me]
+    first_crown = not any(h["manager"] == me for h in history)
+    if seconds and first_crown and "runner-up" not in text and "finishing second" not in text:
+        n = _WORDS.get(len(seconds), len(seconds))
+        years = " and ".join(str(y) for y in seconds) if len(seconds) <= 2 else \
+            ", ".join(str(y) for y in seconds[:-1]) + f" and {seconds[-1]}"
+        what = "a runner-up finish" if len(seconds) == 1 else f"{n} runner-up finishes"
+        text += f" Finally claimed it in {s['year']} after {what} ({years})."
+    return text
+
+
+def _main_sentence(s, history):
     """One factual sentence for the card. `history` is season_summary()
     for every earlier complete season, oldest first."""
     pts, margin, avg = _num(s["points"]), _num(s["margin"]), _num(s["above_average"])
