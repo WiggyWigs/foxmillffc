@@ -1833,7 +1833,7 @@ POSTSEASON_LABEL_MEANINGS = {
     "Late-Season Surge": "was outside the playoff picture after the midpoint and closed hot",
     "Held On for Dear Life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
     "Ran Out of Gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
-    "Wire to Wire": "sat at #1 for most of the season and finished as the 1 seed",
+    "Wire to Wire": "was #1 in the standings every week from Week 3 to the end of the regular season",
     "Never a Doubt": "was in the top 6 nearly all season and clinched early",
     "Steady Climb": "a steady, unspectacular path into the field",
     "Top Dog": "finished as the 1 seed",
@@ -1849,7 +1849,7 @@ def build_how_we_got_here_prompt(story, tone):
     built around its computed story label."""
     # luck_factor stays out: given it, the AI keeps reading meaning into it.
     facts = {k: v for k, v in story.items() if v is not None and k not in (
-        "last_4_wins", "luck_factor", "label_fits", "first_half_wins", "first_half_losses")}
+        "last_4_wins", "luck_factor", "label_fits", "at_1_from_week_3", "first_half_wins", "first_half_losses")}
     # Say exactly what each clinch was: a playoff spot, or a bye.
     if "clinch_week" in facts:
         facts["clinched_playoff_spot_week"] = facts.pop("clinch_week")

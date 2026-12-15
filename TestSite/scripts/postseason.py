@@ -151,6 +151,7 @@ LABEL_ORDER = [
     "Never a Doubt", "Mr. Consistent", "Wild Ride", "Steady Climb",
 ]
 EARLY_LOCK_WEEK = 11
+WIRE_TO_WIRE_FROM = 3
 
 
 def _label_fits(f):
@@ -175,7 +176,7 @@ def _label_fits(f):
     w, l = f["first_half_wins"], f["first_half_losses"]
     if l > w:
         fits.add("Late Bloomer")
-    if f["weeks_at_1"] >= 9 and f["seed"] == 1:
+    if f["at_1_from_week_3"]:
         fits.add("Wire to Wire")
     if f["seed"] == 1:
         fits.add("Top Dog")
@@ -255,6 +256,9 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "longest_losing_streak": _longest(results, "L"),
         "weeks_in_top_6": sum(1 for w in weeks if ranks[w] <= PLAYOFF_SPOTS),
         "weeks_at_1": sum(1 for w in weeks if ranks[w] == 1),
+        # Wire to Wire: #1 every week from Week 3 to the end (Weeks 1-2 are
+        # too early to count), which also means the 1 seed.
+        "at_1_from_week_3": all(ranks[w] == 1 for w in weeks if w >= WIRE_TO_WIRE_FROM),
         "best_rank": min(ranks.values()),
         "worst_rank": ranks[worst_wk],
         "worst_rank_week": worst_wk,
