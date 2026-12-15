@@ -4,6 +4,8 @@
 //
 // Images live in images/cards/awards/:
 //   <file>-front.jpg and <file>-back.jpg
+// frontOnly: true shows just the front here (no flip); the back is only
+// shown on the current-week page.
 // A missing front shows a plain stand-in with the award and manager name.
 //
 // Not released yet: a base set listed in UNRELEASED_SEASONS, or a special
@@ -35,7 +37,7 @@ const SPECIAL_CARDS = [
   { year: 2025, section: "recognition", award: "Last Place", manager: "Daniel Bahamonde",
     file: "last-place-2025-daniel-bahamonde", preview: true },
   { year: 2026, section: "recognition", award: "Points Champion", manager: "Blake Pratt",
-    file: "points-champion-2026-blake-pratt" },
+    file: "points-champion-2026-blake-pratt", frontOnly: true },
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
     file: "punishment-2026-daniel-bahamonde", preview: true },
