@@ -415,23 +415,28 @@ function renderPostSeason(data) {
   const parts = [];
 
   document.getElementById("postseason-subtitle").textContent =
-    { Quarterfinal: `${ps.season} Playoffs · Round 1`, Semifinal: `${ps.season} Playoffs · Semifinals`,
+    { Quarterfinal: `${ps.season} Playoffs`, Semifinal: `${ps.season} Playoffs · Semifinals`,
       Championship: `${ps.season} Championship` }[ps.round] || "";
   document.getElementById("postseason-heading").textContent =
     ps.round === "Championship" ? "The Championship" : "The Post-Season";
 
-  const head = (t, extra) => `
-    <div class="ps-team-head"><span class="ps-seed">#${t.story.seed}</span>
-      <span class="ps-name">${esc(t.story.manager)}</span>${extra}</div>`;
+  // Centered "#1 Blake Pratt 10-4", with an optional italic line under it.
+  const head = (rank, manager, record, tag) => `
+    <div class="ps-team-head">
+      <div class="ps-team-line"><span class="ps-seed">${esc(rank)}</span>
+        <span class="ps-name">${esc(manager)}</span>${record ? ` <span class="ps-rec">${esc(record)}</span>` : ""}</div>
+      ${tag ? `<div class="ps-tag">${esc(tag)}</div>` : ""}
+    </div>`;
   if (Array.isArray(ps.teams) && ps.teams.length) {
     parts.push(sub("How We Got Here"));
-    parts.push(ps.teams.map((t) => `<div class="ps-team">${head(t,
-      `<span class="ps-rec">${esc(t.story.record)}</span><span class="ps-label">${esc(t.story.label)}</span>`)}
+    parts.push(ps.teams.map((t) => `<div class="ps-team">
+      ${head(`#${t.story.seed}`, t.story.manager, t.story.record, t.story.label)}
       ${t.how_we_got_here ? para(t.how_we_got_here) : missing}</div>`).join(""));
-    parts.push(sub("Who's Who"));
-    parts.push(ps.teams.map((t) => `<div class="ps-team">${head(t,
-      `<span class="ps-rec">${t.career.first_playoff_appearance ? "Playoff debut"
-        : `${ordinal(t.career.playoff_appearance_number)} playoffs`}</span>`)}
+    parts.push(sub("Playoff Profiles"));
+    parts.push(ps.teams.map((t) => `<div class="ps-team">
+      ${head(`#${t.story.seed}`, t.story.manager, t.story.record,
+        t.career.first_playoff_appearance ? "Playoff debut"
+          : `${ordinal(t.career.playoff_appearance_number)} playoffs`)}
       ${t.whos_who ? para(t.whos_who) : missing}</div>`).join(""));
   }
 
@@ -440,15 +445,13 @@ function renderPostSeason(data) {
     parts.push(ps.missed.map((t) => {
       const s = t.story;
       return `<div class="ps-team ps-missed">
-        <div class="ps-team-head"><span class="ps-seed">${ordinal(s.final_rank)}</span>
-          <span class="ps-name">${esc(s.manager)}</span><span class="ps-rec">${esc(s.record)}</span>
-          ${s.last_place ? '<span class="ps-label ps-last">Last place</span>' : ""}</div>
+        ${head(ordinal(s.final_rank), s.manager, s.record, s.last_place ? "Last place" : "")}
         ${t.see_you_next_year ? para(t.see_you_next_year) : missing}</div>`;
     }).join(""));
   }
 
   if ((ps.matchups || []).length) {
-    parts.push(sub({ Quarterfinal: "Round 1", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
+    parts.push(sub({ Quarterfinal: "Round 1 Matchups", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
     parts.push(ps.matchups.map((m) => {
       const side = (s) => `#${s.seed} ${esc(s.manager)} <span class="ps-rec">(${esc(s.record)})</span>`;
@@ -458,6 +461,7 @@ function renderPostSeason(data) {
         <div class="ps-matchup${ps.round === "Championship" ? " ps-final" : ""}">
           <div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>
           ${odds ? `<div class="ps-odds">Win chance from season scoring: ${odds}</div>` : ""}
+          <div class="ps-bar"></div>
           ${m.narrative ? para(m.narrative) : missing}
         </div>`;
     }).join(""));
