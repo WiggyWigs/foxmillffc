@@ -1749,7 +1749,8 @@ def call_claude_checked(system, user, label, max_words=None):
 POSTSEASON_LABEL_MEANINGS = {
     "By the skin of their teeth": "barely got in: the last seed, a tiebreaker, or not clinched until the final week",
     "Late-season surge": "was outside the playoff picture after the midpoint and closed hot",
-    "Held on for dear life": "was near the top around Week 10, then limped to the finish but still got in",
+    "Held on for dear life": "was near the top around Week 10, then slid so far the playoff spot itself was in doubt until late, but still got in",
+    "Ran out of gas": "was at or near the top for much of the season and clinched early, then faded down the stretch and finished lower than it ran most of the year; the playoff spot was never in danger",
     "Wire to wire": "sat at #1 for most of the season",
     "Never a doubt": "was in the top 6 nearly all season and clinched early",
     "Steady climb": "a steady, unspectacular path into the field",

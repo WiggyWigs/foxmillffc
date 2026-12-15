@@ -147,8 +147,15 @@ def _label(f):
         return "Late-season surge"
     if f["seed"] == PLAYOFF_SPOTS or f["clinch_week"] is None:
         return "By the skin of their teeth"
-    if f["rank_after_week_10"] <= 3 and f["seed"] >= f["rank_after_week_10"] + 2:
+    # Near the top at Week 10, then slid: "held on" only when the playoff
+    # spot itself was in doubt late (not clinched until Week 12 or later);
+    # a team that had clinched early just ran out of gas (Jay 2025: #1 for
+    # 10 weeks, clinched by Week 10, 1-3 finish, lost the bye).
+    slid = f["rank_after_week_10"] <= 3 and f["seed"] > f["rank_after_week_10"]
+    if slid and f["seed"] >= f["rank_after_week_10"] + 2 and f["clinch_week"] >= REGULAR_SEASON_GAMES - 2:
         return "Held on for dear life"
+    if slid and f["last_4_wins"] <= 1:
+        return "Ran out of gas"
     if f["weeks_at_1"] >= 9:
         return "Wire to wire"
     if f["weeks_in_top_6"] >= REGULAR_SEASON_GAMES - 2:
