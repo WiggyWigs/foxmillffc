@@ -2868,9 +2868,21 @@ body.pc-hide-badges .pc-badges { display: none; }
 }
 /* --- The Post-Season (Current Season page) --- */
 .ps-team { margin: 0.4rem auto 1rem; max-width: 760px; }
+/* Orange rule under each Post-Season sub-heading. */
+.ps-sub::after {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 2px;
+  background: var(--rust);
+  margin: 0.35rem auto 0;
+}
+/* Thin grey rule under each team's name + label block. */
 .ps-team-head {
   text-align: center;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--hairline);
 }
 .ps-team-line { font-size: 1.05rem; }
 .ps-tag {
