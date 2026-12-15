@@ -329,6 +329,17 @@ _THINKING_ALOUD = re.compile(
     re.IGNORECASE)
 
 
+_SCORE_PAIR = re.compile(r"(?<![\d.,])(\d{1,3}\.\d{1,2})(\s*(?:to|-|\u2013|\u2014)\s*)(\d{1,3}\.\d{1,2})(?![\d.])")
+
+
+def high_score_first(text):
+    """'72.60 to 117.76' -> '117.76 to 72.60': scores always read high first."""
+    def swap(m):
+        a, sep, b = m.group(1), m.group(2), m.group(3)
+        return f"{b}{sep}{a}" if float(a) < float(b) else m.group(0)
+    return _SCORE_PAIR.sub(swap, text) if text else text
+
+
 def thinking_aloud(text):
     """The phrase if the text has the AI second-guessing itself, else None."""
     m = _THINKING_ALOUD.search(text or "")
@@ -343,7 +354,7 @@ def call_claude(system_prompt, user_prompt, max_tokens=12000):
         text = _call_claude_once(system_prompt, prompt, max_tokens)
         slip = thinking_aloud(text)
         if not slip:
-            return text
+            return high_score_first(text)
         print(f"  AI draft corrected itself out loud ({slip!r}); rewriting.")
         prompt = (user_prompt + "\n\nYour previous draft corrected itself mid-sentence "
                   f"({slip!r}). Decide every fact before you write, using the facts exactly "
@@ -996,7 +1007,7 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
     user = (
         intro +
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If "
         f"all_time_smallest_margin_rank is present, this is a real, "
         f"verified fact: state that number as an ordinal (rank N is "
         f"'the Nth smallest margin of victory in league history', or "
@@ -1390,7 +1401,7 @@ def build_honorable_mention_prompt(game, week, year, stats, lore, old_stats, ton
     user = (
         f"Write the Honorable Mention recap for this Week {week}, {year} game:\n"
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If all_time_meetings is "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
         f"meeting. h2h_record is the all-time series AFTER this game (it already "
         f"counts this result); h2h_record_before_this_game is how it stood going "
@@ -1571,7 +1582,7 @@ def build_playoff_recap_prompt(game, round_label, week, year, stats, lore, old_s
     user = (
         f"Write the recap of this {round_label} game, Week {week}, "
         f"{year}:\n{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. This is a real playoff "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. This is a real playoff "
         f"elimination game (or the path to the championship) — the "
         f"stakes matter, make that clear."
     )
@@ -1727,7 +1738,9 @@ POSTSEASON_FACT_RULES = (
     "use manager_background as written, without adding to it. Never say "
     "something was the only, first, last, best or worst one, or that a "
     "team never or always did something, unless a fact says exactly that. "
-    "Every score and point total is followed by the word 'points'."
+    "Every score and point total is followed by the word 'points'. Write every "
+    "game score high score first ('117.76 to 72.60'), whichever team the "
+    "sentence is about."
 )
 
 
