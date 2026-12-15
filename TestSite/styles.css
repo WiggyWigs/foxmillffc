@@ -2439,6 +2439,35 @@ body.pc-hide-badges .pc-badges { display: none; }
 
 .pc-back-stat span:last-child { color: #B3262B; }
 
+/* Special inserts on a season back: a write-up in place of the stats,
+   and a fox-logo footer pinned to the bottom. */
+.pc-back-body.has-footer { display: flex; flex-direction: column; }
+.pc-back-writeup {
+  margin: 0;
+  font-family: 'EB Garamond', serif;
+  font-style: italic;
+  font-size: 3.6cqw;
+  line-height: 1.3;
+  text-align: center;
+}
+.pc-back-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding-top: 1.5cqw;
+  border-top: 0.5cqw solid #B3262B;
+}
+.pc-back-footer img { width: 8.5cqw; height: auto; }
+.pc-back-footer span {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 3.3cqw;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
 .pc-back-rule {
   border: none;
   border-top: 0.5cqw solid #B3262B;

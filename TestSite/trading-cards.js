@@ -271,7 +271,10 @@ function badgeImageMissing(img) {
 // are regular season only (same as the standings); the game list also
 // includes playoff games once there are any.
 
-function backHtml(s, card) {
+// opts (special inserts that reuse the season's back, card-collection.js):
+//   writeup: a short write-up in place of the six stats
+//   footer:  a fox-logo footer line under the game list
+function backHtml(s, card, opts = {}) {
   const yr = Number(s.season);
   const mine = allGames
     .filter((g) => g.year === yr && (g.away_manager === card.manager || g.home_manager === card.manager))
@@ -321,10 +324,11 @@ function backHtml(s, card) {
       <img class="pc-back-img" src="images/cards/back-${String(card.rank).padStart(2, "0")}-${s.season}.jpg" alt=""
            data-fallback="images/cards/back-${s.season}.jpg" onerror="backImageMissing(this)">
       <div class="pc-back-name" style="font-size:${backNameSize(card.manager)}cqw">${escapeHtml(card.manager)}</div>
-      <div class="pc-back-body">
-        <div class="pc-back-stats">${stats}</div>
+      <div class="pc-back-body${opts.footer ? " has-footer" : ""}">
+        ${opts.writeup ? `<p class="pc-back-writeup">${escapeHtml(opts.writeup)}</p>` : `<div class="pc-back-stats">${stats}</div>`}
         <hr class="pc-back-rule">
         <div class="pc-back-games" style="font-size:${backGameFontSize(rows.length)}cqw">${games || '<div class="pc-back-game">No games yet.</div>'}</div>
+        ${opts.footer ? `<div class="pc-back-footer"><img src="images/favicon.png" alt=""><span>${escapeHtml(opts.footer)}</span></div>` : ""}
       </div>
     </div>`;
 }
@@ -438,7 +442,15 @@ function openSpecialModal(c) {
   document.getElementById("pcModalBadge").textContent = `${c.year} Trading Card`;
   document.getElementById("pcModalName").textContent = "Special Insert";
   const box = document.getElementById("pcModalCard");
-  if (c.frontOnly) {
+  if (c.seasonBack) {
+    // The regular season back (rank's template and game list), with a
+    // write-up in place of the stats and a Special Insert footer.
+    const b = c.seasonBack;
+    const back = backHtml({ season: String(c.year) }, { manager: c.manager, rank: b.rank },
+                          { writeup: b.writeup, footer: b.footer });
+    box.innerHTML = flipCardHtml(specialFaceHtml(c, "front", false), back);
+    setupFlip(box);
+  } else if (c.frontOnly) {
     box.innerHTML = specialFaceHtml(c, "front", false);
   } else {
     box.innerHTML = flipCardHtml(specialFaceHtml(c, "front", false), specialFaceHtml(c, "back", false));
