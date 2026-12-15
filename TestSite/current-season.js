@@ -471,7 +471,7 @@ function renderPostSeason(data) {
   section.style.display = "";
 }
 
-// Points Champion: the card (front, tap to flip to the back) and the
+// Points Champion: the card (front only; it flips on Trading Cards) and the
 // write-up, under the Impact Game once the regular season is over.
 function renderPointsChampion(data) {
   const pc = data.points_champion;
@@ -485,29 +485,12 @@ function renderPointsChampion(data) {
   document.getElementById("points-champ-subtitle").textContent =
     pc.team ? `${pc.manager} · ${pc.team}` : pc.manager;
 
-  const base = `images/cards/awards/${pc.card_file}`;
+  // Front only here; the card flips on the Trading Cards page.
   const img = document.getElementById("points-champ-img");
   const card = document.getElementById("points-champ-card");
-  const hint = document.getElementById("points-champ-hint");
-  let side = "front";
   img.alt = `${pc.manager}, ${pc.year} Points Champion card`;
-  img.onerror = () => {
-    if (side === "back") {
-      // No back yet: stay on the front and stop offering the flip.
-      side = "front";
-      img.src = `${base}-front.jpg`;
-      card.disabled = true;
-      hint.style.display = "none";
-    } else {
-      card.style.display = "none";
-      hint.style.display = "none";
-    }
-  };
-  img.src = `${base}-front.jpg`;
-  card.onclick = () => {
-    side = side === "front" ? "back" : "front";
-    img.src = `${base}-${side}.jpg`;
-  };
+  img.onerror = () => { card.style.display = "none"; };
+  img.src = `images/cards/awards/${pc.card_file}-front.jpg`;
 
   const text = document.getElementById("points-champ-text");
   text.innerHTML = pc.text

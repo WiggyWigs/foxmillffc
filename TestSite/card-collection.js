@@ -4,8 +4,7 @@
 //
 // Images live in images/cards/awards/:
 //   <file>-front.jpg and <file>-back.jpg
-// frontOnly: true shows just the front here (no flip); the back is only
-// shown on the current-week page.
+// frontOnly: true shows just the front here (no flip), for a card with no back.
 // seasonBack: {rank, writeup, footer} flips to that season's regular back
 // (the rank's template and game list) with a write-up and a footer.
 // A missing front shows a plain stand-in with the award and manager name.
@@ -39,7 +38,7 @@ const SPECIAL_CARDS = [
   { year: 2025, section: "recognition", award: "Last Place", manager: "Daniel Bahamonde",
     file: "last-place-2025-daniel-bahamonde", preview: true },
   { year: 2026, section: "recognition", award: "Points Champion", manager: "Blake Pratt",
-    file: "points-champion-2026-blake-pratt", frontOnly: true },
+    file: "points-champion-2026-blake-pratt" },
   // Back: the regular 2026 back for 12th place, with a write-up instead of
   // the stats (facts checked against the 2026 game log).
   { year: 2026, section: "recognition", award: "Last Place", manager: "Kevin Mallon",
