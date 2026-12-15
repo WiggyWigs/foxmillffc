@@ -38,6 +38,8 @@ const SPECIAL_CARDS = [
     file: "last-place-2025-daniel-bahamonde", preview: true },
   { year: 2026, section: "recognition", award: "Points Champion", manager: "Blake Pratt",
     file: "points-champion-2026-blake-pratt", frontOnly: true },
+  { year: 2026, section: "recognition", award: "Last Place", manager: "Kevin Mallon",
+    file: "last-place-2026-kevin-mallon", frontOnly: true },
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
     file: "punishment-2026-daniel-bahamonde", preview: true },
