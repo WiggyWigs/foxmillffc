@@ -28,7 +28,6 @@
 ## Weekly schedule
 
 - The live update ("Weekly stats update") runs on **Tuesdays**. It is triggered manually from the Actions tab; there is no cron schedule.
-- **Do not promote script changes (`scripts/*.py` or the files they read) on Monday night or Tuesday morning.** A half-tested script change landing right before the live run can break that week's stats and recaps. Promote scripts after Tuesday's run, and test them first with "TEST weekly update".
 
 ## Git
 
