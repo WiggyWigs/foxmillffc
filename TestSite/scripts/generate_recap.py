@@ -1756,6 +1756,10 @@ def _clean(text):
     if not text:
         return text
     text = re.sub(r"\*+", "", text)
+    # House wording: "outscored", never "out-pointed".
+    text = re.sub(r"\bout-?point(ed|ing|s)?\b",
+                  lambda m: "outscor" + {"ed": "ed", "ing": "ing", "s": "es"}.get(m.group(1) or "", "e"),
+                  text, flags=re.IGNORECASE)
     # 1682.82 -> 1,682.82 (point totals; plain years have no decimals)
     return re.sub(r"(?<![\d,.])(\d{4,})(?=\.\d)", lambda m: f"{int(m.group(1)):,}", text)
 
@@ -1872,8 +1876,9 @@ def build_points_champion_prompt(facts, tone):
         "Write 5 to 7 sentences, 100 to 150 words, on how they won it. You must "
         "mention their points_per_game, their biggest_week (week, points and "
         "opponent), weeks_with_the_leagues_highest_score, and their "
-        "average_scoring_margin (points per game more than their opponents, or "
-        "fewer if negative). Then their history: previous_points_titles are seasons "
+        "average_scoring_margin, worded as 'outscored opponents by X points per "
+        "game on average' (if it is negative: 'was outscored by X points per game "
+        "on average'); never 'out-pointed' or any other verb. Then their history: previous_points_titles are seasons "
         "they already won it (if any, say so); previous_seasons gives every earlier "
         "season's points rank, and points_behind_the_champion says how close they "
         "came when they didn't win. If they have never won it before, say this is "
