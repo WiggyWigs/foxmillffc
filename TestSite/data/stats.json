@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-14",
+  "last_updated": "2026-12-15",
   "games": [
     {
       "year": 2023,
@@ -4195,427 +4195,6 @@
     }
   ],
   "managers": {
-    "Eddie McCumiskey": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 8,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 1,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1581.44,
-          "points_for_total": 1776.3000000000002,
-          "points_against": 1708.92,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 2,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1463.54,
-          "points_for_total": 1811.18,
-          "points_against": 1767.0,
-          "made_playoffs": true,
-          "playoff_finish": "Runner-up",
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1435.84,
-          "points_for_total": 1435.84,
-          "points_against": 1618.16,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 1
-        }
-      },
-      "career": {
-        "regular_wins": 18,
-        "regular_losses": 10,
-        "regular_ties": 0,
-        "playoff_wins": 3,
-        "playoff_losses": 2,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.6429,
-        "playoff_win_pct": 0.6,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 2,
-        "points_titles": 0,
-        "runner_ups": 1,
-        "weekly_high_scores": 3,
-        "weekly_low_scores": 1,
-        "manager_score_index": 3.6944
-      }
-    },
-    "Blake Pratt": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 5,
-          "regular_losses": 9,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1410.6800000000003,
-          "points_for_total": 1410.6800000000003,
-          "points_against": 1593.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1664.3999999999999,
-          "points_for_total": 1784.9799999999998,
-          "points_against": 1543.9800000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 12,
-          "regular_losses": 2,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1636.3199999999997,
-          "points_for_total": 1636.3199999999997,
-          "points_against": 1335.0400000000002,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        }
-      },
-      "career": {
-        "regular_wins": 14,
-        "regular_losses": 14,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.5,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 1,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 3,
-        "weekly_low_scores": 1,
-        "manager_score_index": 1.75
-      }
-    },
-    "Greg Wigton": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 11,
-          "regular_losses": 3,
-          "regular_ties": 0,
-          "playoff_wins": 2,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1730.1799999999998,
-          "points_for_total": 2017.1999999999998,
-          "points_against": 1595.4400000000003,
-          "made_playoffs": true,
-          "playoff_finish": "Champion",
-          "champion": true,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2024": {
-          "regular_wins": 5,
-          "regular_losses": 9,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1641.7599999999998,
-          "points_for_total": 1641.7599999999998,
-          "points_against": 1612.14,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1682.82,
-          "points_for_total": 1682.82,
-          "points_against": 1456.16,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        }
-      },
-      "career": {
-        "regular_wins": 16,
-        "regular_losses": 12,
-        "regular_ties": 0,
-        "playoff_wins": 2,
-        "playoff_losses": 0,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.5714,
-        "playoff_win_pct": 1.0,
-        "seasons_played": 2,
-        "championships": 1,
-        "playoff_appearances": 1,
-        "points_titles": 1,
-        "runner_ups": 0,
-        "weekly_high_scores": 5,
-        "weekly_low_scores": 0,
-        "manager_score_index": 3.8071
-      }
-    },
-    "Josh Davis": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 6,
-          "regular_losses": 8,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1457.24,
-          "points_for_total": 1457.24,
-          "points_against": 1560.7999999999997,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        },
-        "2024": {
-          "regular_wins": 1,
-          "regular_losses": 13,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1076.58,
-          "points_for_total": 1076.58,
-          "points_against": 1566.5000000000002,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 8
-        }
-      },
-      "career": {
-        "regular_wins": 7,
-        "regular_losses": 21,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.25,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 0,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 0,
-        "weekly_low_scores": 10,
-        "manager_score_index": 0.375
-      }
-    },
-    "Carl Bruce": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1627.4600000000003,
-          "points_for_total": 1729.6200000000003,
-          "points_against": 1647.0800000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 2,
-          "weekly_low_scores": 0
-        },
-        "2024": {
-          "regular_wins": 9,
-          "regular_losses": 5,
-          "regular_ties": 0,
-          "playoff_wins": 3,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1699.6,
-          "points_for_total": 2164.2200000000003,
-          "points_against": 1888.6800000000003,
-          "made_playoffs": true,
-          "playoff_finish": "Champion",
-          "champion": true,
-          "points_title": true,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1324.9,
-          "points_for_total": 1324.9,
-          "points_against": 1454.34,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 4
-        }
-      },
-      "career": {
-        "regular_wins": 18,
-        "regular_losses": 10,
-        "regular_ties": 0,
-        "playoff_wins": 3,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.6429,
-        "playoff_win_pct": 0.75,
-        "seasons_played": 2,
-        "championships": 1,
-        "playoff_appearances": 2,
-        "points_titles": 1,
-        "runner_ups": 0,
-        "weekly_high_scores": 5,
-        "weekly_low_scores": 0,
-        "manager_score_index": 4.7143
-      }
-    },
-    "Brian Kleinhenz": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 6,
-          "regular_losses": 7,
-          "regular_ties": 1,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1436.38,
-          "points_for_total": 1436.38,
-          "points_against": 1331.8799999999999,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 10,
-          "regular_losses": 4,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1565.2199999999998,
-          "points_for_total": 1675.36,
-          "points_against": 1499.5200000000002,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 3,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 7,
-          "regular_losses": 7,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1286.3,
-          "points_for_total": 1286.3,
-          "points_against": 1428.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 3
-        }
-      },
-      "career": {
-        "regular_wins": 16,
-        "regular_losses": 11,
-        "regular_ties": 1,
-        "playoff_wins": 0,
-        "playoff_losses": 1,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.5714,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 1,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 4,
-        "weekly_low_scores": 1,
-        "manager_score_index": 1.8571
-      }
-    },
     "Jason Carlton": {
       "seasons": {
         "2024": {
@@ -4672,77 +4251,116 @@
         "manager_score_index": 3.0715
       }
     },
-    "Jay Nelson": {
+    "Andrew Williams": {
       "seasons": {
         "2023": {
-          "regular_wins": 8,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 1,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1554.94,
-          "points_for_total": 1834.54,
-          "points_against": 1748.94,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 0
-        },
-        "2024": {
-          "regular_wins": 8,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 1,
-          "playoff_ties": 0,
-          "points_for_regular": 1460.8400000000001,
-          "points_for_total": 1541.18,
-          "points_against": 1584.4199999999998,
-          "made_playoffs": true,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 0
-        },
-        "2025": {
-          "regular_wins": 10,
-          "regular_losses": 4,
+          "regular_wins": 4,
+          "regular_losses": 10,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1601.8799999999999,
-          "points_for_total": 1601.8799999999999,
-          "points_against": 1475.36,
+          "points_for_regular": 1324.7399999999998,
+          "points_for_total": 1324.7399999999998,
+          "points_against": 1590.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 4
+        }
+      },
+      "career": {
+        "regular_wins": 4,
+        "regular_losses": 10,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.2857,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 1,
+        "championships": 0,
+        "playoff_appearances": 0,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 1,
+        "weekly_low_scores": 4,
+        "manager_score_index": 0.4285
+      }
+    },
+    "John Schauder": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 5,
+          "regular_losses": 8,
+          "regular_ties": 1,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1458.88,
+          "points_for_total": 1458.88,
+          "points_against": 1443.52,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 1
+        },
+        "2024": {
+          "regular_wins": 3,
+          "regular_losses": 11,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1475.94,
+          "points_for_total": 1475.94,
+          "points_against": 1602.26,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 0
+          "weekly_low_scores": 1
+        },
+        "2025": {
+          "regular_wins": 6,
+          "regular_losses": 8,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1494.1999999999998,
+          "points_for_total": 1494.1999999999998,
+          "points_against": 1535.54,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 1
         }
       },
       "career": {
-        "regular_wins": 16,
-        "regular_losses": 12,
-        "regular_ties": 0,
-        "playoff_wins": 1,
-        "playoff_losses": 2,
+        "regular_wins": 8,
+        "regular_losses": 19,
+        "regular_ties": 1,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.5714,
-        "playoff_win_pct": 0.3333,
+        "regular_season_win_pct": 0.2857,
+        "playoff_win_pct": 0.0,
         "seasons_played": 2,
         "championships": 0,
-        "playoff_appearances": 2,
+        "playoff_appearances": 0,
         "points_titles": 0,
         "runner_ups": 0,
         "weekly_high_scores": 1,
-        "weekly_low_scores": 0,
-        "manager_score_index": 3.1237
+        "weekly_low_scores": 2,
+        "manager_score_index": 0.4285
       }
     },
     "Brian Harris": {
@@ -4818,6 +4436,298 @@
         "manager_score_index": 1.8035
       }
     },
+    "Eddie McCumiskey": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 1,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1581.44,
+          "points_for_total": 1776.3000000000002,
+          "points_against": 1708.92,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 1
+        },
+        "2024": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 2,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1463.54,
+          "points_for_total": 1811.18,
+          "points_against": 1767.0,
+          "made_playoffs": true,
+          "playoff_finish": "Runner-up",
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1435.84,
+          "points_for_total": 1435.84,
+          "points_against": 1618.16,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 1
+        }
+      },
+      "career": {
+        "regular_wins": 18,
+        "regular_losses": 10,
+        "regular_ties": 0,
+        "playoff_wins": 3,
+        "playoff_losses": 2,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.6429,
+        "playoff_win_pct": 0.6,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 2,
+        "points_titles": 0,
+        "runner_ups": 1,
+        "weekly_high_scores": 3,
+        "weekly_low_scores": 1,
+        "manager_score_index": 3.6944
+      }
+    },
+    "Jay Nelson": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 1,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1554.94,
+          "points_for_total": 1834.54,
+          "points_against": 1748.94,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 0
+        },
+        "2024": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1460.8400000000001,
+          "points_for_total": 1541.18,
+          "points_against": 1584.4199999999998,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1601.8799999999999,
+          "points_for_total": 1601.8799999999999,
+          "points_against": 1475.36,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 16,
+        "regular_losses": 12,
+        "regular_ties": 0,
+        "playoff_wins": 1,
+        "playoff_losses": 2,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5714,
+        "playoff_win_pct": 0.3333,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 2,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 1,
+        "weekly_low_scores": 0,
+        "manager_score_index": 3.1237
+      }
+    },
+    "Brian Kleinhenz": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 6,
+          "regular_losses": 7,
+          "regular_ties": 1,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1436.38,
+          "points_for_total": 1436.38,
+          "points_against": 1331.8799999999999,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 1
+        },
+        "2024": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1565.2199999999998,
+          "points_for_total": 1675.36,
+          "points_against": 1499.5200000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 7,
+          "regular_losses": 7,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1286.3,
+          "points_for_total": 1286.3,
+          "points_against": 1428.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 3
+        }
+      },
+      "career": {
+        "regular_wins": 16,
+        "regular_losses": 11,
+        "regular_ties": 1,
+        "playoff_wins": 0,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5714,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 1,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 4,
+        "weekly_low_scores": 1,
+        "manager_score_index": 1.8571
+      }
+    },
+    "Blake Pratt": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 5,
+          "regular_losses": 9,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1410.6800000000003,
+          "points_for_total": 1410.6800000000003,
+          "points_against": 1593.04,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 1
+        },
+        "2024": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1664.3999999999999,
+          "points_for_total": 1784.9799999999998,
+          "points_against": 1543.9800000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 12,
+          "regular_losses": 2,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1636.3199999999997,
+          "points_for_total": 1636.3199999999997,
+          "points_against": 1335.0400000000002,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 14,
+        "regular_losses": 14,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 1,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 3,
+        "weekly_low_scores": 1,
+        "manager_score_index": 1.75
+      }
+    },
     "Kevin Mallon": {
       "seasons": {
         "2025": {
@@ -4855,118 +4765,6 @@
         "weekly_high_scores": 0,
         "weekly_low_scores": 0,
         "manager_score_index": 0.0
-      }
-    },
-    "Andrew Williams": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1324.7399999999998,
-          "points_for_total": 1324.7399999999998,
-          "points_against": 1590.04,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 4
-        }
-      },
-      "career": {
-        "regular_wins": 4,
-        "regular_losses": 10,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.2857,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 1,
-        "championships": 0,
-        "playoff_appearances": 0,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 1,
-        "weekly_low_scores": 4,
-        "manager_score_index": 0.4285
-      }
-    },
-    "Daniel Bahamonde": {
-      "seasons": {
-        "2023": {
-          "regular_wins": 4,
-          "regular_losses": 10,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1346.36,
-          "points_for_total": 1346.36,
-          "points_against": 1594.1999999999996,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 1,
-          "weekly_low_scores": 2
-        },
-        "2024": {
-          "regular_wins": 8,
-          "regular_losses": 6,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1448.12,
-          "points_for_total": 1448.12,
-          "points_against": 1527.7,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        },
-        "2025": {
-          "regular_wins": 3,
-          "regular_losses": 11,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1313.74,
-          "points_for_total": 1313.74,
-          "points_against": 1469.2800000000002,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 2
-        }
-      },
-      "career": {
-        "regular_wins": 12,
-        "regular_losses": 16,
-        "regular_ties": 0,
-        "playoff_wins": 0,
-        "playoff_losses": 0,
-        "playoff_ties": 0,
-        "regular_season_win_pct": 0.4286,
-        "playoff_win_pct": 0.0,
-        "seasons_played": 2,
-        "championships": 0,
-        "playoff_appearances": 0,
-        "points_titles": 0,
-        "runner_ups": 0,
-        "weekly_high_scores": 1,
-        "weekly_low_scores": 4,
-        "manager_score_index": 0.6429
       }
     },
     "Erik Servinsky": {
@@ -5042,68 +4840,197 @@
         "manager_score_index": 2.3464
       }
     },
-    "John Schauder": {
+    "Carl Bruce": {
       "seasons": {
         "2023": {
-          "regular_wins": 5,
-          "regular_losses": 8,
-          "regular_ties": 1,
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 1,
+          "playoff_ties": 0,
+          "points_for_regular": 1627.4600000000003,
+          "points_for_total": 1729.6200000000003,
+          "points_against": 1647.0800000000002,
+          "made_playoffs": true,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 0
+        },
+        "2024": {
+          "regular_wins": 9,
+          "regular_losses": 5,
+          "regular_ties": 0,
+          "playoff_wins": 3,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1699.6,
+          "points_for_total": 2164.2200000000003,
+          "points_against": 1888.6800000000003,
+          "made_playoffs": true,
+          "playoff_finish": "Champion",
+          "champion": true,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1458.88,
-          "points_for_total": 1458.88,
-          "points_against": 1443.52,
+          "points_for_regular": 1324.9,
+          "points_for_total": 1324.9,
+          "points_against": 1454.34,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 1,
-          "weekly_low_scores": 1
-        },
-        "2024": {
-          "regular_wins": 3,
-          "regular_losses": 11,
-          "regular_ties": 0,
-          "playoff_wins": 0,
-          "playoff_losses": 0,
-          "playoff_ties": 0,
-          "points_for_regular": 1475.94,
-          "points_for_total": 1475.94,
-          "points_against": 1602.26,
-          "made_playoffs": false,
-          "playoff_finish": null,
-          "champion": false,
-          "points_title": false,
-          "weekly_high_scores": 0,
-          "weekly_low_scores": 1
-        },
-        "2025": {
+          "weekly_low_scores": 4
+        }
+      },
+      "career": {
+        "regular_wins": 18,
+        "regular_losses": 10,
+        "regular_ties": 0,
+        "playoff_wins": 3,
+        "playoff_losses": 1,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.6429,
+        "playoff_win_pct": 0.75,
+        "seasons_played": 2,
+        "championships": 1,
+        "playoff_appearances": 2,
+        "points_titles": 1,
+        "runner_ups": 0,
+        "weekly_high_scores": 5,
+        "weekly_low_scores": 0,
+        "manager_score_index": 4.7143
+      }
+    },
+    "Josh Davis": {
+      "seasons": {
+        "2023": {
           "regular_wins": 6,
           "regular_losses": 8,
           "regular_ties": 0,
           "playoff_wins": 0,
           "playoff_losses": 0,
           "playoff_ties": 0,
-          "points_for_regular": 1494.1999999999998,
-          "points_for_total": 1494.1999999999998,
-          "points_against": 1535.54,
+          "points_for_regular": 1457.24,
+          "points_for_total": 1457.24,
+          "points_against": 1560.7999999999997,
           "made_playoffs": false,
           "playoff_finish": null,
           "champion": false,
           "points_title": false,
           "weekly_high_scores": 0,
-          "weekly_low_scores": 1
+          "weekly_low_scores": 2
+        },
+        "2024": {
+          "regular_wins": 1,
+          "regular_losses": 13,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1076.58,
+          "points_for_total": 1076.58,
+          "points_against": 1566.5000000000002,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 8
         }
       },
       "career": {
-        "regular_wins": 8,
-        "regular_losses": 19,
-        "regular_ties": 1,
+        "regular_wins": 7,
+        "regular_losses": 21,
+        "regular_ties": 0,
         "playoff_wins": 0,
         "playoff_losses": 0,
         "playoff_ties": 0,
-        "regular_season_win_pct": 0.2857,
+        "regular_season_win_pct": 0.25,
+        "playoff_win_pct": 0.0,
+        "seasons_played": 2,
+        "championships": 0,
+        "playoff_appearances": 0,
+        "points_titles": 0,
+        "runner_ups": 0,
+        "weekly_high_scores": 0,
+        "weekly_low_scores": 10,
+        "manager_score_index": 0.375
+      }
+    },
+    "Daniel Bahamonde": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 4,
+          "regular_losses": 10,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1346.36,
+          "points_for_total": 1346.36,
+          "points_against": 1594.1999999999996,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 1,
+          "weekly_low_scores": 2
+        },
+        "2024": {
+          "regular_wins": 8,
+          "regular_losses": 6,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1448.12,
+          "points_for_total": 1448.12,
+          "points_against": 1527.7,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
+        },
+        "2025": {
+          "regular_wins": 3,
+          "regular_losses": 11,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1313.74,
+          "points_for_total": 1313.74,
+          "points_against": 1469.2800000000002,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 0,
+          "weekly_low_scores": 2
+        }
+      },
+      "career": {
+        "regular_wins": 12,
+        "regular_losses": 16,
+        "regular_ties": 0,
+        "playoff_wins": 0,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.4286,
         "playoff_win_pct": 0.0,
         "seasons_played": 2,
         "championships": 0,
@@ -5111,8 +5038,81 @@
         "points_titles": 0,
         "runner_ups": 0,
         "weekly_high_scores": 1,
-        "weekly_low_scores": 2,
-        "manager_score_index": 0.4285
+        "weekly_low_scores": 4,
+        "manager_score_index": 0.6429
+      }
+    },
+    "Greg Wigton": {
+      "seasons": {
+        "2023": {
+          "regular_wins": 11,
+          "regular_losses": 3,
+          "regular_ties": 0,
+          "playoff_wins": 2,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1730.1799999999998,
+          "points_for_total": 2017.1999999999998,
+          "points_against": 1595.4400000000003,
+          "made_playoffs": true,
+          "playoff_finish": "Champion",
+          "champion": true,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        },
+        "2024": {
+          "regular_wins": 5,
+          "regular_losses": 9,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1641.7599999999998,
+          "points_for_total": 1641.7599999999998,
+          "points_against": 1612.14,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": false,
+          "weekly_high_scores": 2,
+          "weekly_low_scores": 0
+        },
+        "2025": {
+          "regular_wins": 10,
+          "regular_losses": 4,
+          "regular_ties": 0,
+          "playoff_wins": 0,
+          "playoff_losses": 0,
+          "playoff_ties": 0,
+          "points_for_regular": 1682.82,
+          "points_for_total": 1682.82,
+          "points_against": 1456.16,
+          "made_playoffs": false,
+          "playoff_finish": null,
+          "champion": false,
+          "points_title": true,
+          "weekly_high_scores": 3,
+          "weekly_low_scores": 0
+        }
+      },
+      "career": {
+        "regular_wins": 16,
+        "regular_losses": 12,
+        "regular_ties": 0,
+        "playoff_wins": 2,
+        "playoff_losses": 0,
+        "playoff_ties": 0,
+        "regular_season_win_pct": 0.5714,
+        "playoff_win_pct": 1.0,
+        "seasons_played": 2,
+        "championships": 1,
+        "playoff_appearances": 1,
+        "points_titles": 1,
+        "runner_ups": 0,
+        "weekly_high_scores": 5,
+        "weekly_low_scores": 0,
+        "manager_score_index": 3.8071
       }
     }
   },
@@ -6511,27 +6511,6 @@
         ]
       },
       {
-        "manager": "Brian Kleinhenz",
-        "win_streak": 0,
-        "loss_streak": 2,
-        "streak_games": [
-          {
-            "opponent": "Kevin Mallon",
-            "manager_score": 53.62,
-            "opponent_score": 139.22,
-            "year": 2025,
-            "week": "13"
-          },
-          {
-            "opponent": "Eddie McCumiskey",
-            "manager_score": 100.16,
-            "opponent_score": 105.76,
-            "year": 2025,
-            "week": "14"
-          }
-        ]
-      },
-      {
         "manager": "Jay Nelson",
         "win_streak": 0,
         "loss_streak": 2,
@@ -6547,6 +6526,27 @@
             "opponent": "Erik Servinsky",
             "manager_score": 111.24,
             "opponent_score": 160.54,
+            "year": 2025,
+            "week": "14"
+          }
+        ]
+      },
+      {
+        "manager": "Brian Kleinhenz",
+        "win_streak": 0,
+        "loss_streak": 2,
+        "streak_games": [
+          {
+            "opponent": "Kevin Mallon",
+            "manager_score": 53.62,
+            "opponent_score": 139.22,
+            "year": 2025,
+            "week": "13"
+          },
+          {
+            "opponent": "Eddie McCumiskey",
+            "manager_score": 100.16,
+            "opponent_score": 105.76,
             "year": 2025,
             "week": "14"
           }
@@ -6903,126 +6903,6 @@
   "playoff_paths": null,
   "msi_last_complete_season": 2024,
   "h2h_summary": {
-    "Eddie McCumiskey": {
-      "seasons_played": 3,
-      "wins": 25,
-      "losses": 22,
-      "ties": 0,
-      "win_pct": 0.5319,
-      "rs_wins": 22,
-      "rs_losses": 20,
-      "rs_ties": 0,
-      "rs_win_pct": 0.5238,
-      "po_wins": 3,
-      "po_losses": 2,
-      "po_ties": 0,
-      "po_win_pct": 0.6,
-      "rs_avg_score": 106.69,
-      "longest_win_streak": 6,
-      "playoff_appearances": 2,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Blake Pratt": {
-      "seasons_played": 3,
-      "wins": 26,
-      "losses": 17,
-      "ties": 0,
-      "win_pct": 0.6047,
-      "rs_wins": 26,
-      "rs_losses": 16,
-      "rs_ties": 0,
-      "rs_win_pct": 0.619,
-      "po_wins": 0,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 112.18,
-      "longest_win_streak": 10,
-      "playoff_appearances": 1,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Greg Wigton": {
-      "seasons_played": 3,
-      "wins": 28,
-      "losses": 16,
-      "ties": 0,
-      "win_pct": 0.6364,
-      "rs_wins": 26,
-      "rs_losses": 16,
-      "rs_ties": 0,
-      "rs_win_pct": 0.619,
-      "po_wins": 2,
-      "po_losses": 0,
-      "po_ties": 0,
-      "po_win_pct": 1.0,
-      "rs_avg_score": 120.35,
-      "longest_win_streak": 10,
-      "playoff_appearances": 1,
-      "points_titles": 2,
-      "championships": 1
-    },
-    "Josh Davis": {
-      "seasons_played": 2,
-      "wins": 7,
-      "losses": 21,
-      "ties": 0,
-      "win_pct": 0.25,
-      "rs_wins": 7,
-      "rs_losses": 21,
-      "rs_ties": 0,
-      "rs_win_pct": 0.25,
-      "po_wins": 0,
-      "po_losses": 0,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 90.49,
-      "longest_win_streak": 2,
-      "playoff_appearances": 0,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "Carl Bruce": {
-      "seasons_played": 3,
-      "wins": 25,
-      "losses": 21,
-      "ties": 0,
-      "win_pct": 0.5435,
-      "rs_wins": 22,
-      "rs_losses": 20,
-      "rs_ties": 0,
-      "rs_win_pct": 0.5238,
-      "po_wins": 3,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.75,
-      "rs_avg_score": 110.76,
-      "longest_win_streak": 4,
-      "playoff_appearances": 2,
-      "points_titles": 1,
-      "championships": 1
-    },
-    "Brian Kleinhenz": {
-      "seasons_played": 3,
-      "wins": 23,
-      "losses": 19,
-      "ties": 1,
-      "win_pct": 0.5349,
-      "rs_wins": 23,
-      "rs_losses": 18,
-      "rs_ties": 1,
-      "rs_win_pct": 0.5476,
-      "po_wins": 0,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 102.09,
-      "longest_win_streak": 5,
-      "playoff_appearances": 1,
-      "points_titles": 0,
-      "championships": 0
-    },
     "Jason Carlton": {
       "seasons_played": 2,
       "wins": 19,
@@ -7040,6 +6920,86 @@
       "rs_avg_score": 103.37,
       "longest_win_streak": 5,
       "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Andrew Williams": {
+      "seasons_played": 1,
+      "wins": 4,
+      "losses": 10,
+      "ties": 0,
+      "win_pct": 0.2857,
+      "rs_wins": 4,
+      "rs_losses": 10,
+      "rs_ties": 0,
+      "rs_win_pct": 0.2857,
+      "po_wins": 0,
+      "po_losses": 0,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 94.62,
+      "longest_win_streak": 2,
+      "playoff_appearances": 0,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "John Schauder": {
+      "seasons_played": 3,
+      "wins": 14,
+      "losses": 27,
+      "ties": 1,
+      "win_pct": 0.3333,
+      "rs_wins": 14,
+      "rs_losses": 27,
+      "rs_ties": 1,
+      "rs_win_pct": 0.3333,
+      "po_wins": 0,
+      "po_losses": 0,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 105.45,
+      "longest_win_streak": 2,
+      "playoff_appearances": 0,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Brian Harris": {
+      "seasons_played": 3,
+      "wins": 19,
+      "losses": 24,
+      "ties": 0,
+      "win_pct": 0.4419,
+      "rs_wins": 19,
+      "rs_losses": 23,
+      "rs_ties": 0,
+      "rs_win_pct": 0.4524,
+      "po_wins": 0,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 106.84,
+      "longest_win_streak": 3,
+      "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Eddie McCumiskey": {
+      "seasons_played": 3,
+      "wins": 25,
+      "losses": 22,
+      "ties": 0,
+      "win_pct": 0.5319,
+      "rs_wins": 22,
+      "rs_losses": 20,
+      "rs_ties": 0,
+      "rs_win_pct": 0.5238,
+      "po_wins": 3,
+      "po_losses": 2,
+      "po_ties": 0,
+      "po_win_pct": 0.6,
+      "rs_avg_score": 106.69,
+      "longest_win_streak": 6,
+      "playoff_appearances": 2,
       "points_titles": 0,
       "championships": 0
     },
@@ -7063,22 +7023,42 @@
       "points_titles": 0,
       "championships": 0
     },
-    "Brian Harris": {
+    "Brian Kleinhenz": {
       "seasons_played": 3,
-      "wins": 19,
-      "losses": 24,
-      "ties": 0,
-      "win_pct": 0.4419,
-      "rs_wins": 19,
-      "rs_losses": 23,
-      "rs_ties": 0,
-      "rs_win_pct": 0.4524,
+      "wins": 23,
+      "losses": 19,
+      "ties": 1,
+      "win_pct": 0.5349,
+      "rs_wins": 23,
+      "rs_losses": 18,
+      "rs_ties": 1,
+      "rs_win_pct": 0.5476,
       "po_wins": 0,
       "po_losses": 1,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 106.84,
-      "longest_win_streak": 3,
+      "rs_avg_score": 102.09,
+      "longest_win_streak": 5,
+      "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Blake Pratt": {
+      "seasons_played": 3,
+      "wins": 26,
+      "losses": 17,
+      "ties": 0,
+      "win_pct": 0.6047,
+      "rs_wins": 26,
+      "rs_losses": 16,
+      "rs_ties": 0,
+      "rs_win_pct": 0.619,
+      "po_wins": 0,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.0,
+      "rs_avg_score": 112.18,
+      "longest_win_streak": 10,
       "playoff_appearances": 1,
       "points_titles": 0,
       "championships": 0
@@ -7103,21 +7083,61 @@
       "points_titles": 0,
       "championships": 0
     },
-    "Andrew Williams": {
-      "seasons_played": 1,
-      "wins": 4,
-      "losses": 10,
+    "Erik Servinsky": {
+      "seasons_played": 3,
+      "wins": 22,
+      "losses": 22,
       "ties": 0,
-      "win_pct": 0.2857,
-      "rs_wins": 4,
-      "rs_losses": 10,
+      "win_pct": 0.5,
+      "rs_wins": 21,
+      "rs_losses": 21,
       "rs_ties": 0,
-      "rs_win_pct": 0.2857,
+      "rs_win_pct": 0.5,
+      "po_wins": 1,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.5,
+      "rs_avg_score": 107.47,
+      "longest_win_streak": 5,
+      "playoff_appearances": 1,
+      "points_titles": 0,
+      "championships": 0
+    },
+    "Carl Bruce": {
+      "seasons_played": 3,
+      "wins": 25,
+      "losses": 21,
+      "ties": 0,
+      "win_pct": 0.5435,
+      "rs_wins": 22,
+      "rs_losses": 20,
+      "rs_ties": 0,
+      "rs_win_pct": 0.5238,
+      "po_wins": 3,
+      "po_losses": 1,
+      "po_ties": 0,
+      "po_win_pct": 0.75,
+      "rs_avg_score": 110.76,
+      "longest_win_streak": 4,
+      "playoff_appearances": 2,
+      "points_titles": 1,
+      "championships": 1
+    },
+    "Josh Davis": {
+      "seasons_played": 2,
+      "wins": 7,
+      "losses": 21,
+      "ties": 0,
+      "win_pct": 0.25,
+      "rs_wins": 7,
+      "rs_losses": 21,
+      "rs_ties": 0,
+      "rs_win_pct": 0.25,
       "po_wins": 0,
       "po_losses": 0,
       "po_ties": 0,
       "po_win_pct": 0.0,
-      "rs_avg_score": 94.62,
+      "rs_avg_score": 90.49,
       "longest_win_streak": 2,
       "playoff_appearances": 0,
       "points_titles": 0,
@@ -7143,45 +7163,25 @@
       "points_titles": 0,
       "championships": 0
     },
-    "Erik Servinsky": {
+    "Greg Wigton": {
       "seasons_played": 3,
-      "wins": 22,
-      "losses": 22,
+      "wins": 28,
+      "losses": 16,
       "ties": 0,
-      "win_pct": 0.5,
-      "rs_wins": 21,
-      "rs_losses": 21,
+      "win_pct": 0.6364,
+      "rs_wins": 26,
+      "rs_losses": 16,
       "rs_ties": 0,
-      "rs_win_pct": 0.5,
-      "po_wins": 1,
-      "po_losses": 1,
-      "po_ties": 0,
-      "po_win_pct": 0.5,
-      "rs_avg_score": 107.47,
-      "longest_win_streak": 5,
-      "playoff_appearances": 1,
-      "points_titles": 0,
-      "championships": 0
-    },
-    "John Schauder": {
-      "seasons_played": 3,
-      "wins": 14,
-      "losses": 27,
-      "ties": 1,
-      "win_pct": 0.3333,
-      "rs_wins": 14,
-      "rs_losses": 27,
-      "rs_ties": 1,
-      "rs_win_pct": 0.3333,
-      "po_wins": 0,
+      "rs_win_pct": 0.619,
+      "po_wins": 2,
       "po_losses": 0,
       "po_ties": 0,
-      "po_win_pct": 0.0,
-      "rs_avg_score": 105.45,
-      "longest_win_streak": 2,
-      "playoff_appearances": 0,
-      "points_titles": 0,
-      "championships": 0
+      "po_win_pct": 1.0,
+      "rs_avg_score": 120.35,
+      "longest_win_streak": 10,
+      "playoff_appearances": 1,
+      "points_titles": 2,
+      "championships": 1
     }
   },
   "player_cards": {
@@ -8915,18 +8915,18 @@
     }
   },
   "weekly_recap": {
-    "previous_weekend": "Eddie McCumiskey closed the regular season by edging Brian Kleinhenz 105.76 to 100.16, a 5.6-point margin that won't make any history books but absolutely rearranged the league's postseason furniture. This was their 6th all-time meeting, with the series now tied 3-3, which feels appropriate for two guys who seemingly can't go a season without finding each other in a pivotal spot. The result of this game impacted 2 people's playoffs. Had Brian won instead, he'd have claimed the final playoff spot and bounced Kevin Mallon out entirely. Joe Burrow carried Eddie with 23.36 points while Ladd McConkey quietly no-showed with 1.7, and Brian got a strong 20.7 points from Travis Etienne Jr. that Justin Jefferson's baffling 2.1-point dud completely canceled out. Worth noting: Brian's bench had a Vikings D/ST sitting on 20.0 points while he started a Chiefs D/ST that mustered 5.0 \u2014 that 15-point gift alone would've flipped this game, and Kevin's season along with it. Across two full seasons, Brian owns a 54.8% career winning percentage. The whiskey room stays sealed for good reason.",
+    "previous_weekend": "Eddie McCumiskey closed out the regular season by outlasting Brian Kleinhenz 105.76 to 100.16, a 5.6-point margin that decided a lot more than just bragging rights in their 6th all-time meeting, with Eddie nudging the all-time series to 3-3 nope, wait, that stays tied 3-3 right here. The result of this game impacted 2 people's playoffs. Had Brian Kleinhenz pulled this one out instead, he'd have snuck into the playoffs as the 6th seed, and Kevin Mallon would have been bounced out entirely instead of grabbing that same 6th seed. Brian can blame his lineup card as much as the loss itself \u2014 benching a Vikings D/ST worth 20.0 points in favor of a Chiefs D/ST that mustered 5.0 is the kind of decision you make in the whiskey room nobody's allowed into. Travis Etienne Jr.'s 20.7 points tried to drag Brian's team across the finish line, but Justin Jefferson's 2.1-point disappearing act undercut him completely, while Joe Burrow's 23.36 points powered Eddie home.",
     "previous_weekend_week": 14,
     "previous_weekend_away_team": "Eye on 2026",
     "previous_weekend_home_team": "Front Stuff",
-    "honorable_mention": "This one carried the look of a genuine top-6 showdown right up until Jason Carlton watched his Sunday lead evaporate into a 100.3-73.4 beatdown, a 26.9-point margin that doesn't flatter anyone's trading-card collection. Carlton \u2014 always chasing the next hit in a pack \u2014 got nothing but a bust from Daniel Jones' 0.8-point dud. With Carlton leading 73.4-65.3 but nobody left to play Monday night, Blake Pratt's A.J. Brown and Cameron Dicker combined for 35 points to flip the whole thing. Jaxon Smith-Njigba added 24.6 points to the pile. Series now tied 2-2 in their 4th all-time meeting, but tonight belonged entirely to the gluten-free Pratt.",
-    "honorable_mention_week": 14,
-    "honorable_mention_away_team": "The PenixIS Mightier",
-    "honorable_mention_home_team": "Butt Stuff",
-    "honorable_mention_away_manager": "Jason Carlton",
-    "honorable_mention_home_manager": "Blake Pratt",
-    "honorable_mention_away_score": 73.4,
-    "honorable_mention_home_score": 100.3,
+    "honorable_mention": null,
+    "honorable_mention_week": null,
+    "honorable_mention_away_team": null,
+    "honorable_mention_home_team": null,
+    "honorable_mention_away_manager": null,
+    "honorable_mention_home_manager": null,
+    "honorable_mention_away_score": null,
+    "honorable_mention_home_score": null,
     "box_scores": [
       {
         "winner_team": "Salmation Nation",
@@ -9320,6 +9320,8 @@
           "worst_rank_after_week_7": 2,
           "rank_after_week_10": 2,
           "clinch_week": 11,
+          "has_bye": true,
+          "clinched_bye_week": null,
           "seed_tiebreak": null,
           "biggest_win": {
             "week": 6,
@@ -9351,8 +9353,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "lost in the semifinals"
         },
-        "how_we_got_here": "Sitting at rank 7 after a Week 2 beatdown courtesy of Jay Nelson, who hung 107.58 points while Blake Pratt limped to 87.48, nobody could've guessed what came next. From there it was a nearly uninterrupted stay in the top six, a ten-game win streak, and a second half that finished a flawless 7-0, closing with four straight wins to cap it off. A 149.28-81.10 demolition of Greg Wigton in Week 6 set the tone, and by Week 11 the math was already settled, clinching with weeks to spare. Finishing 12-2 with 1636.32 points, second-most in the league, this was \"never a doubt\" \u2014 just a brief scare in Week 2 before the rest of the season fell in line.",
-        "whos_who": "Blake's back for his second playoff trip, fresh off an 0-1 postseason record and a semifinal exit last time. They call him Meatloaf \u2014 tasty nickname, but so far his playoff output has the same texture as leftovers nobody wants seconds of."
+        "how_we_got_here": "Never a doubt describes the surface, not the stumbling start \u2014 Blake Pratt actually bottomed out at rank 7 in Week 2 after getting run over by Jay Nelson, 107.58 to 87.48 points. From there the only direction was up: a 10-game win streak carried him through the back half, and he never dropped two straight all season. He punished Greg Wigton 149.28 to 81.10 points in Week 6, clinched a playoff spot outright by Week 11, and closed 7-0 in the second half including a 4-0 finish. He landed the 1 seed with the bye locked in, parking at 12-2 with the 2 ranked scoring output in the league.",
+        "whos_who": "Blake's back for playoff round two, still searching for his first postseason win after dropping the only one on record last time. Meatloaf's semifinal exit in 2024 apparently left a mark \u2014 let's see if he can finally win one before it's just a meatloaf-shaped stain on the record book."
       },
       {
         "story": {
@@ -9376,11 +9378,20 @@
           "worst_rank_after_week_7": 5,
           "rank_after_week_10": 4,
           "clinch_week": 11,
+          "has_bye": true,
+          "clinched_bye_week": null,
           "seed_tiebreak": {
             "tied_with": [
               "Jay Nelson"
             ],
-            "decided_by": "head-to-head"
+            "shared_record": "10-4",
+            "decided_by": "head-to-head",
+            "what_it_decided": "the last first-round bye (the 2nd seed); the team that lost the tiebreaker plays in the quarterfinals",
+            "seeds": {
+              "Greg Wigton": 2,
+              "Jay Nelson": 3
+            },
+            "won_the_tiebreaker": true
           },
           "biggest_win": {
             "week": 9,
@@ -9417,8 +9428,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "champion"
         },
-        "how_we_got_here": "Never a doubt is a stretch when you remember Greg Wigton opened the year ranked 8th in Week 1, but from there he basically camped out in the top 6 for 13 weeks like he paid rent there. The league's top scorer at 1682.82 points, Wigton backed it up with a 5-game win streak and only ever lost once in a row, including a 171.26-103.52 demolition of Kevin Mallon in Week 9. Sure, Blake Pratt torched him for 149.28 in Week 6, but that's the only stain on an otherwise spotless ledger. He clinched by Week 11 and still needed a head-to-head tiebreaker over Jay Nelson just to grab the 2 seed over him.",
-        "whos_who": "Greg's back in the playoffs for the first time since hoisting the 2023 trophy, undefeated in the postseason at 2-0 like he's never heard of adversity. Really really good looking, apparently, which must be why the rest of the league keeps losing to him out of distraction."
+        "how_we_got_here": "Never a doubt is the only way to describe this one, even though Week 1 had Greg sitting at rank 8 like he'd wandered into the wrong draft room. From there it was a steady climb: a 5-2 first half, a 5-2 second half, and a league-best 1,682.82 points for the year that made every other roster look underfed. He never dropped two straight all season, rode a five-game win streak, and locked up a playoff spot by Week 11. The second seed came down to a head-to-head tiebreaker with Jay Nelson after both finished 10-4, and Greg took the last first-round bye, shipping Jay off to the quarterfinals to fend for himself.",
+        "whos_who": "Greg's back for his second playoff run, and the first one ended with a championship, so no pressure or anything. He's undefeated in the postseason and already holds a points title this year \u2014 which, combined with being \"really really good looking\" per his own file, is just deeply unfair to the rest of the league."
       },
       {
         "story": {
@@ -9442,11 +9453,20 @@
           "worst_rank_after_week_7": 3,
           "rank_after_week_10": 1,
           "clinch_week": 10,
+          "has_bye": false,
+          "clinched_bye_week": null,
           "seed_tiebreak": {
             "tied_with": [
               "Greg Wigton"
             ],
-            "decided_by": "head-to-head"
+            "shared_record": "10-4",
+            "decided_by": "head-to-head",
+            "what_it_decided": "the last first-round bye (the 2nd seed); the team that lost the tiebreaker plays in the quarterfinals",
+            "seeds": {
+              "Greg Wigton": 2,
+              "Jay Nelson": 3
+            },
+            "won_the_tiebreaker": false
           },
           "biggest_win": {
             "week": 9,
@@ -9460,7 +9480,7 @@
             "score": "111.24-160.54",
             "margin": 49.3
           },
-          "label": "Held on for dear life"
+          "label": "Ran out of gas"
         },
         "career": {
           "manager": "Jay Nelson",
@@ -9479,8 +9499,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "lost in the semifinals"
         },
-        "how_we_got_here": "Jay Nelson opened like a wrecking ball, ripping off a 7-0 start on his way to a seven-game win streak and parking himself in first place for 10 total weeks. Then the wheels came off: a 3-4 second half and a 1-3 finish turned a coronation into a slow crawl across the finish line. The lowlight was a Week 14 beatdown from Erik Servinsky, 160.54 to 111.24, a scoreline that looked like someone left the gate open at the stadium. Jay held on for dear life, clinching back in Week 10 and still finishing 10-4 with the 4th-most points in the league, but his seed only got settled by a head-to-head tiebreaker over Greg Wigton. He got in, but he spent the last month of the season actively trying not to.",
-        "whos_who": "Three playoff trips in three seasons for Jay Nelson, \"The trusted commissioner\" \u2014 which is either a nice title or just what you call the guy who hasn't rigged anything *that anyone can prove*. His 1-2 playoff record says the trust hasn't exactly translated into trophies."
+        "how_we_got_here": "Jay Nelson opened the season by ripping off a 7-0 start and a 7-game win streak, spending 10 weeks parked at the number 1 overall rank like he owned the place. The playoff spot was never in danger, clinched outright by Week 10. But this is where \"ran out of gas\" earns its name \u2014 a 3-4 second half and a 1-3 finish down the stretch, capped by a 160.54-point beatdown from Erik Servinsky in Week 14. The regression cost him dearly: tied with Greg Wigton at 10-4, Jay lost the head-to-head tiebreaker for the last first-round bye, dropping him to the 3 seed while Wigton grabbed the 2.",
+        "whos_who": "Jay's back for his third straight playoff trip, carrying a career playoff record of 1-2 that suggests trusted commissioner duties don't automatically translate into trusted roster management. His best finish is a semifinal exit, so the trophy case stays exactly as empty as his championships list."
       },
       {
         "story": {
@@ -9504,6 +9524,8 @@
           "worst_rank_after_week_7": 4,
           "rank_after_week_10": 3,
           "clinch_week": 11,
+          "has_bye": false,
+          "clinched_bye_week": null,
           "seed_tiebreak": null,
           "biggest_win": {
             "week": 5,
@@ -9517,7 +9539,7 @@
             "score": "103.52-159.02",
             "margin": 55.5
           },
-          "label": "Never a doubt"
+          "label": "Ran out of gas"
         },
         "career": {
           "manager": "Jason Carlton",
@@ -9535,8 +9557,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "lost in the quarterfinals"
         },
-        "how_we_got_here": "Jason Carlton spent the entire year camped in the top six, logging 14 weeks there and never dipping below sixth place even in his worst stretch. A 5-2 start fueled a five-game win streak, headlined by a 27.88-point demolition of Brian Kleinhenz back in Week 5, and he locked up his playoff spot by Week 11 with room to spare. There was never a doubt about this squad making the field, even if a brutal 159.02-point beatdown from Greg Wigton in Week 12 and a 1-3 finish down the stretch made the last month ugly. He still lands as the 4 seed at 9-5, despite ranking just ninth in points for. The late collapse didn't cost him anything that mattered.",
-        "whos_who": "Jason's back for playoff appearance number two, fresh off a 2024 quarterfinal exit that left him 0-1 in the postseason ledger. He treats this like another pack of trading cards \u2014 always chasing the next hit, usually pulling another base-rate dud."
+        "how_we_got_here": "Jason Carlton spent the season looking like a team built for the top of the standings, cracking the top 6 in 14 different weeks and climbing as high as 2nd overall. A five-game winning streak carried him to a playoff spot clinched by Week 11, with the seed never in danger once it was locked up. But \"Ran out of gas\" is exactly what happened next \u2014 a 1-3 finish over the last four weeks, including a brutal 103.52-159.02 collapse against Greg Wigton in Week 12. He still lands a 4 seed at 9-5, just not with the momentum he had all those weeks near the top.",
+        "whos_who": "Jason's back for playoff appearance number two, still sitting on an 0-1 career playoff record from last year's quarterfinal exit. Between card packs, he's still chasing his first playoff hit too \u2014 pulling a win would be a bigger thrill than any rookie card."
       },
       {
         "story": {
@@ -9560,6 +9582,8 @@
           "worst_rank_after_week_7": 10,
           "rank_after_week_10": 7,
           "clinch_week": null,
+          "has_bye": false,
+          "clinched_bye_week": null,
           "seed_tiebreak": null,
           "biggest_win": {
             "week": 11,
@@ -9593,8 +9617,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "runner-up"
         },
-        "how_we_got_here": "Week 4 found Erik Servinsky sitting dead last at rank 12, and by Week 8 he was still getting embarrassed, losing to John Schauder 97.62 points to 128.18 points. Even after Week 10 he was clinging to rank 7 with the playoff picture nowhere in sight. Then came the late-season surge: a 5-game win streak capped by a 169.92 points to 77.20 points demolition of Brian Kleinhenz in Week 11, and a 4-0 finish down the stretch. He closed 8-6 with the third-most points in the league, clawing into the 5 seed after starting 3-4 and looking finished at the midpoint.",
-        "whos_who": "Erik's back in the playoffs for the first time since his 2023 runner-up finish, so the trauma's still fresh. His career playoff record sits at an even 1-1, which feels about right for a guy who's never once been happy with anybody else's roster moves."
+        "how_we_got_here": "Erik Servinsky's late-season surge is the only way to describe a season that had him sitting at rank 10 after Week 7, nowhere near the picture after the midpoint. Falling to a worst rank of 12 back in Week 4 didn't help, but a 5-game win streak and a 4-0 close dragged him up to rank 7 by Week 10 and into a 5-2 second-half record. The turning point was Week 11's 169.92-77.20 demolition of Brian Kleinhenz, a 92.72-point margin that buried his Week 8 meltdown against John Schauder. No playoff spot was locked until the season's final week, but an 8-6 record and the third-most points in the league got him in as the 5 seed.",
+        "whos_who": "Erik's back for his second playoff trip, still chasing the 2023 runner-up finish he came up short on. That 1-1 playoff record says he can win when it counts, but don't ask him about the trade that got him here \u2014 he's already complaining about it."
       },
       {
         "story": {
@@ -9618,11 +9642,20 @@
           "worst_rank_after_week_7": 7,
           "rank_after_week_10": 6,
           "clinch_week": null,
+          "has_bye": false,
+          "clinched_bye_week": null,
           "seed_tiebreak": {
             "tied_with": [
               "Brian Kleinhenz"
             ],
-            "decided_by": "total points"
+            "shared_record": "7-7",
+            "decided_by": "total points",
+            "what_it_decided": "the last playoff spot; the team that lost the tiebreaker missed the playoffs",
+            "seeds": {
+              "Kevin Mallon": 6,
+              "Brian Kleinhenz": 7
+            },
+            "won_the_tiebreaker": true
           },
           "biggest_win": {
             "week": 13,
@@ -9652,8 +9685,8 @@
           "last_place_finishes": [],
           "best_previous_finish": "never made the playoffs before"
         },
-        "how_we_got_here": "Kevin Mallon limped into the postseason with a 7-7 record that never once touched the top of the standings, peaking at a best rank of 5 and bottoming out at 10 after a Week 5 face-plant. A four-game losing streak somewhere in there did real damage, and a luck factor of -12.3% suggests the schedule wasn't exactly throwing him softballs either. He did drop 139.22 points on Brian Kleinhenz in Week 13 for his signature win, which turned out to matter a lot, because that same Brian Kleinhenz ended up tied with him for the final seed \u2014 decided only by total points. By the skin of their teeth is the only honest way to describe sneaking into seed 6 with no cushion, no clinch week, and a tiebreaker as the deciding vote.",
-        "whos_who": "Kevin's making his first ever playoff appearance, fresh off a career that spans exactly zero complete seasons. He runs triathlons for fun, so at least his legs know how to carry him through something painful \u2014 now let's see if the rest of him can survive the fantasy version."
+        "how_we_got_here": "By the skin of their teeth is the only way to describe Kevin Mallon's path to a 6 seed. Sitting at a 7-7 record with no playoff spot clinched until the final week, Kevin needed every bit of a four-game losing streak's aftermath to climb back after bottoming out at rank 10 in Week 5. A 139.22-53.62 demolition of Brian Kleinhenz in Week 13 ended up mattering more than anyone knew, because the two finished tied at 7-7 and Kevin edged him on total points, sending Kleinhenz home and Kevin into the playoffs as the 6 seed instead of the 7.",
+        "whos_who": "Kevin's making his first ever playoff appearance, fresh off a career that's never seen a postseason game \u2014 a 0-0 record that's technically undefeated. He trains for triathlons in his spare time, so presumably he can outrun the pressure, if not outscore it."
       }
     ],
     "bye_note": {
@@ -9663,6 +9696,184 @@
       "won_title": 1,
       "first_year": 2023
     },
+    "missed": [
+      {
+        "story": {
+          "manager": "Daniel Bahamonde",
+          "final_rank": 12,
+          "teams_in_league": 12,
+          "record": "3-11",
+          "points_for": 1313.74,
+          "points_rank": 11,
+          "points_against": 1469.28,
+          "points_against_rank": 6,
+          "longest_losing_streak": 5,
+          "lowest_score": {
+            "week": 14,
+            "points": 59.74,
+            "opponent": "John Schauder",
+            "opponent_points": 100.38
+          },
+          "weeks_with_the_leagues_lowest_score": 2,
+          "weeks_in_last_place": 8,
+          "best_rank_all_season": 10,
+          "eliminated_by_week": 11,
+          "worst_loss": {
+            "week": 9,
+            "opponent": "Jay Nelson",
+            "score": "79.94-132.90"
+          },
+          "last_place": true,
+          "clinched_last_place_by_week": null
+        },
+        "see_you_next_year": "Daniel Bahamonde finished dead last out of 12, a 3-11 disaster that was never seriously in question but somehow still dragged all the way to the final week before being made official. Eliminated by Week 11, he spent eight separate weeks squatting in last place like it was assigned seating. The offense was the real crime here \u2014 11th in points scored, including a Week 14 face-plant of 59.74 points. A punishment awaits, and frankly, after a season this bad, Daniel should just show up in his Santa-photo outfit and accept it with dignity."
+      },
+      {
+        "story": {
+          "manager": "Carl Bruce",
+          "final_rank": 11,
+          "teams_in_league": 12,
+          "record": "4-10",
+          "points_for": 1324.9,
+          "points_rank": 10,
+          "points_against": 1454.34,
+          "points_against_rank": 8,
+          "longest_losing_streak": 5,
+          "lowest_score": {
+            "week": 1,
+            "points": 53.68,
+            "opponent": "Brian Kleinhenz",
+            "opponent_points": 76.74
+          },
+          "weeks_with_the_leagues_lowest_score": 4,
+          "weeks_in_last_place": 2,
+          "best_rank_all_season": 7,
+          "eliminated_by_week": 12,
+          "worst_loss": {
+            "week": 8,
+            "opponent": "Blake Pratt",
+            "score": "72.60-117.76"
+          }
+        },
+        "see_you_next_year": "Carl Bruce closes out at 11th of 12, which tracks for a team that posted the league's lowest score in four separate weeks like it was a personal brand. A 4-10 record with a five-game losing streak isn't bad luck, and neither is finishing 10th in points scored \u2014 that's just a roster that couldn't find points when it mattered. Getting demolished 72.60 to 117.76 by Blake Pratt in Week 8 was just salting the wound. Mathematically done by Week 12, Carl's season peaked at a best rank of 7th, which is apparently as good as it got."
+      },
+      {
+        "story": {
+          "manager": "Brian Harris",
+          "final_rank": 10,
+          "teams_in_league": 12,
+          "record": "4-10",
+          "points_for": 1390.82,
+          "points_rank": 8,
+          "points_against": 1628.78,
+          "points_against_rank": 1,
+          "longest_losing_streak": 9,
+          "lowest_score": {
+            "week": 7,
+            "points": 53.84,
+            "opponent": "Brian Kleinhenz",
+            "opponent_points": 128.24
+          },
+          "weeks_with_the_leagues_lowest_score": 1,
+          "weeks_in_last_place": 0,
+          "best_rank_all_season": 1,
+          "eliminated_by_week": 12,
+          "worst_loss": {
+            "week": 7,
+            "opponent": "Brian Kleinhenz",
+            "score": "53.84-128.24"
+          }
+        },
+        "see_you_next_year": "Finishing 10th out of 12 with a 4-10 record, Brian Harris can at least say the universe hated him more than his roster did \u2014 his points against rank sits at 1, meaning nobody got hit with bigger weekly buzzsaws. A nine-game losing streak is the kind of thing that makes you stare at a wall. Week 7 deserves its own memorial: 53.84 points against Brian Kleinhenz's 128.24 points, a beating so lopsided it should come with a trigger warning. He touched the number 1 overall ranking at some point this season, which only makes the freefall to 10th funnier. Maybe Disney World has a fast pass for playoff heartbreak."
+      },
+      {
+        "story": {
+          "manager": "Eddie McCumiskey",
+          "final_rank": 9,
+          "teams_in_league": 12,
+          "record": "4-10",
+          "points_for": 1435.84,
+          "points_rank": 7,
+          "points_against": 1618.16,
+          "points_against_rank": 2,
+          "longest_losing_streak": 4,
+          "lowest_score": {
+            "week": 10,
+            "points": 63.14,
+            "opponent": "Greg Wigton",
+            "opponent_points": 127.04
+          },
+          "weeks_with_the_leagues_lowest_score": 1,
+          "weeks_in_last_place": 2,
+          "best_rank_all_season": 7,
+          "eliminated_by_week": 12,
+          "worst_loss": {
+            "week": 10,
+            "opponent": "Greg Wigton",
+            "score": "63.14-127.04"
+          }
+        },
+        "see_you_next_year": "Four wins, ten losses, and a 9th-place finish that was mathematically confirmed by Week 12, because Eddie McCumiskey's team was allergic to urgency. The points-against rank of 2 says the schedule fed him to the wolves, but a 63.14-point faceplant against Greg Wigton's 127.04 is just bad football dressed up as bad luck. That four-game losing streak wasn't an accident, it was a lifestyle. Fitting that the man once dreamed a hamburger was eating him \u2014 this season, the whole league took turns doing it for real."
+      },
+      {
+        "story": {
+          "manager": "John Schauder",
+          "final_rank": 8,
+          "teams_in_league": 12,
+          "record": "6-8",
+          "points_for": 1494.2,
+          "points_rank": 6,
+          "points_against": 1535.54,
+          "points_against_rank": 4,
+          "longest_losing_streak": 2,
+          "lowest_score": {
+            "week": 2,
+            "points": 79.44,
+            "opponent": "Jason Carlton",
+            "opponent_points": 83.02
+          },
+          "weeks_with_the_leagues_lowest_score": 1,
+          "weeks_in_last_place": 1,
+          "best_rank_all_season": 7,
+          "eliminated_by_week": 13,
+          "worst_loss": {
+            "week": 5,
+            "opponent": "Greg Wigton",
+            "score": "109.92-159.06"
+          }
+        },
+        "see_you_next_year": "John Schauder finished 8th out of 12, which feels generous considering his best rank all season topped out at 7th \u2014 this was never a playoff team pretending otherwise. A 6-8 record with the league's 4th-most points scored against him is some genuinely rough luck, but middling 6th-place scoring isn't exactly a defense either. He got run off the field 109.92 to 159.06 in Week 5 by Greg Wigton, then limped to a mathematical death by Week 13. Maybe stop watching the carnage unfold on that 100 inch TV and start fixing the roster."
+      },
+      {
+        "story": {
+          "manager": "Brian Kleinhenz",
+          "final_rank": 7,
+          "teams_in_league": 12,
+          "record": "7-7",
+          "points_for": 1286.3,
+          "points_rank": 12,
+          "points_against": 1428.04,
+          "points_against_rank": 9,
+          "longest_losing_streak": 3,
+          "lowest_score": {
+            "week": 13,
+            "points": 53.62,
+            "opponent": "Kevin Mallon",
+            "opponent_points": 139.22
+          },
+          "weeks_with_the_leagues_lowest_score": 3,
+          "weeks_in_last_place": 0,
+          "best_rank_all_season": 2,
+          "eliminated_by_week": null,
+          "worst_loss": {
+            "week": 11,
+            "opponent": "Erik Servinsky",
+            "score": "77.20-169.92"
+          }
+        },
+        "see_you_next_year": "A 7-7 record sounds respectable until you notice it bought dead last in scoring, 1,286.3 points, the fewest anyone managed to cobble together all year. Week 13's 53.62 points against Kevin Mallon's 139.22 wasn't a loss so much as a public execution, and that wasn't even the only time you posted the league's lowest score \u2014 you did that three times. Clinging to playoff hope until the final week was almost impressive, like watching someone finish a marathon on a broken leg. Maybe spend the offseason proposing fewer absurd trades and scoring literally any points instead."
+      }
+    ],
     "matchups": [
       {
         "away": {
@@ -9713,7 +9924,7 @@
           "Erik Servinsky": 60.9,
           "Jason Carlton": 39.1
         },
-        "narrative": "Quarterfinal time, and this one pits a four seed who limps into the playoffs against a five seed who apparently just discovered how to play football correctly four weeks ago.\n\nJason Carlton sits at 9-5 as the four seed, riding a season average of 96.86 points per game that has since cooled to 91.95 over his last four \u2014 not exactly a surge of momentum heading into win-or-go-home weekend. His engine is Ashton Jeanty, his top scorer at 162.9 points and also his hottest player at 34.7 the last three weeks, which is consistent at least, even if \"consistent\" and \"sizzling\" aren't the same word. Carlton leads the all-time series 2-0 and beat Erik Servinsky this season already, 101.78 to 81.58 back in Week 4. He also rips trading card packs chasing the next hit, a hobby that tracks given he's playing a guy averaging 151.6 points over his last four games.\n\nBecause Servinsky, the five seed at 8-6, has turned into a problem. Dak Prescott is both his season top scorer at 236.32 and his hottest player at 72.1 over the last three weeks, and the model gives Erik 60.9% to flip the history here. Complain about trades all you want, Erik \u2014 right now you're the one holding the good hand."
+        "narrative": "Fourth seed Jason Carlton versus fifth seed Erik Servinsky looks like a coin flip on paper, except Erik's coin has been landing on \"152 points\" for a month straight. Over his last four weeks Erik is averaging 151.6 points, a full personality transplant from the guy posting 115.58 points per game, and Dak Prescott has been the arsonist behind it, torching defenses for 72.1 points over the last three weeks alone. Jason, meanwhile, has cooled off to 91.95 points over his last four, with Ashton Jeanty's 34.7 points in that stretch looking more like a nightly space heater than a bonfire.\n\nJason leads their all-time series 2-0 and beat Erik 101.78 to 81.58 just this year in Week 4, but the math has flipped \u2014 season scoring gives Erik a 60.9% win chance here. Jason still rips trading card packs chasing his next hit; this week he's chasing a lot more than that."
       },
       {
         "away": {
@@ -9764,10 +9975,54 @@
           "Kevin Mallon": 52.1,
           "Jay Nelson": 47.9
         },
-        "narrative": "Seed six Kevin Mallon limps into the quarterfinal at 7-7, which somehow still gets you a playoff spot in this league, while seed three Jay Nelson rolls in at 10-4 and carries the title of trusted commissioner \u2014 a title that apparently does not come with immunity from his own cooling scoring trend, down to 99.89 over his last four. Kevin isn't exactly surging either at 108.39, but he's got Josh Allen torching defenses for 62.68 the last three weeks after a 316.02 season haul. Jay counters with De'Von Achane's 252.4 season total, though his hot hand lately belongs to James Cook III at 51.7.\n\nThese two already scrapped once, Week 5, with Jay escaping 136.02 to 126.32, and Jay Nelson leads their all-time series 1-0. Season scoring gives Kevin a slight 52.1% edge over Jay's 47.9%, which means the commissioner's own numbers aren't fully buying his reelection campaign this time."
+        "narrative": "The six seed trotting in here is Kevin Mallon, a man who apparently spends his offseason running actual triathlons, which explains nothing about his fantasy defense but at least he'll outlast everyone in the parking lot afterward. He's 7-7, cooling off at 108.39 points per game over his last four, and leaning entirely on Josh Allen, who's been a one-man highlight reel with 62.68 points in three weeks.\n\nJay Nelson, the trusted commissioner who presumably grades his own homework, sits at 10-4 as the three seed but has quietly gone cold, dipping to 99.89 points per game lately. His De'Von Achane has been the season's workhorse, James Cook III is heating up, and Jay already beat Kevin in Week 5, 136.02 to 126.32 points, and leads their all-time series 1-0.\n\nSeason scoring gives Kevin a 52.1% win chance against Jay's 47.9%, a coin flip dressed up as math. One man built his season on triathlons and Josh Allen's arm; the other built his on spreadsheets and a cooling second half. Somebody's streak ends in the garage with a flat beer tonight."
       }
     ],
     "bye_text": "The two bye teams skip round one and wait. Since 2023, bye teams have reached the championship game 2 of 4 times and won the title in 1 of 2 seasons. The week off is a head start, not a guarantee."
+  },
+  "points_champion": {
+    "year": 2025,
+    "manager": "Greg Wigton",
+    "team": "The Invisible Hand",
+    "card_file": "points-champion-2025-greg-wigton",
+    "facts": {
+      "manager": "Greg Wigton",
+      "season": 2025,
+      "total_points": 1682.82,
+      "points_per_game": 120.2,
+      "record": "10-4",
+      "runner_up": "Blake Pratt",
+      "margin_over_runner_up": 46.5,
+      "points_above_league_average": 205.15,
+      "biggest_week": {
+        "week": 9,
+        "points": 171.26,
+        "opponent": "Kevin Mallon",
+        "opponent_points": 103.52,
+        "result": "won"
+      },
+      "weeks_with_the_leagues_highest_score": 3,
+      "average_scoring_margin": 16.19,
+      "previous_points_titles": [
+        2023
+      ],
+      "previous_seasons": [
+        {
+          "year": 2023,
+          "points_rank": 1,
+          "points": 1730.18,
+          "won_the_points_title": true
+        },
+        {
+          "year": 2024,
+          "points_rank": 3,
+          "points": 1641.76,
+          "points_champion_that_year": "Carl Bruce",
+          "points_behind_the_champion": 57.84
+        }
+      ]
+    },
+    "text": "Greg Wigton piled up 120.2 points per game to claim this year's scoring crown, and it wasn't close \u2014 he outscored the league average by 205.15 points and left runner-up Blake Pratt 46.5 points behind. His week 9 explosion of 171.26 points against Kevin Mallon, who still managed 103.52 points and lost anyway, was the peak of a season where Wigton posted the league's highest score three separate times. He also out-pointed opponents by 16.19 points per game on average, which tends to happen when you're the one hanging 171 on people. This isn't new territory for him either \u2014 he won the points title back in 2023, and in 2024 he finished third, just 57.84 points behind that year's champion, Carl Bruce. Call this title number two, earned the same way the first one was: by making everyone else's offense look like a rough draft."
   },
   "current_highest_scoring_players": {
     "season": 2025,
