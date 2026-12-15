@@ -1709,20 +1709,34 @@ def _unbacked_numbers(text, facts_text):
     return bad
 
 
-def call_claude_checked(system, user, label):
+def _clean(text):
+    """No markdown emphasis: the page shows text as written."""
+    return re.sub(r"\*+", "", text) if text else text
+
+
+def call_claude_checked(system, user, label, max_words=None):
     """call_claude, then one retry if the text uses numbers that aren't in
-    the facts."""
-    text = call_claude(system, user)
+    the facts or runs over max_words."""
+    text = _clean(call_claude(system, user))
     bad = _unbacked_numbers(text or "", user)
-    if text and bad:
-        print(f"  {label}: numbers not in the facts {bad}; rewriting once.")
-        retry = (user + "\n\nYour previous draft used these numbers, which are "
-                 f"not in the facts: {', '.join(bad)}. Write it again using only "
-                 "numbers given above, and assume nothing.")
-        text = call_claude(system, retry)
+    words = len((text or "").split())
+    too_long = bool(max_words and words > max_words)
+    if text and (bad or too_long):
+        notes = []
+        if bad:
+            print(f"  {label}: numbers not in the facts {bad}; rewriting once.")
+            notes.append(f"It used these numbers, which are not in the facts: "
+                         f"{', '.join(bad)}. Use only numbers given above, and assume nothing.")
+        if too_long:
+            print(f"  {label}: {words} words, over {max_words}; rewriting once.")
+            notes.append(f"It was {words} words; the limit is {max_words}.")
+        text = _clean(call_claude(system, user + "\n\nYour previous draft broke the rules. "
+                                  + " ".join(notes) + " Write it again."))
         still = _unbacked_numbers(text or "", user)
         if still:
             print(f"WARNING: {label}: still uses numbers not in the facts: {still}")
+        if max_words and len((text or "").split()) > max_words:
+            print(f"WARNING: {label}: still {len(text.split())} words, over {max_words}.")
     return text
 
 POSTSEASON_LABEL_MEANINGS = {
@@ -1738,7 +1752,8 @@ POSTSEASON_LABEL_MEANINGS = {
 def build_how_we_got_here_prompt(story, tone):
     """'How we got here': one playoff team's season in 4-5 sentences,
     built around its computed story label."""
-    facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins",)}
+    # luck_factor stays out: given it, the AI keeps reading meaning into it.
+    facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins", "luck_factor")}
     facts["story_label_meaning"] = POSTSEASON_LABEL_MEANINGS.get(story["label"], "")
     system = (
         f"{tone}\n\n"
@@ -1857,13 +1872,13 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
     for team in data.get("teams", []):
         m = team["story"]["manager"]
         try:
-            team["how_we_got_here"] = call_claude_checked(*build_how_we_got_here_prompt(team["story"], tone), f"How We Got Here ({m})")
+            team["how_we_got_here"] = call_claude_checked(*build_how_we_got_here_prompt(team["story"], tone), f"How We Got Here ({m})", 120)
             print(f"Post-season: How We Got Here written for {m} ({team['story']['label']}).")
         except Exception as e:
             print(f"WARNING: How We Got Here failed for {m}: {e}")
             team["how_we_got_here"] = None
         try:
-            team["whos_who"] = call_claude_checked(*build_whos_who_prompt(team["career"], flavor(m), tone), f"Who's Who ({m})")
+            team["whos_who"] = call_claude_checked(*build_whos_who_prompt(team["career"], flavor(m), tone), f"Who's Who ({m})", 60)
             print(f"Post-season: Who's Who written for {m}.")
         except Exception as e:
             print(f"WARNING: Who's Who failed for {m}: {e}")
@@ -1873,7 +1888,8 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
         try:
             mu["narrative"] = call_claude_checked(*build_postseason_matchup_prompt(
                 mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]),
-                f"{data['round']} preview ({a} vs {b})")
+                f"{data['round']} preview ({a} vs {b})",
+                POSTSEASON_ROUND_STYLE[data["round"]][1])
             print(f"Post-season: {data['round']} preview written for {a} vs {b}.")
         except Exception as e:
             print(f"WARNING: {data['round']} preview failed for {a} vs {b}: {e}")
