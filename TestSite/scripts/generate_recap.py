@@ -320,7 +320,50 @@ def get_playoff_probability_trend(manager, old_stats, new_stats):
 
 # --- Claude API ---------------------------------------------------------
 
+# The AI correcting itself in the published text ("3-3 nope, wait, that
+# stays tied 3-3"). Never allowed on the page.
+_THINKING_ALOUD = re.compile(
+    r"\bnope\b|(?:^|[.,;:!?\u2014-]\s*)wait[,.!\u2014]|\bscratch that\b|\bcorrection\b"
+    r"|\bon second thought\b|\bor rather\b|\blet me (?:re)?(?:check|think|recount)\b"
+    r"|\bhmm+\b|\bI mean,|\bactually, no\b|\bno, wait\b",
+    re.IGNORECASE)
+
+
+_SCORE_PAIR = re.compile(r"(?<![\d.,])(\d{1,3}\.\d{1,2})(\s*(?:to|-|\u2013|\u2014)\s*)(\d{1,3}\.\d{1,2})(?![\d.])")
+
+
+def high_score_first(text):
+    """'72.60 to 117.76' -> '117.76 to 72.60': scores always read high first."""
+    def swap(m):
+        a, sep, b = m.group(1), m.group(2), m.group(3)
+        return f"{b}{sep}{a}" if float(a) < float(b) else m.group(0)
+    return _SCORE_PAIR.sub(swap, text) if text else text
+
+
+def thinking_aloud(text):
+    """The phrase if the text has the AI second-guessing itself, else None."""
+    m = _THINKING_ALOUD.search(text or "")
+    return m.group(0).strip() if m else None
+
+
 def call_claude(system_prompt, user_prompt, max_tokens=12000):
+    """One AI write-up. A draft that corrects itself out loud is rewritten
+    (up to two more tries); if every try does, nothing is published."""
+    prompt = user_prompt
+    for attempt in range(3):
+        text = _call_claude_once(system_prompt, prompt, max_tokens)
+        slip = thinking_aloud(text)
+        if not slip:
+            return high_score_first(text)
+        print(f"  AI draft corrected itself out loud ({slip!r}); rewriting.")
+        prompt = (user_prompt + "\n\nYour previous draft corrected itself mid-sentence "
+                  f"({slip!r}). Decide every fact before you write, using the facts exactly "
+                  "as given, and write only the finished text: no second-guessing, no "
+                  "'wait', no corrections.")
+    raise RuntimeError(f"AI kept correcting itself out loud ({slip!r}); nothing published.")
+
+
+def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set")
@@ -466,6 +509,11 @@ def get_week_games(stats):
             "margin": round(g["score_diff"], 2),
             "all_time_meetings": len(h2h_games),
             "h2h_record": h2h_text(away, home, stats["games"]),
+            # The same series going into this game. With only the after-game
+            # record the AI argued with itself on the page ("nudging the
+            # series to 3-3 nope, wait, that stays tied 3-3").
+            "h2h_record_before_this_game": h2h_text(
+                away, home, [gg for gg in stats["games"] if gg is not g]) or "they had never met",
         })
     return enriched, latest_week, current_year
 
@@ -959,7 +1007,7 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
     user = (
         intro +
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If "
         f"all_time_smallest_margin_rank is present, this is a real, "
         f"verified fact: state that number as an ordinal (rank N is "
         f"'the Nth smallest margin of victory in league history', or "
@@ -973,9 +1021,10 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         f"of the closest games ever. If "
         f"all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
@@ -1352,11 +1401,12 @@ def build_honorable_mention_prompt(game, week, year, stats, lore, old_stats, ton
     user = (
         f"Write the Honorable Mention recap for this Week {week}, {year} game:\n"
         f"{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. If all_time_meetings is "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. If all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
@@ -1532,7 +1582,7 @@ def build_playoff_recap_prompt(game, round_label, week, year, stats, lore, old_s
     user = (
         f"Write the recap of this {round_label} game, Week {week}, "
         f"{year}:\n{json.dumps(context, indent=2)}\n\n"
-        f"Mention the final score and margin. This is a real playoff "
+        f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. This is a real playoff "
         f"elimination game (or the path to the championship) — the "
         f"stakes matter, make that clear."
     )
@@ -1688,7 +1738,9 @@ POSTSEASON_FACT_RULES = (
     "use manager_background as written, without adding to it. Never say "
     "something was the only, first, last, best or worst one, or that a "
     "team never or always did something, unless a fact says exactly that. "
-    "Every score and point total is followed by the word 'points'."
+    "Every score and point total is followed by the word 'points'. Write every "
+    "game score high score first ('117.76 to 72.60'), whichever team the "
+    "sentence is about."
 )
 
 
@@ -1717,6 +1769,10 @@ def _clean(text):
     if not text:
         return text
     text = re.sub(r"\*+", "", text)
+    # House wording: "outscored", never "out-pointed".
+    text = re.sub(r"\bout-?point(ed|ing|s)?\b",
+                  lambda m: "outscor" + {"ed": "ed", "ing": "ing", "s": "es"}.get(m.group(1) or "", "e"),
+                  text, flags=re.IGNORECASE)
     # 1682.82 -> 1,682.82 (point totals; plain years have no decimals)
     return re.sub(r"(?<![\d,.])(\d{4,})(?=\.\d)", lambda m: f"{int(m.group(1)):,}", text)
 
@@ -1833,8 +1889,9 @@ def build_points_champion_prompt(facts, tone):
         "Write 5 to 7 sentences, 100 to 150 words, on how they won it. You must "
         "mention their points_per_game, their biggest_week (week, points and "
         "opponent), weeks_with_the_leagues_highest_score, and their "
-        "average_scoring_margin (points per game more than their opponents, or "
-        "fewer if negative). Then their history: previous_points_titles are seasons "
+        "average_scoring_margin, worded as 'outscored opponents by X points per "
+        "game on average' (if it is negative: 'was outscored by X points per game "
+        "on average'); never 'out-pointed' or any other verb. Then their history: previous_points_titles are seasons "
         "they already won it (if any, say so); previous_seasons gives every earlier "
         "season's points rank, and points_behind_the_champion says how close they "
         "came when they didn't win. If they have never won it before, say this is "

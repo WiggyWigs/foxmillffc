@@ -54,6 +54,11 @@ def _longest(results, kind):
     return best
 
 
+def _score(a, b):
+    """A game score, high score first ("117.76-72.60"), whoever it's about."""
+    return f"{max(a, b):.2f}-{min(a, b):.2f}"
+
+
 def _ordinal(n):
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
@@ -181,7 +186,7 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
     def game_line(margin, g):
         own, opp, opp_score, _ = _side(g, manager)
         return {"week": _week_sort_key(g["week"]), "opponent": opp,
-                "score": f"{own:.2f}-{opp_score:.2f}", "margin": round(abs(margin), 2)}
+                "score": _score(own, opp_score), "margin": round(abs(margin), 2)}
 
     half = REGULAR_SEASON_GAMES // 2
     facts = {
@@ -260,7 +265,7 @@ def miss_story(manager, rank, standings, season, roster, points_rank, against_ra
     if bad[0] < 0:
         o_own, o_opp, o_opp_score, _ = _side(bad[1], manager)
         facts["worst_loss"] = {"week": _week_sort_key(bad[1]["week"]), "opponent": o_opp,
-                               "score": f"{o_own:.2f}-{o_opp_score:.2f}"}
+                               "score": _score(o_own, o_opp_score)}
     if rank == n:
         facts["last_place"] = True
         facts["clinched_last_place_by_week"] = _clinch_week(manager, season, roster, n - 1, want=0)
@@ -463,7 +468,7 @@ def matchup_facts(a, b, seeds, year, all_games, lineups, strength):
             "points_per_game": round(sum(scores) / len(scores), 2) if scores else None,
             "last_4_average": round(sum(scores[-4:]) / len(scores[-4:]), 2) if scores else None,
             "this_postseason": [{"round": g["game_type"], "opponent": _side(g, m)[1],
-                                 "score": f"{_side(g, m)[0]:.2f}-{_side(g, m)[2]:.2f}",
+                                 "score": _score(_side(g, m)[0], _side(g, m)[2]),
                                  "result": "won" if _side(g, m)[3] == "W" else "lost"} for g in po],
             "season_top_scorer": _hot_players(m, year, lineups),
             "hottest_player_last_3_weeks": _hot_players(m, year, lineups, last_weeks=3),
