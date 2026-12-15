@@ -320,7 +320,39 @@ def get_playoff_probability_trend(manager, old_stats, new_stats):
 
 # --- Claude API ---------------------------------------------------------
 
+# The AI correcting itself in the published text ("3-3 nope, wait, that
+# stays tied 3-3"). Never allowed on the page.
+_THINKING_ALOUD = re.compile(
+    r"\bnope\b|(?:^|[.,;:!?\u2014-]\s*)wait[,.!\u2014]|\bscratch that\b|\bcorrection\b"
+    r"|\bon second thought\b|\bor rather\b|\blet me (?:re)?(?:check|think|recount)\b"
+    r"|\bhmm+\b|\bI mean,|\bactually, no\b|\bno, wait\b",
+    re.IGNORECASE)
+
+
+def thinking_aloud(text):
+    """The phrase if the text has the AI second-guessing itself, else None."""
+    m = _THINKING_ALOUD.search(text or "")
+    return m.group(0).strip() if m else None
+
+
 def call_claude(system_prompt, user_prompt, max_tokens=12000):
+    """One AI write-up. A draft that corrects itself out loud is rewritten
+    (up to two more tries); if every try does, nothing is published."""
+    prompt = user_prompt
+    for attempt in range(3):
+        text = _call_claude_once(system_prompt, prompt, max_tokens)
+        slip = thinking_aloud(text)
+        if not slip:
+            return text
+        print(f"  AI draft corrected itself out loud ({slip!r}); rewriting.")
+        prompt = (user_prompt + "\n\nYour previous draft corrected itself mid-sentence "
+                  f"({slip!r}). Decide every fact before you write, using the facts exactly "
+                  "as given, and write only the finished text: no second-guessing, no "
+                  "'wait', no corrections.")
+    raise RuntimeError(f"AI kept correcting itself out loud ({slip!r}); nothing published.")
+
+
+def _call_claude_once(system_prompt, user_prompt, max_tokens=12000):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise RuntimeError("ANTHROPIC_API_KEY not set")
@@ -466,6 +498,11 @@ def get_week_games(stats):
             "margin": round(g["score_diff"], 2),
             "all_time_meetings": len(h2h_games),
             "h2h_record": h2h_text(away, home, stats["games"]),
+            # The same series going into this game. With only the after-game
+            # record the AI argued with itself on the page ("nudging the
+            # series to 3-3 nope, wait, that stays tied 3-3").
+            "h2h_record_before_this_game": h2h_text(
+                away, home, [gg for gg in stats["games"] if gg is not g]) or "they had never met",
         })
     return enriched, latest_week, current_year
 
@@ -973,9 +1010,10 @@ def build_recap_prompt(closest_game, week, year, stats, lore, old_stats, tone, r
         f"of the closest games ever. If "
         f"all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
@@ -1354,9 +1392,10 @@ def build_honorable_mention_prompt(game, week, year, stats, lore, old_stats, ton
         f"{json.dumps(context, indent=2)}\n\n"
         f"Mention the final score and margin. If all_time_meetings is "
         f"more than 1, you can briefly note this isn't their first "
-        f"meeting, using the h2h_record field for the real all-time "
-        f"record between them (e.g. 'X leads Y-Z', or 'X leads Y-Z-T' when "
-        f"there's been a tie — write it exactly as h2h_record gives it) — don't invent "
+        f"meeting. h2h_record is the all-time series AFTER this game (it already "
+        f"counts this result); h2h_record_before_this_game is how it stood going "
+        f"in. Write either one exactly as given (e.g. 'X leads Y-Z', or 'series "
+        f"tied Y-Y') and never work out a series yourself — don't invent "
         f"details about those past games beyond what's given. If you say which "
         f"meeting this was, use meeting_label exactly as given — never work out "
         f"a meeting number yourself. If "
