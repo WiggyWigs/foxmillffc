@@ -1845,8 +1845,8 @@ def build_see_you_prompt(story, flavor, tone, punishment):
         if story.get("clinched_last_place_by_week") is None:
             facts["last_place_not_settled_until_the_final_week"] = True
         facts["pending_punishment"] = punishment or (
-            "a last-place punishment is coming; its details aren't given, so say it's "
-            "coming without describing what it is")
+            "a punishment awaits: call it just 'the punishment' or 'a punishment', "
+            "with no details or guesses about what it is")
     if flavor:
         facts["manager_background"] = flavor
     must = ""
