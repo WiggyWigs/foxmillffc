@@ -1761,6 +1761,11 @@ def build_how_we_got_here_prompt(story, tone):
     built around its computed story label."""
     # luck_factor stays out: given it, the AI keeps reading meaning into it.
     facts = {k: v for k, v in story.items() if v is not None and k not in ("last_4_wins", "luck_factor")}
+    # Say exactly what each clinch was: a playoff spot, or a bye.
+    if "clinch_week" in facts:
+        facts["clinched_playoff_spot_week"] = facts.pop("clinch_week")
+    if not facts.get("has_bye"):
+        facts.pop("has_bye", None)
     # "Longest losing streak: 1" came out as "only ever lost once in a row".
     if facts.get("longest_losing_streak") == 1:
         del facts["longest_losing_streak"]
@@ -1781,10 +1786,17 @@ def build_how_we_got_here_prompt(story, tone):
         "Use the facts that tell the story (clinch week, worst point in the "
         "standings, late-season record, streaks, a tiebreaker that decided "
         "their seed, a signature win or ugly loss) — don't list every number. "
-        "clinch_week is the week they mathematically clinched a spot; if it is "
-        "absent they didn't clinch until the final week. If seed_tiebreak is "
-        "present, their seed came down to a tiebreaker with those teams, "
-        "decided as stated. " + POSTSEASON_FACT_RULES
+        "clinched_playoff_spot_week: they had mathematically clinched a playoff "
+        "spot by that week (say 'by Week N'); if it is absent they didn't clinch "
+        "one until the final week. has_bye means their seed comes with a "
+        "first-round bye; clinched_bye_week: they had locked up the bye by that "
+        "week (say 'by Week N'), and if it is "
+        "absent with has_bye, the bye wasn't settled until the final week. Name "
+        "each clinch for what it was (a playoff spot or the bye), never just "
+        "'clinched'. If seed_tiebreak is present, their seed came down to a "
+        "tiebreaker: say who they were tied with and at what record, how it was "
+        "decided, and exactly what_it_decided (e.g. the last bye, and where the "
+        "other team ended up); never reduce it to just a seed number. " + POSTSEASON_FACT_RULES
     )
     return system, f"Write the blurb for this team:\n{json.dumps(facts, indent=2)}"
 

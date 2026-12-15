@@ -59,9 +59,10 @@ def _ordinal(n):
     return f"{n}{suffix}"
 
 
-def _clinch_week(manager, season, roster):
-    """The week the manager mathematically clinched a playoff spot, or None
-    if it took the final week. Exact (every remaining result, real
+def _clinch_week(manager, season, roster, spots=PLAYOFF_SPOTS):
+    """The week the manager mathematically clinched a top-`spots` finish
+    (a playoff spot, or with spots=BYE_SPOTS a bye), or None if it took
+    the final week. Exact (every remaining result, real
     schedule, the site's tiebreakers, a points tiebreaker counted as not
     clinched) once few enough games remain; the schedule-blind bound
     before that."""
@@ -76,10 +77,10 @@ def _clinch_week(manager, season, roster):
             managers = [r["manager"] for r in st]
             idx = {m: i for i, m in enumerate(managers)}
             games = [(idx[g["away_manager"]], idx[g["home_manager"]]) for g in later]
-            statuses, _ = playoff_paths.enumerate_statuses(played, managers, games, PLAYOFF_SPOTS)
+            statuses, _ = playoff_paths.enumerate_statuses(played, managers, games, spots)
             if all(s == 1 for s in statuses[idx[manager]]):
                 return wk
-        else:
+        elif spots == PLAYOFF_SPOTS:
             records = {r["manager"]: (r["wins"], r["losses"]) for r in st}
             played_n = {r["manager"]: r["wins"] + r["losses"] + r["ties"] for r in st}
             if manager in compute_clinched_playoffs(records, played_n):
@@ -111,7 +112,27 @@ def _seed_tiebreak(manager, standings, season):
         else:
             undecided = True
     by = "total points" if undecided or len({beat[m] for m in tied}) < len(tied) else "head-to-head"
-    return {"tied_with": [m for m in tied if m != manager], "decided_by": by}
+    seed_of = {r["manager"]: i + 1 for i, r in enumerate(standings)}
+    lo, hi = min(seed_of[m] for m in tied), max(seed_of[m] for m in tied)
+    if lo <= BYE_SPOTS < hi:
+        stake = (f"the last first-round bye (the {_ordinal(BYE_SPOTS)} seed); "
+                 "the team that lost the tiebreaker plays in the quarterfinals")
+    elif lo <= PLAYOFF_SPOTS < hi:
+        stake = "the last playoff spot; the team that lost the tiebreaker missed the playoffs"
+    else:
+        stake = "seeding only: every tied team finished in the same playoff tier"
+    return {
+        "tied_with": [m for m in tied if m != manager],
+        "shared_record": f"{me['wins']}-{me['losses']}" + (f"-{me['ties']}" if me["ties"] else ""),
+        "decided_by": by,
+        "what_it_decided": stake,
+        "seeds": {m: seed_of[m] for m in tied},
+        "won_the_tiebreaker": seed_of[manager] == lo,
+    }
+
+
+def _ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def _label(f):
@@ -177,6 +198,9 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "worst_rank_after_week_7": max(ranks[w] for w in weeks if w >= 7),
         "rank_after_week_10": ranks.get(10, ranks[weeks[-1]]),
         "clinch_week": _clinch_week(manager, season, roster),
+        "has_bye": seed <= BYE_SPOTS,
+        "clinched_bye_week": (_clinch_week(manager, season, roster, BYE_SPOTS)
+                              if seed <= BYE_SPOTS else None),
         "seed_tiebreak": _seed_tiebreak(manager, standings, season),
         "biggest_win": game_line(*big_win) if big_win[0] > 0 else None,
         "worst_loss": game_line(*bad_loss) if bad_loss[0] < 0 else None,
