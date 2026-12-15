@@ -435,6 +435,18 @@ function renderPostSeason(data) {
       ${t.whos_who ? para(t.whos_who) : missing}</div>`).join(""));
   }
 
+  if (Array.isArray(ps.missed) && ps.missed.length) {
+    parts.push(sub("See You Next Year"));
+    parts.push(ps.missed.map((t) => {
+      const s = t.story;
+      return `<div class="ps-team ps-missed">
+        <div class="ps-team-head"><span class="ps-seed">${ordinal(s.final_rank)}</span>
+          <span class="ps-name">${esc(s.manager)}</span><span class="ps-rec">${esc(s.record)}</span>
+          ${s.last_place ? '<span class="ps-label ps-last">Last place</span>' : ""}</div>
+        ${t.see_you_next_year ? para(t.see_you_next_year) : missing}</div>`;
+    }).join(""));
+  }
+
   if ((ps.matchups || []).length) {
     parts.push(sub({ Quarterfinal: "Round 1", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);

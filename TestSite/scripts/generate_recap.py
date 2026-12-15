@@ -1824,6 +1824,52 @@ def build_whos_who_prompt(career, flavor, tone):
     return system, f"Write the line for this manager:\n{json.dumps(facts, indent=2)}"
 
 
+LAST_PLACE_PUNISHMENT_PATH = SCRIPT_DIR / "last_place_punishment.json"
+
+
+def last_place_punishment(year):
+    try:
+        with open(LAST_PLACE_PUNISHMENT_PATH) as f:
+            return (json.load(f).get("punishments") or {}).get(str(year)) or None
+    except (OSError, ValueError):
+        return None
+
+
+def build_see_you_prompt(story, flavor, tone, punishment):
+    """'See you next year': a brutal, witty send-off for one team that
+    missed the playoffs, 3-5 sentences."""
+    facts = {k: v for k, v in story.items() if v is not None}
+    if story.get("eliminated_by_week") is None:
+        facts["eliminated_in_the_final_week"] = True
+    if story.get("last_place"):
+        if story.get("clinched_last_place_by_week") is None:
+            facts["last_place_not_settled_until_the_final_week"] = True
+        facts["pending_punishment"] = punishment or (
+            "a last-place punishment is coming; its details aren't given, so say it's "
+            "coming without describing what it is")
+    if flavor:
+        facts["manager_background"] = flavor
+    must = ""
+    if story.get("last_place"):
+        must = ("This team finished LAST. You must say so plainly, say the week they "
+                "locked up last place (clinched_last_place_by_week: 'by Week N'; or that "
+                "it wasn't settled until the final week), and call out the pending "
+                "punishment exactly as pending_punishment describes it. ")
+    system = (
+        f"{tone}\n\n"
+        "You are writing the 'See You Next Year' send-off for one team that missed "
+        "the playoffs in a private fantasy football league. Be brutally honest about "
+        "why they were bad, with sharp, witty put-downs. Write 3 to 5 sentences, 50 "
+        "to 100 words. final_rank is where they finished out of teams_in_league. "
+        "eliminated_by_week: they were mathematically out of the playoffs by that "
+        "week (say 'by Week N'); eliminated_in_the_final_week means they hung on to "
+        "a chance until Week 14. A high points_against_rank (1 = most points scored "
+        "against them) is bad luck, a low points_rank (1 = most points) is bad "
+        "football: roast the right one. " + must + POSTSEASON_FACT_RULES
+    )
+    return system, f"Write the send-off for this team:\n{json.dumps(facts, indent=2)}"
+
+
 POSTSEASON_ROUND_STYLE = {
     "Quarterfinal": (120, 160, "a first-round playoff preview"),
     "Semifinal": (170, 220, "a semifinal preview with real pomp and circumstance — "
@@ -1910,6 +1956,17 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
         except Exception as e:
             print(f"WARNING: Who's Who failed for {m}: {e}")
             team["whos_who"] = None
+    punishment = last_place_punishment(data["season"])
+    for team in data.get("missed", []):
+        m = team["story"]["manager"]
+        try:
+            team["see_you_next_year"] = call_claude_checked(
+                *build_see_you_prompt(team["story"], flavor(m), tone, punishment),
+                f"See You Next Year ({m})", 100)
+            print(f"Post-season: See You Next Year written for {m} ({_ordinal(team['story']['final_rank'])}).")
+        except Exception as e:
+            print(f"WARNING: See You Next Year failed for {m}: {e}")
+            team["see_you_next_year"] = None
     for mu in data["matchups"]:
         a, b = mu["away"]["manager"], mu["home"]["manager"]
         try:
@@ -2646,10 +2703,6 @@ IMPACT_PLAYOFF_SPOTS = 6
 def _names(people):
     people = list(people)
     return people[0] if len(people) == 1 else ", ".join(people[:-1]) + f" and {people[-1]}"
-
-
-def _ordinal(n):
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
 def playoff_impact(stats, week, year):

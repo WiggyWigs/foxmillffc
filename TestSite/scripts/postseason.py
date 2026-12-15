@@ -59,7 +59,7 @@ def _ordinal(n):
     return f"{n}{suffix}"
 
 
-def _clinch_week(manager, season, roster, spots=PLAYOFF_SPOTS):
+def _clinch_week(manager, season, roster, spots=PLAYOFF_SPOTS, want=1):
     """The week the manager mathematically clinched a top-`spots` finish
     (a playoff spot, or with spots=BYE_SPOTS a bye), or None if it took
     the final week. Exact (every remaining result, real
@@ -78,9 +78,9 @@ def _clinch_week(manager, season, roster, spots=PLAYOFF_SPOTS):
             idx = {m: i for i, m in enumerate(managers)}
             games = [(idx[g["away_manager"]], idx[g["home_manager"]]) for g in later]
             statuses, _ = playoff_paths.enumerate_statuses(played, managers, games, spots)
-            if all(s == 1 for s in statuses[idx[manager]]):
+            if all(s == want for s in statuses[idx[manager]]):
                 return wk
-        elif spots == PLAYOFF_SPOTS:
+        elif spots == PLAYOFF_SPOTS and want == 1:
             records = {r["manager"]: (r["wins"], r["losses"]) for r in st}
             played_n = {r["manager"]: r["wins"] + r["losses"] + r["ties"] for r in st}
             if manager in compute_clinched_playoffs(records, played_n):
@@ -213,6 +213,57 @@ def team_story(manager, seed, standings, season, roster, points_rank, luck):
         "worst_loss": game_line(*bad_loss) if bad_loss[0] < 0 else None,
     }
     facts["label"] = _label(facts)
+    return facts
+
+
+def miss_story(manager, rank, standings, season, roster, points_rank, against_rank):
+    """Facts for one non-playoff team's "See you next year" write-up."""
+    mine = sorted((g for g in season if manager in (g["away_manager"], g["home_manager"])),
+                  key=lambda g: _week_sort_key(g["week"]))
+    results = [_side(g, manager)[3] for g in mine]
+    weeks = sorted({_week_sort_key(g["week"]) for g in season})
+    ranks = {}
+    for wk in weeks:
+        st = rank_season_games([g for g in season if _week_sort_key(g["week"]) <= wk], roster)
+        ranks[wk] = next(i + 1 for i, r in enumerate(st) if r["manager"] == manager)
+    n = len(standings)   # this season's teams (the roster file lists every past manager too)
+    row = next(r for r in standings if r["manager"] == manager)
+
+    lows = 0
+    for wk in weeks:
+        scores = [(g["away_score"], g["away_manager"]) for g in season if _week_sort_key(g["week"]) == wk]
+        scores += [(g["home_score"], g["home_manager"]) for g in season if _week_sort_key(g["week"]) == wk]
+        bottom = min(sc for sc, _ in scores)
+        lows += any(m == manager and sc == bottom for sc, m in scores)
+    low_g = min(mine, key=lambda g: _side(g, manager)[0])
+    own, opp, opp_score, _ = _side(low_g, manager)
+    margins = [(_side(g, manager)[0] - _side(g, manager)[2], g) for g in mine]
+    bad = min(margins, key=lambda x: x[0])
+
+    facts = {
+        "manager": manager,
+        "final_rank": rank,
+        "teams_in_league": n,
+        "record": _record(results),
+        "points_for": round(row["points_for"], 2),
+        "points_rank": points_rank,
+        "points_against": round(row["points_against"], 2),
+        "points_against_rank": against_rank,
+        "longest_losing_streak": _longest(results, "L"),
+        "lowest_score": {"week": _week_sort_key(low_g["week"]), "points": round(own, 2),
+                         "opponent": opp, "opponent_points": round(opp_score, 2)},
+        "weeks_with_the_leagues_lowest_score": lows,
+        "weeks_in_last_place": sum(1 for w in weeks if ranks[w] == n),
+        "best_rank_all_season": min(ranks.values()),
+        "eliminated_by_week": _clinch_week(manager, season, roster, PLAYOFF_SPOTS, want=0),
+    }
+    if bad[0] < 0:
+        o_own, o_opp, o_opp_score, _ = _side(bad[1], manager)
+        facts["worst_loss"] = {"week": _week_sort_key(bad[1]["week"]), "opponent": o_opp,
+                               "score": f"{o_own:.2f}-{o_opp_score:.2f}"}
+    if rank == n:
+        facts["last_place"] = True
+        facts["clinched_last_place_by_week"] = _clinch_week(manager, season, roster, n - 1, want=0)
     return facts
 
 
@@ -409,6 +460,11 @@ def build(phase, all_games, roster, power, lineups, upcoming):
                          "career": career(m, year, all_games, roster)}
                         for m, s in sorted(seeds.items(), key=lambda kv: kv[1])]
         out["bye_note"] = bye_note(all_games, year)
+        pa_order = sorted(standings, key=lambda r: -r["points_against"])
+        against_rank = {r["manager"]: i + 1 for i, r in enumerate(pa_order)}
+        out["missed"] = [{"story": miss_story(r["manager"], i + 1, standings, season, roster,
+                                              points_rank[r["manager"]], against_rank[r["manager"]])}
+                         for i, r in reversed(list(enumerate(standings))) if i >= PLAYOFF_SPOTS]
     out["matchups"] = [matchup_facts(a, b, seeds, year, all_games, lineups, strength)
                        for a, b in pairings(phase, seeds, all_games, year, upcoming)]
     return out
