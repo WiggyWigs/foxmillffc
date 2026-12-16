@@ -83,6 +83,13 @@ def _center(draw, cx, cy, text, font, fill):
     draw.text((cx, cy), text, font=font, fill=fill, anchor="mm")
 
 
+def _caps(name):
+    """Upper-case a name for the header, keeping the small c in a Mc name
+    (McCumiskey -> McCUMISKEY), as the fronts print it."""
+    return " ".join("Mc" + w[2:].upper() if w.startswith("Mc") and len(w) > 2 else w.upper()
+                    for w in name.split())
+
+
 def _ordinal(n):
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
@@ -145,10 +152,10 @@ def draw_back(out_path, manager, team, seed, year, writeup, quote, quote_by, num
     # Header: name over team name.
     hl, ht, hr, hb = HEADER
     hw, hh = hr - hl, hb - ht
-    name_f = _fit(d, manager.upper(), hw, hh * 0.58, 110, 900)
+    name_f = _fit(d, _caps(manager), hw, hh * 0.58, 110, 900)
     team_f = _fit(d, team.upper(), hw, hh * 0.30, 52, 700)
     cx = (hl + hr) / 2
-    _center(d, cx, ht + hh * 0.36, manager.upper(), name_f, CREAM)
+    _center(d, cx, ht + hh * 0.36, _caps(manager), name_f, CREAM)
     _center(d, cx, ht + hh * 0.82, team.upper(), team_f, YELLOW)
 
     # Medallion.
@@ -190,7 +197,7 @@ def draw_back(out_path, manager, team, seed, year, writeup, quote, quote_by, num
         for line in q_lines:
             d.text((cx, y), line, font=bold, fill=NAVY, anchor="ma")
             y += round(line_h * 1.08)
-        d.text((cx, y + line_h * 0.2), f"\u2014 {quote_by.upper()}", font=by_f, fill=ORANGE, anchor="ma")
+        d.text((cx, y + line_h * 0.2), f"\u2014 {_caps(quote_by)}", font=by_f, fill=ORANGE, anchor="ma")
 
     # Ribbon.
     rl, rt, rr, rb = RIBBON
