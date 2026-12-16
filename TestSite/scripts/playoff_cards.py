@@ -8,7 +8,10 @@ data/stats.json:
 
   header      manager name, team name underneath
   medallion   "#<seed> SEED"
-  panel       the write-up (550 characters at most)
+  panel       the write-up, a divider, then the manager's quote
+              (550 characters at most together). Each entry in
+              playoff_writeups.json is {"writeup", "quote", "quote_by"};
+              quote_by defaults to the manager, and the quote is optional
   stat boxes  Reg. Season record, Points For (with league rank), Prev. Playoffs (seasons in
               the playoffs before this one) and Playoff Record before this
               season (byes don't count)
@@ -34,12 +37,14 @@ ASSETS_DIR = SITE_DIR / "assets"
 BLANK_BACK = ASSETS_DIR / "playoff-back-blank.jpg"
 BIG_SHOULDERS = ASSETS_DIR / "BigShouldersDisplay-Variable.ttf"
 BARLOW_MEDIUM = ASSETS_DIR / "BarlowSemiCondensed-Medium.ttf"
+BARLOW_SEMIBOLD = ASSETS_DIR / "BarlowSemiCondensed-SemiBold.ttf"
 
 PLAYOFF_GAME_TYPES = {"Quarterfinal", "Semifinal", "Championship"}
 MAX_WRITEUP_CHARS = 550
 
 NAVY = (17, 43, 71)
 YELLOW = (249, 215, 46)
+ORANGE = (246, 100, 31)
 CREAM = (255, 246, 228)
 
 # Zones measured on the 1060 x 1484 blank back: (left, top, right, bottom).
@@ -133,7 +138,7 @@ def card_numbers(stats, manager, year):
     ]
 
 
-def draw_back(out_path, manager, team, seed, year, writeup, numbers):
+def draw_back(out_path, manager, team, seed, year, writeup, quote, quote_by, numbers):
     img = Image.open(BLANK_BACK).convert("RGB")
     d = ImageDraw.Draw(img)
 
@@ -153,18 +158,39 @@ def draw_back(out_path, manager, team, seed, year, writeup, numbers):
     _center(d, mx, my - 18, f"#{seed}", num_f, NAVY)
     _center(d, mx, my + 42, "SEED", seed_f, NAVY)
 
-    # Write-up, largest size (from 38px down) that fits the panel.
+    # Write-up, then a divider, then the quote (centred, bolder) and who
+    # said it. Largest size (from 38px down) where it all fits the panel.
     pl, pt, pr, pb = PANEL
+    pw = pr - pl
     for size in range(38, 22, -1):
         body = ImageFont.truetype(str(BARLOW_MEDIUM), size)
-        lines = _wrap(d, writeup, body, pr - pl)
+        bold = ImageFont.truetype(str(BARLOW_SEMIBOLD), size + 2)
+        by_f = _shoulders(size, 800)
         line_h = round(size * 1.32)
-        if line_h * len(lines) <= pb - pt:
+        lines = _wrap(d, writeup, body, pw)
+        q_lines = _wrap(d, f"\u201c{quote}\u201d", bold, pw - 60) if quote else []
+        gap = round(line_h * 0.9)
+        total = line_h * len(lines)
+        if quote:
+            total += 2 * gap + round(line_h * 1.08) * len(q_lines) + line_h
+        if total <= pb - pt:
             break
-    y = pt + ((pb - pt) - line_h * len(lines)) / 2
+    y = pt + ((pb - pt) - total) / 2
     for line in lines:
         d.text((pl, y), line, font=body, fill=NAVY)
         y += line_h
+    if quote:
+        # Divider: two short orange rules either side of a diamond.
+        cy, cx = y + gap / 2 + line_h * 0.15, (pl + pr) / 2
+        r = 9
+        d.line([(cx - 190, cy), (cx - r - 14, cy)], fill=ORANGE, width=4)
+        d.line([(cx + r + 14, cy), (cx + 190, cy)], fill=ORANGE, width=4)
+        d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=ORANGE)
+        y += gap
+        for line in q_lines:
+            d.text((cx, y), line, font=bold, fill=NAVY, anchor="ma")
+            y += round(line_h * 1.08)
+        d.text((cx, y + line_h * 0.2), f"\u2014 {quote_by.upper()}", font=by_f, fill=ORANGE, anchor="ma")
 
     # Ribbon.
     rl, rt, rr, rb = RIBBON
@@ -216,18 +242,24 @@ def main():
         manager = s["manager"]
         base = CARDS_DIR / f"playoffs-{year}-{_slug(manager)}"
         front, back = base.with_name(base.name + "-front.jpg"), base.with_name(base.name + "-back.jpg")
-        writeup = writeups.get(manager)
+        entry = writeups.get(manager) or {}
+        if isinstance(entry, str):
+            entry = {"writeup": entry}
+        writeup = entry.get("writeup", "")
+        quote = entry.get("quote", "")
+        quote_by = entry.get("quote_by", manager)
         if back.exists():
             print(f"{back.name} exists; leaving it.")
             continue
         if not writeup or not front.exists():
             print(f"{manager}: waiting on {'a write-up' if not writeup else 'the front image'}.")
             continue
-        if len(writeup) > MAX_WRITEUP_CHARS:
-            print(f"{manager}: write-up is {len(writeup)} characters (limit {MAX_WRITEUP_CHARS}); skipped.")
+        length = len(writeup) + len(quote)
+        if length > MAX_WRITEUP_CHARS:
+            print(f"{manager}: write-up and quote are {length} characters (limit {MAX_WRITEUP_CHARS}); skipped.")
             continue
         numbers = card_numbers(stats, manager, year)
-        draw_back(back, manager, teams[manager], s["seed"], year, writeup, numbers)
+        draw_back(back, manager, teams[manager], s["seed"], year, writeup, quote, quote_by, numbers)
         print(f"Wrote {back.name}: {numbers}")
 
 
