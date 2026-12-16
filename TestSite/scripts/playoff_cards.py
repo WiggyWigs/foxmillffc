@@ -9,7 +9,7 @@ data/stats.json:
   header      manager name, team name underneath
   medallion   "#<seed> SEED"
   panel       the write-up (550 characters at most)
-  stat boxes  Reg. Season record, Final Standing, Prev. Playoffs (seasons in
+  stat boxes  Reg. Season record, Points For (with league rank), Prev. Playoffs (seasons in
               the playoffs before this one) and Playoff Record before this
               season (byes don't count)
   footer      "'<yy> PLAYOFFS · FOX MILL FFC"
@@ -53,7 +53,7 @@ STAT_BOXES = (1012, 1271)
 COLUMNS = [(45, 287), (294, 526), (532, 775), (782, 1017)]
 FOOTER = (175, 1298, 1000, 1422)
 
-LABELS = ["REG. SEASON", "FINAL STANDING", "PREV. PLAYOFFS", "PLAYOFF RECORD"]
+LABELS = ["REG. SEASON", "POINTS FOR", "PREV. PLAYOFFS", "PLAYOFF RECORD"]
 
 
 def _shoulders(size, weight):
@@ -104,7 +104,8 @@ def _wrap(draw, text, font, width):
 def card_numbers(stats, manager, year):
     standings = stats["current_standings"]["standings"]
     row = next(r for r in standings if r["manager"] == manager)
-    place = standings.index(row) + 1
+    by_points = sorted(standings, key=lambda r: r["points_for"], reverse=True)
+    points_rank = by_points.index(row) + 1
 
     seasons = stats["managers"][manager]["seasons"]
     before = [y for y in seasons if int(y) < year]
@@ -125,8 +126,8 @@ def card_numbers(stats, manager, year):
             l += 1
 
     return [
-        (_record(row["wins"], row["losses"], row.get("ties", 0)), f"{year} record"),
-        (_ordinal(place), f"of {len(standings)} teams"),
+        (_record(row["wins"], row["losses"], row.get("ties", 0)), ""),
+        (f"{row['points_for']:,.0f}", f"{_ordinal(points_rank)} in league"),
         (str(len(made)), f"{rate}% playoff rate"),
         (_record(w, l, t), f"before {year}"),
     ]
@@ -178,9 +179,12 @@ def draw_back(out_path, manager, team, seed, year, writeup, numbers):
         lab_f = _fit(d, label, cw, (bb - bt) * 0.62, 36, 800)
         _center(d, ccx, (bt + bb) / 2, label, lab_f, NAVY)
         val_f = _fit(d, value, cw - 30, (sb - st) * 0.55, 150, 900)
-        _center(d, ccx, st + (sb - st) * 0.42, value, val_f, NAVY)
-        cap_f = _fit(d, caption, cw, 40, 36, 700)
-        _center(d, ccx, st + (sb - st) * 0.84, caption.upper(), cap_f, NAVY)
+        # With no caption the number sits in the middle of its box.
+        val_y = st + (sb - st) * (0.42 if caption else 0.5)
+        _center(d, ccx, val_y, value, val_f, NAVY)
+        if caption:
+            cap_f = _fit(d, caption, cw, 40, 36, 700)
+            _center(d, ccx, st + (sb - st) * 0.84, caption.upper(), cap_f, NAVY)
 
     # Footer.
     fl, ft, fr, fb = FOOTER
