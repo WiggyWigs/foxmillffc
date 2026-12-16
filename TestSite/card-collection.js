@@ -53,4 +53,8 @@ const SPECIAL_CARDS = [
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
     file: "punishment-2026-daniel-bahamonde", preview: true },
+  // Playoff inserts: backs drawn by scripts/playoff_cards.py from
+  // scripts/playoff_writeups.json.
+  { year: 2026, section: "postseason", award: "#1 Seed", manager: "Blake Pratt",
+    file: "playoffs-2026-blake-pratt" },
 ];

@@ -1,0 +1,231 @@
+"""Draw the backs of the playoff insert trading cards.
+
+For every playoff seed of the current season that has both a write-up in
+playoff_writeups.json and a front image at
+images/cards/awards/playoffs-<year>-<first>-<last>-front.jpg, this writes
+the matching -back.jpg from the blank back in assets/ and the numbers in
+data/stats.json:
+
+  header      manager name, team name underneath
+  medallion   "#<seed> SEED"
+  panel       the write-up (550 characters at most)
+  stat boxes  Reg. Season record, Final Standing, Prev. Playoffs (seasons in
+              the playoffs before this one) and Playoff Record before this
+              season (byes don't count)
+  footer      "'<yy> PLAYOFFS · FOX MILL FFC"
+
+It never overwrites a back that already exists; delete one to redraw it.
+
+Usage: python playoff_cards.py
+"""
+
+import json
+import re
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+SITE_DIR = SCRIPT_DIR.parent
+STATS_PATH = SITE_DIR / "data" / "stats.json"
+WRITEUPS_PATH = SCRIPT_DIR / "playoff_writeups.json"
+CARDS_DIR = SITE_DIR / "images" / "cards" / "awards"
+ASSETS_DIR = SITE_DIR / "assets"
+BLANK_BACK = ASSETS_DIR / "playoff-back-blank.jpg"
+BIG_SHOULDERS = ASSETS_DIR / "BigShouldersDisplay-Variable.ttf"
+BARLOW_MEDIUM = ASSETS_DIR / "BarlowSemiCondensed-Medium.ttf"
+
+PLAYOFF_GAME_TYPES = {"Quarterfinal", "Semifinal", "Championship"}
+MAX_WRITEUP_CHARS = 550
+
+NAVY = (17, 43, 71)
+YELLOW = (249, 215, 46)
+CREAM = (255, 246, 228)
+
+# Zones measured on the 1060 x 1484 blank back: (left, top, right, bottom).
+HEADER = (70, 52, 760, 210)
+MEDALLION_CENTER = (916, 146)
+MEDALLION_TEXT_WIDTH = 150
+PANEL = (75, 262, 987, 800)
+RIBBON = (47, 842, 565, 923)
+BAND = (952, 1004)
+STAT_BOXES = (1012, 1271)
+COLUMNS = [(45, 287), (294, 526), (532, 775), (782, 1017)]
+FOOTER = (175, 1298, 1000, 1422)
+
+LABELS = ["REG. SEASON", "FINAL STANDING", "PREV. PLAYOFFS", "PLAYOFF RECORD"]
+
+
+def _shoulders(size, weight):
+    f = ImageFont.truetype(str(BIG_SHOULDERS), size)
+    f.set_variation_by_axes([weight])
+    return f
+
+
+def _fit(draw, text, max_w, max_h, start, weight):
+    """Largest Big Shoulders size (down from start) that fits the box."""
+    size = start
+    while size > 10:
+        f = _shoulders(size, weight)
+        l, t, r, b = draw.textbbox((0, 0), text, font=f)
+        if r - l <= max_w and b - t <= max_h:
+            return f
+        size -= 2
+    return _shoulders(size, weight)
+
+
+def _center(draw, cx, cy, text, font, fill):
+    draw.text((cx, cy), text, font=font, fill=fill, anchor="mm")
+
+
+def _ordinal(n):
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def _record(w, l, t=0):
+    return f"{w}-{l}" + (f"-{t}" if t else "")
+
+
+def _wrap(draw, text, font, width):
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if draw.textlength(trial, font=font) <= width:
+            line = trial
+        else:
+            lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    return lines
+
+
+def card_numbers(stats, manager, year):
+    standings = stats["current_standings"]["standings"]
+    row = next(r for r in standings if r["manager"] == manager)
+    place = standings.index(row) + 1
+
+    seasons = stats["managers"][manager]["seasons"]
+    before = [y for y in seasons if int(y) < year]
+    made = [y for y in before if seasons[y].get("made_playoffs")]
+    rate = round(100 * len(made) / len(before)) if before else 0
+
+    w = l = t = 0
+    for g in stats["games"]:
+        if g.get("game_type") not in PLAYOFF_GAME_TYPES or int(g["year"]) >= year:
+            continue
+        if manager not in (g["home_manager"], g["away_manager"]):
+            continue
+        if g.get("tie"):
+            t += 1
+        elif g["winner"] == manager:
+            w += 1
+        else:
+            l += 1
+
+    return [
+        (_record(row["wins"], row["losses"], row.get("ties", 0)), f"{year} record"),
+        (_ordinal(place), f"of {len(standings)} teams"),
+        (str(len(made)), f"{rate}% playoff rate"),
+        (_record(w, l, t), f"before {year}"),
+    ]
+
+
+def draw_back(out_path, manager, team, seed, year, writeup, numbers):
+    img = Image.open(BLANK_BACK).convert("RGB")
+    d = ImageDraw.Draw(img)
+
+    # Header: name over team name.
+    hl, ht, hr, hb = HEADER
+    hw, hh = hr - hl, hb - ht
+    name_f = _fit(d, manager.upper(), hw, hh * 0.58, 110, 900)
+    team_f = _fit(d, team.upper(), hw, hh * 0.30, 52, 700)
+    cx = (hl + hr) / 2
+    _center(d, cx, ht + hh * 0.36, manager.upper(), name_f, CREAM)
+    _center(d, cx, ht + hh * 0.82, team.upper(), team_f, YELLOW)
+
+    # Medallion.
+    mx, my = MEDALLION_CENTER
+    num_f = _fit(d, f"#{seed}", MEDALLION_TEXT_WIDTH, 90, 96, 900)
+    seed_f = _fit(d, "SEED", MEDALLION_TEXT_WIDTH * 0.8, 44, 44, 800)
+    _center(d, mx, my - 18, f"#{seed}", num_f, NAVY)
+    _center(d, mx, my + 42, "SEED", seed_f, NAVY)
+
+    # Write-up, largest size (from 38px down) that fits the panel.
+    pl, pt, pr, pb = PANEL
+    for size in range(38, 22, -1):
+        body = ImageFont.truetype(str(BARLOW_MEDIUM), size)
+        lines = _wrap(d, writeup, body, pr - pl)
+        line_h = round(size * 1.32)
+        if line_h * len(lines) <= pb - pt:
+            break
+    y = pt + ((pb - pt) - line_h * len(lines)) / 2
+    for line in lines:
+        d.text((pl, y), line, font=body, fill=NAVY)
+        y += line_h
+
+    # Ribbon.
+    rl, rt, rr, rb = RIBBON
+    rib_f = _fit(d, "THE NUMBERS", (rr - rl) * 0.8, (rb - rt) * 0.62, 64, 900)
+    _center(d, (rl + rr) / 2, (rt + rb) / 2, "THE NUMBERS", rib_f, CREAM)
+
+    # Band labels and stat boxes.
+    bt, bb = BAND
+    st, sb = STAT_BOXES
+    for (cl, cr), label, (value, caption) in zip(COLUMNS, LABELS, numbers):
+        ccx, cw = (cl + cr) / 2, cr - cl - 24
+        lab_f = _fit(d, label, cw, (bb - bt) * 0.62, 36, 800)
+        _center(d, ccx, (bt + bb) / 2, label, lab_f, NAVY)
+        val_f = _fit(d, value, cw - 30, (sb - st) * 0.55, 150, 900)
+        _center(d, ccx, st + (sb - st) * 0.42, value, val_f, NAVY)
+        cap_f = _fit(d, caption, cw, 40, 36, 700)
+        _center(d, ccx, st + (sb - st) * 0.84, caption.upper(), cap_f, NAVY)
+
+    # Footer.
+    fl, ft, fr, fb = FOOTER
+    foot = f"'{str(year)[-2:]} PLAYOFFS · FOX MILL FFC"
+    foot_f = _fit(d, foot, fr - fl, (fb - ft) * 0.5, 64, 800)
+    _center(d, (fl + fr) / 2, (ft + fb) / 2, foot, foot_f, CREAM)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, quality=92)
+
+
+def _slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def main():
+    stats = json.loads(STATS_PATH.read_text())
+    post = stats.get("postseason") or {}
+    year = post.get("season")
+    seeds = post.get("seeds") or []
+    if not year or not seeds:
+        print("No playoff seeds yet; nothing to draw.")
+        return
+
+    writeups = json.loads(WRITEUPS_PATH.read_text()).get(str(year), {})
+    teams = {r["manager"]: r["team_name"] for r in stats["current_standings"]["standings"]}
+
+    for s in seeds:
+        manager = s["manager"]
+        base = CARDS_DIR / f"playoffs-{year}-{_slug(manager)}"
+        front, back = base.with_name(base.name + "-front.jpg"), base.with_name(base.name + "-back.jpg")
+        writeup = writeups.get(manager)
+        if back.exists():
+            print(f"{back.name} exists; leaving it.")
+            continue
+        if not writeup or not front.exists():
+            print(f"{manager}: waiting on {'a write-up' if not writeup else 'the front image'}.")
+            continue
+        if len(writeup) > MAX_WRITEUP_CHARS:
+            print(f"{manager}: write-up is {len(writeup)} characters (limit {MAX_WRITEUP_CHARS}); skipped.")
+            continue
+        numbers = card_numbers(stats, manager, year)
+        draw_back(back, manager, teams[manager], s["seed"], year, writeup, numbers)
+        print(f"Wrote {back.name}: {numbers}")
+
+
+if __name__ == "__main__":
+    main()
