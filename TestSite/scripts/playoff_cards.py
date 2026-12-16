@@ -1,9 +1,9 @@
 """Draw the backs of the playoff insert trading cards.
 
-For every playoff seed of the current season that has both a write-up in
-playoff_writeups.json and a front image at
-images/cards/awards/playoffs-<year>-<first>-<last>-front.jpg, this writes
-the matching -back.jpg from the blank back in assets/ and the numbers in
+For every playoff seed of the current season that has a write-up in
+playoff_writeups.json, this writes
+images/cards/awards/playoffs-<year>-<first>-<last>-back.jpg (the front,
+-front.jpg, is supplied artwork) from the blank back in assets/ and the numbers in
 data/stats.json:
 
   header      manager name, team name underneath
@@ -258,9 +258,11 @@ def main():
         if back.exists():
             print(f"{back.name} exists; leaving it.")
             continue
-        if not writeup or not front.exists():
-            print(f"{manager}: waiting on {'a write-up' if not writeup else 'the front image'}.")
+        if not writeup:
+            print(f"{manager}: waiting on a write-up.")
             continue
+        if not front.exists():
+            print(f"{manager}: no front yet ({front.name}); drawing the back anyway.")
         length = len(writeup) + len(quote)
         if length > MAX_WRITEUP_CHARS:
             print(f"{manager}: write-up and quote are {length} characters (limit {MAX_WRITEUP_CHARS}); skipped.")
