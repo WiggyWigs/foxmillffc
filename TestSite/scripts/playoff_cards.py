@@ -101,7 +101,9 @@ def _record(w, l, t=0):
 
 def _wrap(draw, text, font, width):
     lines, line = [], ""
-    for word in text.split():
+    # Split on plain spaces only, so a non-breaking space (Round\u00a01)
+    # keeps its words on one line.
+    for word in text.split(" "):
         trial = f"{line} {word}".strip()
         if draw.textlength(trial, font=font) <= width:
             line = trial
