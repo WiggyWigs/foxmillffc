@@ -61,7 +61,6 @@ const SPECIAL_CARDS = [
   // to playoff_writeups.json, rerun playoff_cards.py and drop preview.
   { year: 2026, section: "postseason", award: "#2 Seed", manager: "Eddie McCumiskey",
     file: "playoffs-2026-eddie-mccumiskey", preview: true },
-  // Hidden until the front image is in.
   { year: 2026, section: "postseason", award: "#3 Seed", manager: "Daniel Bahamonde",
-    file: "playoffs-2026-daniel-bahamonde", preview: true },
+    file: "playoffs-2026-daniel-bahamonde" },
 ];
