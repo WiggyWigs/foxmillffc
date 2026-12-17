@@ -57,10 +57,8 @@ const SPECIAL_CARDS = [
   // scripts/playoff_writeups.json.
   { year: 2026, section: "postseason", award: "#1 Seed", manager: "Blake Pratt",
     file: "playoffs-2026-blake-pratt" },
-  // Hidden until Eddie's quote is in: then delete the back, add the quote
-  // to playoff_writeups.json, rerun playoff_cards.py and drop preview.
   { year: 2026, section: "postseason", award: "#2 Seed", manager: "Eddie McCumiskey",
-    file: "playoffs-2026-eddie-mccumiskey", preview: true },
+    file: "playoffs-2026-eddie-mccumiskey" },
   { year: 2026, section: "postseason", award: "#3 Seed", manager: "Daniel Bahamonde",
     file: "playoffs-2026-daniel-bahamonde" },
   { year: 2026, section: "postseason", award: "#4 Seed", manager: "Greg Wigton",
