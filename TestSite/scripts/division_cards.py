@@ -2,7 +2,9 @@
 
 The back is the same every year: the platinum frame in
 assets/division-back-frame.jpg with the league trophy
-(assets/division-trophy.png) at 75% in the lower part of the card. This
+(assets/division-trophy.png) at 75% in the lower part of the card. The
+trophy art has a blank pillar; the script engraves the card's year and
+DIVISION CHAMPION on it, so the same art works every season. This
 script adds, for every manager listed under a season in
 division_writeups.json:
 
@@ -23,7 +25,7 @@ import json
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SITE_DIR = SCRIPT_DIR.parent
@@ -77,9 +79,42 @@ def _wrap(draw, text, font, width):
     return lines + [line]
 
 
-def _template():
+def _engrave(trophy, year):
+    """Raised silver lettering on the trophy's pillar, like the original
+    artwork: the year, a divider, DIVISION CHAMPION, a divider. Coordinates
+    are on the 1024 x 1536 trophy image."""
+    w, h = trophy.size
+    mask = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(mask)
+    cx = w / 2
+    d.text((cx, 1010), str(year), font=_font(CINZEL, 118, 700), fill=255, anchor="mm")
+    for y in (1110, 1318):
+        d.line((cx - 180, y, cx - 22, y), fill=255, width=4)
+        d.line((cx + 22, y, cx + 180, y), fill=255, width=4)
+        d.polygon([(cx, y - 11), (cx + 11, y), (cx, y + 11), (cx - 11, y)], fill=255)
+    f = _font(CINZEL, 66, 700)
+    d.text((cx, 1180), "DIVISION", font=f, fill=255, anchor="mm")
+    d.text((cx, 1252), "CHAMPION", font=f, fill=255, anchor="mm")
+
+    shadow = Image.new("RGBA", (w, h), (10, 10, 12, 0))
+    shadow.putalpha(mask.filter(ImageFilter.GaussianBlur(3)).point(lambda v: round(v * 0.8)))
+    trophy.alpha_composite(shadow, (3, 5))
+    # Metal: bright at the top of each letter, darker toward the bottom.
+    band = Image.new("L", (w, h), 0)
+    for top, bottom in ((950, 1070), (1145, 1290)):
+        band.paste(Image.linear_gradient("L").resize((w, bottom - top)), (0, top))
+    metal = Image.merge("RGB", [band.point(lambda v: round(250 - v * 0.45))] * 3).convert("RGBA")
+    metal.putalpha(mask)
+    trophy.alpha_composite(metal)
+    edge = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    edge.putalpha(mask.filter(ImageFilter.FIND_EDGES).point(lambda v: round(v * 0.6)))
+    trophy.alpha_composite(edge, (-1, -1))
+    return trophy
+
+
+def _template(year):
     img = Image.open(FRAME).convert("RGBA")
-    trophy = Image.open(TROPHY).convert("RGBA")
+    trophy = _engrave(Image.open(TROPHY).convert("RGBA"), year)
     trophy = trophy.crop(trophy.getchannel("A").getbbox())
     l, t, r, b = TROPHY_BOX
     scale = min((r - l) / trophy.width, (b - t) / trophy.height)
@@ -90,7 +125,7 @@ def _template():
 
 
 def draw_back(out_path, year, title, writeup):
-    img = _template()
+    img = _template(year)
     d = ImageDraw.Draw(img)
 
     # Title: Cinzel, letter-spaced, as large as fits between the laurels.
