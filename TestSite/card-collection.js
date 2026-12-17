@@ -68,4 +68,7 @@ const SPECIAL_CARDS = [
     file: "playoffs-2026-greg-wigton", preview: true },
   { year: 2026, section: "postseason", award: "#5 Seed", manager: "Brian Harris",
     file: "playoffs-2026-brian-harris" },
+  // Hidden until the front image is in.
+  { year: 2026, section: "postseason", award: "#6 Seed", manager: "Josh Davis",
+    file: "playoffs-2026-josh-davis", preview: true },
 ];
