@@ -440,7 +440,8 @@ function openModal(s, card, focusBadgeId) {
 // its flip, no details.
 function openSpecialModal(c) {
   document.getElementById("pcModalBadge").textContent = `${c.year} Trading Card`;
-  document.getElementById("pcModalName").textContent = "Special Insert";
+  document.getElementById("pcModalName").textContent =
+    c.section === "postseason" ? "Post Season Collection" : "Special Insert";
   const box = document.getElementById("pcModalCard");
   if (c.seasonBack) {
     // The regular season back (rank's template and game list), with a

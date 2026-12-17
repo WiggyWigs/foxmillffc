@@ -53,4 +53,18 @@ const SPECIAL_CARDS = [
   // Paintball parallel of the 2025 Last Place card, issued in the 2026 set.
   { year: 2026, section: "recognition", award: "Paintball Parallel", manager: "Daniel Bahamonde",
     file: "punishment-2026-daniel-bahamonde", preview: true },
+  // Playoff inserts: backs drawn by scripts/playoff_cards.py from
+  // scripts/playoff_writeups.json.
+  { year: 2026, section: "postseason", award: "#1 Seed", manager: "Blake Pratt",
+    file: "playoffs-2026-blake-pratt" },
+  { year: 2026, section: "postseason", award: "#2 Seed", manager: "Eddie McCumiskey",
+    file: "playoffs-2026-eddie-mccumiskey" },
+  { year: 2026, section: "postseason", award: "#3 Seed", manager: "Daniel Bahamonde",
+    file: "playoffs-2026-daniel-bahamonde" },
+  { year: 2026, section: "postseason", award: "#4 Seed", manager: "Greg Wigton",
+    file: "playoffs-2026-greg-wigton" },
+  { year: 2026, section: "postseason", award: "#5 Seed", manager: "Brian Harris",
+    file: "playoffs-2026-brian-harris" },
+  { year: 2026, section: "postseason", award: "#6 Seed", manager: "Josh Davis",
+    file: "playoffs-2026-josh-davis" },
 ];
