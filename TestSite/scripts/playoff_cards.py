@@ -177,7 +177,13 @@ def draw_back(out_path, manager, team, seed, year, writeup, quote, quote_by, num
         by_f = _shoulders(size, 800)
         line_h = round(size * 1.32)
         lines = _wrap(d, writeup, body, pw)
-        q_lines = _wrap(d, f"\u201c{quote}\u201d", bold, pw - 60) if quote else []
+        # Keep the quote's last two words together so it never ends on
+        # a lone word.
+        q_text = quote
+        if " " in q_text:
+            head, tail = q_text.rsplit(" ", 1)
+            q_text = f"{head}\u00a0{tail}"
+        q_lines = _wrap(d, f"\u201c{q_text}\u201d", bold, pw - 60) if quote else []
         gap = round(line_h * 0.9)
         total = line_h * len(lines)
         if quote:
