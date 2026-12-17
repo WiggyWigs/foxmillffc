@@ -63,9 +63,8 @@ const SPECIAL_CARDS = [
     file: "playoffs-2026-eddie-mccumiskey", preview: true },
   { year: 2026, section: "postseason", award: "#3 Seed", manager: "Daniel Bahamonde",
     file: "playoffs-2026-daniel-bahamonde" },
-  // Hidden until the front image is in.
   { year: 2026, section: "postseason", award: "#4 Seed", manager: "Greg Wigton",
-    file: "playoffs-2026-greg-wigton", preview: true },
+    file: "playoffs-2026-greg-wigton" },
   { year: 2026, section: "postseason", award: "#5 Seed", manager: "Brian Harris",
     file: "playoffs-2026-brian-harris" },
   { year: 2026, section: "postseason", award: "#6 Seed", manager: "Josh Davis",
