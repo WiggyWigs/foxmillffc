@@ -13,9 +13,9 @@ data/stats.json:
               playoff_writeups.json is {"writeup", "quote", "quote_by",
               "team"}; quote_by defaults to the manager, team to the
               league's team name, and the quote is optional
-  stat boxes  Reg. Season record, Points For (with league rank), Prev. Playoffs (seasons in
-              the playoffs before this one) and Playoff Record before this
-              season (byes don't count)
+  stat boxes  Reg. Season record, Points For (with league rank), Playoff
+              Appearances (this season included, with the share of seasons)
+              and Playoff Record before this season (byes don't count)
   footer      "'<yy> PLAYOFFS · FOX MILL FFC"
 
 It never overwrites a back that already exists; delete one to redraw it.
@@ -59,7 +59,7 @@ STAT_BOXES = (1012, 1271)
 COLUMNS = [(45, 287), (294, 526), (532, 775), (782, 1017)]
 FOOTER = (175, 1298, 1000, 1422)
 
-LABELS = ["REG. SEASON", "POINTS FOR", "PREV. PLAYOFFS", "PLAYOFF RECORD"]
+LABELS = ["REG. SEASON", "POINTS FOR", "PLAYOFF APPEARANCES", "PLAYOFF RECORD"]
 
 
 def _shoulders(size, weight):
@@ -123,9 +123,11 @@ def card_numbers(stats, manager, year):
     points_rank = by_points.index(row) + 1
 
     seasons = stats["managers"][manager]["seasons"]
-    before = [y for y in seasons if int(y) < year]
-    made = [y for y in before if seasons[y].get("made_playoffs")]
-    rate = round(100 * len(made) / len(before)) if before else 0
+    # Playoff appearances count this season: every card is for a playoff
+    # seed, and made_playoffs isn't set until the season is over.
+    played = [y for y in seasons if int(y) <= year]
+    made = [y for y in played if int(y) == year or seasons[y].get("made_playoffs")]
+    rate = round(100 * len(made) / len(played))
 
     w = l = t = 0
     for g in stats["games"]:
@@ -216,9 +218,12 @@ def draw_back(out_path, manager, team, seed, year, writeup, quote, quote_by, num
     # Band labels and stat boxes.
     bt, bb = BAND
     st, sb = STAT_BOXES
+    # One size for all four labels: the largest the longest one allows.
+    lab_size = min(_fit(d, label, cr - cl - 12, (bb - bt) * 0.62, 36, 800).size
+                   for (cl, cr), label in zip(COLUMNS, LABELS))
+    lab_f = _shoulders(lab_size, 800)
     for (cl, cr), label, (value, caption) in zip(COLUMNS, LABELS, numbers):
         ccx, cw = (cl + cr) / 2, cr - cl - 24
-        lab_f = _fit(d, label, cw, (bb - bt) * 0.62, 36, 800)
         _center(d, ccx, (bt + bb) / 2, label, lab_f, NAVY)
         val_f = _fit(d, value, cw - 30, (sb - st) * 0.55, 150, 900)
         # With no caption the number sits in the middle of its box.
