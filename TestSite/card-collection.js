@@ -63,4 +63,7 @@ const SPECIAL_CARDS = [
     file: "playoffs-2026-eddie-mccumiskey", preview: true },
   { year: 2026, section: "postseason", award: "#3 Seed", manager: "Daniel Bahamonde",
     file: "playoffs-2026-daniel-bahamonde" },
+  // Hidden until Brian's quote is in (redraw the back with it, then drop preview).
+  { year: 2026, section: "postseason", award: "#5 Seed", manager: "Brian Harris",
+    file: "playoffs-2026-brian-harris", preview: true },
 ];
