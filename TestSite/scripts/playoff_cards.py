@@ -10,8 +10,9 @@ data/stats.json:
   medallion   "#<seed> SEED"
   panel       the write-up, a divider, then the manager's quote
               (550 characters at most together). Each entry in
-              playoff_writeups.json is {"writeup", "quote", "quote_by"};
-              quote_by defaults to the manager, and the quote is optional
+              playoff_writeups.json is {"writeup", "quote", "quote_by",
+              "team"}; quote_by defaults to the manager, team to the
+              league's team name, and the quote is optional
   stat boxes  Reg. Season record, Points For (with league rank), Prev. Playoffs (seasons in
               the playoffs before this one) and Playoff Record before this
               season (byes don't count)
@@ -263,6 +264,8 @@ def main():
         writeup = entry.get("writeup", "")
         quote = entry.get("quote", "")
         quote_by = entry.get("quote_by", manager)
+        # "team" overrides the league's team name, to match the front.
+        team = entry.get("team", teams[manager])
         if back.exists():
             print(f"{back.name} exists; leaving it.")
             continue
@@ -276,7 +279,7 @@ def main():
             print(f"{manager}: write-up and quote are {length} characters (limit {MAX_WRITEUP_CHARS}); skipped.")
             continue
         numbers = card_numbers(stats, manager, year)
-        draw_back(back, manager, teams[manager], s["seed"], year, writeup, quote, quote_by, numbers)
+        draw_back(back, manager, team, s["seed"], year, writeup, quote, quote_by, numbers)
         print(f"Wrote {back.name}: {numbers}")
 
 
