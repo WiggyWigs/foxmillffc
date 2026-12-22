@@ -5,11 +5,9 @@
   },
   "Daniel Bahamonde": {
     "queue": [
-      0,
-      1,
       2
     ],
-    "last_used": 3
+    "last_used": 1
   },
   "Josh Davis": {
     "queue": [],
@@ -17,11 +15,9 @@
   },
   "Eddie McCumiskey": {
     "queue": [
-      0,
-      1,
       2
     ],
-    "last_used": 3
+    "last_used": 1
   },
   "Brian Kleinhenz": {
     "queue": [],
@@ -39,7 +35,11 @@
     "last_used": 0
   },
   "Brian Harris": {
-    "queue": [],
-    "last_used": 0
+    "queue": [
+      3,
+      0,
+      4
+    ],
+    "last_used": 1
   }
 }

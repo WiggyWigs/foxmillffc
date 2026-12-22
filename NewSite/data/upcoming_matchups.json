@@ -1,18 +1,18 @@
 {
   "year": 2026,
-  "week": 15,
+  "week": 16,
   "matchups": [
     {
-      "away_manager": "Brian Harris",
-      "away_team": "Tomahawk Piranhas",
-      "home_manager": "Greg Wigton",
-      "home_team": "The Invisible Hand"
+      "away_manager": "Greg Wigton",
+      "away_team": "The Invisible Hand",
+      "home_manager": "Blake Pratt",
+      "home_team": "Butt Stuff"
     },
     {
-      "away_manager": "Josh Davis",
-      "away_team": "Jash\u2019s Big Booty H0es",
-      "home_manager": "Daniel Bahamonde",
-      "home_team": "Freakin Ricans"
+      "away_manager": "Daniel Bahamonde",
+      "away_team": "Freakin Ricans",
+      "home_manager": "Eddie McCumiskey",
+      "home_team": "She's Tuten from Herbert"
     }
   ]
 }
