@@ -46,20 +46,35 @@ function renderRecap(data) {
   const recap = data.weekly_recap || {};
 
   const prevHeading = document.getElementById("recap-previous-heading");
-  if (prevHeading && recap.previous_weekend_week != null) {
-    prevHeading.textContent = `Week ${recap.previous_weekend_week} - Impact Game`;
-  }
-
-  const prevSubtitle = document.getElementById("recap-previous-subtitle");
-  if (prevSubtitle && recap.previous_weekend_away_team && recap.previous_weekend_home_team) {
-    prevSubtitle.textContent = `${recap.previous_weekend_away_team} vs ${recap.previous_weekend_home_team}`;
-  }
-
-  const prevWrap = document.getElementById("recap-previous-wrap");
-  if (recap.previous_weekend) {
-    prevWrap.innerHTML = `<p class="recap-text">${recap.previous_weekend}</p>`;
+  // Quarterfinals / Semifinals just played: every game gets its own recap
+  // in place of the single Impact Game.
+  if (Array.isArray(recap.playoff_recaps) && recap.playoff_recaps.length) {
+    if (prevHeading) prevHeading.textContent = `${recap.playoff_round}s - Recaps`;
+    const sub = document.getElementById("recap-previous-subtitle");
+    if (sub) sub.style.display = "none";
+    const score = (n) => Number(n).toFixed(2);
+    document.getElementById("recap-previous-wrap").innerHTML = recap.playoff_recaps.map((r) => `
+      <div class="playoff-recap">
+        <p class="recap-matchup-subtitle">${escapeHtml(r.away_team)} ${score(r.away_score)} vs ${escapeHtml(r.home_team)} ${score(r.home_score)}</p>
+        ${r.text ? `<p class="recap-text">${escapeHtml(r.text)}</p>`
+                 : `<p class="load-state">Recap not available.</p>`}
+      </div>`).join("");
   } else {
-    prevWrap.innerHTML = `<p class="load-state">No recap yet — check back after this week's games.</p>`;
+    if (prevHeading && recap.previous_weekend_week != null) {
+      prevHeading.textContent = `Week ${recap.previous_weekend_week} - Impact Game`;
+    }
+
+    const prevSubtitle = document.getElementById("recap-previous-subtitle");
+    if (prevSubtitle && recap.previous_weekend_away_team && recap.previous_weekend_home_team) {
+      prevSubtitle.textContent = `${recap.previous_weekend_away_team} vs ${recap.previous_weekend_home_team}`;
+    }
+
+    const prevWrap = document.getElementById("recap-previous-wrap");
+    if (recap.previous_weekend) {
+      prevWrap.innerHTML = `<p class="recap-text">${recap.previous_weekend}</p>`;
+    } else {
+      prevWrap.innerHTML = `<p class="load-state">No recap yet — check back after this week's games.</p>`;
+    }
   }
 
   const gotwHeading = document.getElementById("recap-gotw-heading");
@@ -81,7 +96,9 @@ function renderRecap(data) {
 
   const highsLowsHeading = document.getElementById("callouts-heading");
   if (highsLowsHeading) {
-    highsLowsHeading.textContent = recap.previous_weekend_week != null
+    highsLowsHeading.textContent = recap.playoff_round
+      ? `${recap.playoff_round}s Highs and Lows`
+      : recap.previous_weekend_week != null
       ? `Week ${recap.previous_weekend_week} Highs and Lows`
       : "Highs and Lows";
   }
@@ -106,6 +123,8 @@ function renderWeekBadges(data) {
   const pc = data.player_cards;
   const season = pc?.seasons?.[pc.current_season];
   if (!section || !list || !season || typeof weekBadgeHighlights !== "function") return;
+  // Cards lock after Week 14: no badge section in playoff weeks.
+  if (data.weekly_recap?.playoff_round) return;
 
   const week = season.through_week;
   const rows = weekBadgeHighlights(season, week);
@@ -407,6 +426,14 @@ function renderPostSeason(data) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
+  // Once the playoffs are underway, the regular-season-only sections go too.
+  if (ps.phase !== "week14_done") {
+    ["stat-divider", "stat-section", "standings-divider", "standings-section",
+     "power-divider", "power-section", "power-criteria"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    });
+  }
 
   const esc = escapeHtml;
   const para = (txt) => (txt || "").split(/\n\s*\n/).map((p) => `<p class="recap-text">${esc(p.trim())}</p>`).join("");
@@ -455,11 +482,35 @@ function renderPostSeason(data) {
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
     parts.push(ps.matchups.map((m) => {
       const side = (s) => `#${s.seed} ${esc(s.manager)} <span class="ps-rec">(${esc(s.record)})</span>`;
-      const odds = Object.entries(m.win_chance_from_season_scoring || {})
-        .map(([k, v]) => `${esc(k.split(" ")[0])} ${v}%`).join(" · ");
+      // Semifinals: higher seed on top, names stacked and centered between
+      // mini versions of each manager's playoff card.
+      if (ps.round === "Semifinal") {
+        const [top, bottom] = [m.away, m.home].sort((x, y) => x.seed - y.seed);
+        const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const card = (s) => `<img class="ps-mini-card" alt="${esc(s.manager)} playoff card"
+          src="images/cards/awards/playoffs-${ps.season}-${slug(s.manager)}-front.jpg"
+          onerror="this.style.visibility='hidden'">`;
+        m = Object.assign({}, m, { _head: `
+          <div class="ps-matchup-head ps-head-cards">
+            ${card(top)}
+            <div class="ps-head-names">
+              <div>${side(top)}</div>
+              <div class="ps-vs ps-vs-line">vs</div>
+              <div>${side(bottom)}</div>
+            </div>
+            ${card(bottom)}
+          </div>` });
+      }
+
+      const chance = m.win_chance_from_season_scoring || {};
+      const order = ps.round === "Semifinal"
+        ? [m.away, m.home].sort((x, y) => x.seed - y.seed).map((x) => x.manager)
+        : Object.keys(chance);
+      const odds = order.filter((k) => k in chance)
+        .map((k) => `${esc(k.split(" ")[0])} ${chance[k]}%`).join(" · ");
       return `
         <div class="ps-matchup${ps.round === "Championship" ? " ps-final" : ""}">
-          <div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>
+          ${m._head || `<div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>`}
           ${odds ? `<div class="ps-odds">Win chance from season scoring: ${odds}</div>` : ""}
           <div class="ps-bar"></div>
           ${m.narrative ? para(m.narrative) : missing}
