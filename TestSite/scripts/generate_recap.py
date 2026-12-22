@@ -535,14 +535,17 @@ def get_week_games(stats):
     latest_week = max(week_num(g["week"]) for g in season_games)
     week_games = [g for g in season_games if week_num(g["week"]) == latest_week]
 
-    enriched = []
-    for g in week_games:
-        away, home = g["away_manager"], g["home_manager"]
-        h2h_games = [
-            gg for gg in stats["games"]
-            if {gg["away_manager"], gg["home_manager"]} == {away, home}
-        ]
-        enriched.append({
+    return [enrich_game(g, stats) for g in week_games], latest_week, current_year
+
+
+def enrich_game(g, stats):
+    """One game from the log with the H2H context every recap uses."""
+    away, home = g["away_manager"], g["home_manager"]
+    h2h_games = [
+        gg for gg in stats["games"]
+        if {gg["away_manager"], gg["home_manager"]} == {away, home}
+    ]
+    return {
             "away_manager": away, "away_team": g["away_team"], "away_score": g["away_score"],
             "home_manager": home, "home_team": g["home_team"], "home_score": g["home_score"],
             "margin": round(g["score_diff"], 2),
@@ -554,8 +557,7 @@ def get_week_games(stats):
             "h2h_record_before_this_game": h2h_text(
                 away, home, [gg for gg in stats["games"] if gg is not g]) or "they had never met",
             "series_story": series_story(g, stats["games"]),
-        })
-    return enriched, latest_week, current_year
+    }
 
 
 def standings_ranks(stats):
@@ -1600,6 +1602,9 @@ def build_playoff_recap_prompt(game, round_label, week, year, stats, lore, old_s
         game, week, year, stats, lore, old_stats, rotation_state
     )
     context["round"] = round_label
+    # Both teams are already in the playoffs: odds of making them mean nothing now.
+    context.pop("away_season_playoff_probability_trend", None)
+    context.pop("home_season_playoff_probability_trend", None)
 
     system = (
         "You write short fantasy football playoff recap blurbs for a "
@@ -1636,13 +1641,43 @@ def build_playoff_recap_prompt(game, round_label, week, year, stats, lore, old_s
         "real ammunition, not just optional color."
     )
     user = (
-        f"Write the recap of this {round_label} game, Week {week}, "
-        f"{year}:\n{json.dumps(context, indent=2)}\n\n"
+        f"Write the recap of this {year} {round_label} game (never call it "
+        f"a week number):\n{json.dumps(context, indent=2)}\n\n"
         f"Mention the final score (high score first, e.g. '117.76 to 72.60', whoever it's about) and margin. This is a real playoff "
         f"elimination game (or the path to the championship) — the "
         f"stakes matter, make that clear."
     )
     return system, user, away_team, home_team
+
+
+PLAYOFF_RECAP_ROUNDS = {"qf_done": "Quarterfinal", "sf_done": "Semifinal"}
+
+
+def generate_playoff_recaps(round_label, year, stats, lore, old_stats, tone, rotation_state):
+    """A recap for EVERY game of the playoff round just played (the
+    Quarterfinals or the Semifinals: two games each). Replaces the
+    single Impact Game in those weeks. Each recap fails softly on its own."""
+    games = [g for g in stats["games"] if g["year"] == year and g["game_type"] == round_label]
+    recaps = []
+    for g in sorted(games, key=lambda g: (g["away_manager"], g["home_manager"])):
+        eg = enrich_game(g, stats)
+        # Lineups are saved under ESPN's week number (P1 = Week 15).
+        espn_week = REGULAR_SEASON_WEEKS + int(str(g["week"]).lstrip("P"))
+        entry = {
+            "round": round_label,
+            "away_manager": g["away_manager"], "away_team": g["away_team"], "away_score": g["away_score"],
+            "home_manager": g["home_manager"], "home_team": g["home_team"], "home_score": g["home_score"],
+            "text": None,
+        }
+        try:
+            system, user, _, _ = build_playoff_recap_prompt(
+                eg, round_label, espn_week, year, stats, lore, old_stats, tone, rotation_state)
+            entry["text"] = fix_meeting_count(call_claude(system, user), eg["all_time_meetings"])
+            print(f"{round_label} recap written: {g['away_manager']} vs {g['home_manager']}.")
+        except Exception as e:
+            print(f"WARNING: {round_label} recap failed for {g['away_manager']} vs {g['home_manager']}: {e}")
+        recaps.append(entry)
+    return recaps
 
 
 def get_champion_season_summary(manager, year, all_games):
@@ -2012,7 +2047,7 @@ def build_see_you_prompt(story, flavor, tone, punishment):
 
 POSTSEASON_ROUND_STYLE = {
     "Quarterfinal": (120, 160, "a first-round playoff preview"),
-    "Semifinal": (170, 220, "a semifinal preview with real pomp and circumstance — "
+    "Semifinal": (210, 240, "a semifinal preview with real pomp and circumstance — "
                   "the stakes are a trip to the championship game, so write it bigger "
                   "than a regular-season preview"),
     "Championship": (320, 400, "THE championship game preview — the biggest stage of the "
@@ -2949,6 +2984,15 @@ def main():
     rotation_state = load_lore_rotation_state()
     tone = load_narrative_tone()
     week_games, week, year = get_week_games(stats)
+    playoff_round = (PLAYOFF_RECAP_ROUNDS.get(determine_recap_phase(stats.get("games", []), year))
+                     if year else None)
+    playoff_recaps = None
+    if playoff_round:
+        try:
+            playoff_recaps = generate_playoff_recaps(playoff_round, year, stats, lore, old_stats,
+                                                     tone, rotation_state)
+        except Exception as e:
+            print(f"WARNING: {playoff_round} recaps failed: {e}")
 
     recap_text = None
     recap_away_team = recap_home_team = None
@@ -2964,7 +3008,9 @@ def main():
     # --- Previous Weekend Recap: always the closest game ---
     closest_game = None
     try:
-        if week_games:
+        if playoff_round:
+            print(f"{playoff_round}s just played: every game gets a recap; no Impact Game.")
+        elif week_games:
             impact = None
             impacts = {}
             if week == FINAL_REGULAR_WEEK:
@@ -3253,6 +3299,7 @@ def main():
         print("No Club History game selected this week (ingest_csv.py found no candidate).")
 
     if (recap_text is None and gotw_text is None and postseason_data is None
+            and not playoff_recaps
             and points_champion_data is None
             and not any(callouts.values())
             and current_highest_scoring_players is None
@@ -3292,6 +3339,8 @@ def main():
         "honorable_mention_away_score": honorable_mention_away_score,
         "honorable_mention_home_score": honorable_mention_home_score,
         "box_scores": box_scores,
+        "playoff_round": playoff_round,
+        "playoff_recaps": playoff_recaps,
         "game_of_the_week": gotw_text,
         "game_of_the_week_week": upcoming.get("week") if upcoming else None,
         "game_of_the_week_matchup": gotw_matchup,  # structured, for next week's result lookup
