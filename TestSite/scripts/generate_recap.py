@@ -3274,6 +3274,23 @@ def main():
         print(f"WARNING: record_books_entries computation failed: {e}")
         record_books_entries = []
 
+    # Playoff weeks: everything above keys off Week 14 (get_week_games is
+    # regular-season only), so it would repeat last week. Keep just the
+    # round's lowest score (Ice Cold) and its all-time playoff-score
+    # Record Books entries (Top 5 / Bottom 5 playoff games).
+    if playoff_round:
+        round_games = [g for g in stats["games"]
+                       if g["year"] == year and g["game_type"] == playoff_round]
+        try:
+            callouts = {"lowest_scoring_team": callout_lowest_scoring_team(round_games)}
+        except Exception as e:
+            print(f"WARNING: {playoff_round} Ice Cold callout failed: {e}")
+            callouts = {}
+        record_books_entries = [e for e in record_books_entries
+                                if e["kind"] in ("top_playoff_score", "bottom_playoff_score")]
+        print(f"{playoff_round}s: Ice Cold only; Record Books limited to playoff scores "
+              f"({len(record_books_entries)} entries).")
+
     # "This Week in Club History" — ingest_csv.py already picked the game
     # (stats["week_in_history"]); here we just write its narrative. No
     # lore is used for this one, by design (see build_week_in_history_prompt).

@@ -96,7 +96,9 @@ function renderRecap(data) {
 
   const highsLowsHeading = document.getElementById("callouts-heading");
   if (highsLowsHeading) {
-    highsLowsHeading.textContent = recap.previous_weekend_week != null
+    highsLowsHeading.textContent = recap.playoff_round
+      ? `${recap.playoff_round}s Highs and Lows`
+      : recap.previous_weekend_week != null
       ? `Week ${recap.previous_weekend_week} Highs and Lows`
       : "Highs and Lows";
   }
