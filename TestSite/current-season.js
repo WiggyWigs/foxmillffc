@@ -426,6 +426,14 @@ function renderPostSeason(data) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
+  // Once the playoffs are underway, the regular-season-only sections go too.
+  if (ps.phase !== "week14_done") {
+    ["stat-divider", "stat-section", "standings-divider", "standings-section",
+     "power-divider", "power-section", "power-criteria"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    });
+  }
 
   const esc = escapeHtml;
   const para = (txt) => (txt || "").split(/\n\s*\n/).map((p) => `<p class="recap-text">${esc(p.trim())}</p>`).join("");
@@ -474,11 +482,35 @@ function renderPostSeason(data) {
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
     parts.push(ps.matchups.map((m) => {
       const side = (s) => `#${s.seed} ${esc(s.manager)} <span class="ps-rec">(${esc(s.record)})</span>`;
-      const odds = Object.entries(m.win_chance_from_season_scoring || {})
-        .map(([k, v]) => `${esc(k.split(" ")[0])} ${v}%`).join(" · ");
+      // Semifinals: higher seed on top, names stacked and centered between
+      // mini versions of each manager's playoff card.
+      if (ps.round === "Semifinal") {
+        const [top, bottom] = [m.away, m.home].sort((x, y) => x.seed - y.seed);
+        const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const card = (s) => `<img class="ps-mini-card" alt="${esc(s.manager)} playoff card"
+          src="images/cards/awards/playoffs-${ps.season}-${slug(s.manager)}-front.jpg"
+          onerror="this.style.visibility='hidden'">`;
+        m = Object.assign({}, m, { _head: `
+          <div class="ps-matchup-head ps-head-cards">
+            ${card(top)}
+            <div class="ps-head-names">
+              <div>${side(top)}</div>
+              <div class="ps-vs ps-vs-line">vs</div>
+              <div>${side(bottom)}</div>
+            </div>
+            ${card(bottom)}
+          </div>` });
+      }
+
+      const chance = m.win_chance_from_season_scoring || {};
+      const order = ps.round === "Semifinal"
+        ? [m.away, m.home].sort((x, y) => x.seed - y.seed).map((x) => x.manager)
+        : Object.keys(chance);
+      const odds = order.filter((k) => k in chance)
+        .map((k) => `${esc(k.split(" ")[0])} ${chance[k]}%`).join(" · ");
       return `
         <div class="ps-matchup${ps.round === "Championship" ? " ps-final" : ""}">
-          <div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>
+          ${m._head || `<div class="ps-matchup-head">${side(m.away)} <span class="ps-vs">vs</span> ${side(m.home)}</div>`}
           ${odds ? `<div class="ps-odds">Win chance from season scoring: ${odds}</div>` : ""}
           <div class="ps-bar"></div>
           ${m.narrative ? para(m.narrative) : missing}
