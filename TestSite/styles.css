@@ -2971,6 +2971,29 @@ body.pc-hide-badges .pc-badges { display: none; }
 }
 .ps-final .ps-bar { height: 5px; background: var(--rust); }
 .ps-vs { color: var(--rust); margin: 0 0.3rem; }
+/* Semifinal header: mini playoff cards either side of the stacked names. */
+.ps-head-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+.ps-head-names { text-align: center; }
+.ps-vs-line { margin: 0.1rem 0; font-size: 0.9em; }
+.ps-mini-card {
+  width: 72px;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  flex: none;
+}
+@media (max-width: 520px) {
+  .ps-head-cards { gap: 0.5rem; font-size: 0.98rem; }
+  .ps-mini-card { width: 52px; }
+}
 .ps-odds { font-size: 0.82rem; color: var(--ink-soft); margin: 0.1rem 0 0.3rem; text-align: center; }
 .ps-final .ps-matchup-head { font-size: 1.25rem; }
 .ps-bye { font-style: italic; }
