@@ -2047,15 +2047,48 @@ def build_see_you_prompt(story, flavor, tone, punishment):
 
 POSTSEASON_ROUND_STYLE = {
     "Quarterfinal": (120, 160, "a first-round playoff preview"),
-    "Semifinal": (210, 240, "a semifinal preview with real pomp and circumstance — "
-                  "the stakes are a trip to the championship game, so write it bigger "
-                  "than a regular-season preview"),
+    "Semifinal": (210, 240, "a semifinal preview: really dramatic, with real pomp and "
+                  "circumstance; the stakes are a trip to the championship game"),
     "Championship": (320, 400, "THE championship game preview — the biggest stage of the "
                      "season. Make it feel like a title-fight hype piece: the stakes, each "
                      "side's road here (this_postseason), the case for each team, and a "
                      "closing line that sends it off. Three or four paragraphs separated "
                      "by blank lines"),
 }
+
+
+RIVALRY_ANGLES = {
+    "clash_of_titans": "a CLASH OF TITANS: both managers have real hardware (championship "
+                       "titles, championship-game trips or points titles). Stack up their "
+                       "trophies side by side and make it feel like two heavyweights "
+                       "colliding",
+    "rags_to_riches": "a RAGS TO RICHES story: neither manager has ever won a championship, "
+                      "reached a championship game or won a points title. Play up that one "
+                      "of them is about to be two wins from going from nothing to the top",
+    "giant_vs_upstart": "an ESTABLISHED POWER vs an UPSTART: one manager has real hardware "
+                        "(championship titles, championship-game trips or points titles), "
+                        "the other has none. Play the decorated one as the giant and the "
+                        "other as the hungry outsider",
+}
+
+
+def rivalry_instructions(rivalry):
+    """The head-to-head-first framing for a semifinal preview."""
+    return (
+        "This preview is about the RIVALRY first: spend most of it on the head-to-head "
+        "history in `rivalry`. Cover: how many times they have met (all_time_meetings) and "
+        "where that ranks among all league_pairings_that_have_met "
+        "(meetings_rank_among_all_league_pairings; say 'tied for' if meetings_rank_is_tied); "
+        "the all-time record; every previous playoff meeting, by year, round, winner and "
+        "score; if rematch_of is present, sell it hard as a rematch (and say so if it was "
+        "last season); and each manager's championship titles, championship-game "
+        "appearances and points titles, by year, plus the combined totals. If they have "
+        "never met in the playoffs, say this is their first playoff meeting. "
+        f"The angle is {RIVALRY_ANGLES[rivalry['angle']]}. Season form, players and the win "
+        "chance are supporting detail only. Never call it a rivalry 'for the ages' or "
+        "'storied' unless the numbers back it up. Two or three paragraphs separated by "
+        "blank lines. "
+    )
 
 
 def build_postseason_matchup_prompt(m, round_label, flavors, tone, all_games):
@@ -2071,7 +2104,9 @@ def build_postseason_matchup_prompt(m, round_label, flavors, tone, all_games):
     system = (
         f"{tone}\n\n"
         f"You are writing {what} for a private fantasy football league's "
-        f"website. Between {lo} and {hi} words — a hard requirement. Seeds, "
+        f"website. Between {lo} and {hi} words — a hard requirement. "
+        + (rivalry_instructions(m["rivalry"]) if round_label == "Semifinal" and m.get("rivalry") else "")
+        + "Seeds, "
         "records, this season's meeting(s), the all-time series (keep its "
         "record exactly as all_time_series gives it, e.g. 'Jay Nelson leads "
         "1-0', inside a natural sentence; never write 'the series sits at "

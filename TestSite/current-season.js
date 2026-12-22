@@ -123,6 +123,8 @@ function renderWeekBadges(data) {
   const pc = data.player_cards;
   const season = pc?.seasons?.[pc.current_season];
   if (!section || !list || !season || typeof weekBadgeHighlights !== "function") return;
+  // Cards lock after Week 14: no badge section in playoff weeks.
+  if (data.weekly_recap?.playoff_round) return;
 
   const week = season.through_week;
   const rows = weekBadgeHighlights(season, week);
