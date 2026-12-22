@@ -544,6 +544,78 @@ def matchup_facts(a, b, seeds, year, all_games, lineups, strength):
     }
 
 
+def _accolades(c):
+    """Championship titles, championship-game trips and points titles in
+    one career() record."""
+    return len(c["championships"]) + len(c["runner_ups"]) + len(c["points_titles"])
+
+
+def rivalry(a, b, year, all_games, roster):
+    """The head-to-head history behind a coming playoff game, for the
+    semifinal and championship previews. Every count is from the game
+    log; "angle" is picked by rule:
+      clash_of_titans  - both managers have a championship title, a
+                         championship-game trip or a points title
+      rags_to_riches   - neither has any of those
+      giant_vs_upstart - only one of them does
+    """
+    pair_counts = defaultdict(int)
+    for g in all_games:
+        pair_counts[frozenset((g["away_manager"], g["home_manager"]))] += 1
+    meetings = pair_counts[frozenset((a, b))]
+    rank = 1 + sum(n > meetings for n in pair_counts.values())
+    tied = sum(n == meetings for n in pair_counts.values()) > 1
+
+    games = sorted((g for g in all_games if {g["away_manager"], g["home_manager"]} == {a, b}),
+                   key=lambda g: (g["year"], _week_sort_key(g["week"])))
+    wins = {a: 0, b: 0}
+    ties = 0
+    for g in games:
+        if g["tie"]:
+            ties += 1
+        else:
+            wins[g["winner"]] += 1
+    playoff = [{"year": g["year"], "round": g["game_type"], "winner": g["winner"], "loser": g["loser"],
+                "score": _score(g["away_score"], g["home_score"])}
+               for g in games if g["game_type"] != "Regular" and g["year"] < year and not g["tie"]]
+    po_wins = {a: sum(p["winner"] == a for p in playoff), b: sum(p["winner"] == b for p in playoff)}
+
+    people = {}
+    for m in (a, b):
+        c = career(m, year, all_games, roster)
+        people[m] = {
+            "championship_titles": c["championships"],
+            "championship_game_appearances": sorted(c["championships"] + c["runner_ups"]),
+            "points_titles": c["points_titles"],
+            "playoff_appearance_number": c["playoff_appearance_number"],
+            "career_playoff_record": c["career_playoff_record"],
+            "seasons_in_league": c["seasons_in_league"],
+        }
+    acc = {m: _accolades(career(m, year, all_games, roster)) for m in (a, b)}
+    angle = ("clash_of_titans" if acc[a] and acc[b]
+             else "rags_to_riches" if not acc[a] and not acc[b]
+             else "giant_vs_upstart")
+
+    facts = {
+        "all_time_meetings": meetings,
+        "all_time_record": {a: wins[a], b: wins[b], **({"ties": ties} if ties else {})},
+        "meetings_rank_among_all_league_pairings": rank,
+        "meetings_rank_is_tied": tied,
+        "league_pairings_that_have_met": len(pair_counts),
+        "previous_playoff_meetings": playoff,
+        "playoff_record_between_them": {a: po_wins[a], b: po_wins[b]},
+        "managers": people,
+        "combined_championship_titles": sum(len(people[m]["championship_titles"]) for m in (a, b)),
+        "combined_championship_game_appearances": sum(len(people[m]["championship_game_appearances"]) for m in (a, b)),
+        "combined_points_titles": sum(len(people[m]["points_titles"]) for m in (a, b)),
+        "angle": angle,
+    }
+    if playoff:
+        last = playoff[-1]
+        facts["rematch_of"] = dict(last, last_season=last["year"] == year - 1)
+    return facts
+
+
 def pairings(phase, seeds, all_games, year, upcoming):
     """The coming round's games as (away, home) manager pairs: ESPN's
     upcoming matchups between playoff teams when present, otherwise the
@@ -601,4 +673,7 @@ def build(phase, all_games, roster, power, lineups, upcoming):
                          for i, r in reversed(list(enumerate(standings))) if i >= PLAYOFF_SPOTS]
     out["matchups"] = [matchup_facts(a, b, seeds, year, all_games, lineups, strength)
                        for a, b in pairings(phase, seeds, all_games, year, upcoming)]
+    if phase in ("qf_done", "sf_done"):
+        for mu in out["matchups"]:
+            mu["rivalry"] = rivalry(mu["away"]["manager"], mu["home"]["manager"], year, all_games, roster)
     return out

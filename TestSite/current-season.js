@@ -46,20 +46,35 @@ function renderRecap(data) {
   const recap = data.weekly_recap || {};
 
   const prevHeading = document.getElementById("recap-previous-heading");
-  if (prevHeading && recap.previous_weekend_week != null) {
-    prevHeading.textContent = `Week ${recap.previous_weekend_week} - Impact Game`;
-  }
-
-  const prevSubtitle = document.getElementById("recap-previous-subtitle");
-  if (prevSubtitle && recap.previous_weekend_away_team && recap.previous_weekend_home_team) {
-    prevSubtitle.textContent = `${recap.previous_weekend_away_team} vs ${recap.previous_weekend_home_team}`;
-  }
-
-  const prevWrap = document.getElementById("recap-previous-wrap");
-  if (recap.previous_weekend) {
-    prevWrap.innerHTML = `<p class="recap-text">${recap.previous_weekend}</p>`;
+  // Quarterfinals / Semifinals just played: every game gets its own recap
+  // in place of the single Impact Game.
+  if (Array.isArray(recap.playoff_recaps) && recap.playoff_recaps.length) {
+    if (prevHeading) prevHeading.textContent = `${recap.playoff_round}s - Recaps`;
+    const sub = document.getElementById("recap-previous-subtitle");
+    if (sub) sub.style.display = "none";
+    const score = (n) => Number(n).toFixed(2);
+    document.getElementById("recap-previous-wrap").innerHTML = recap.playoff_recaps.map((r) => `
+      <div class="playoff-recap">
+        <p class="recap-matchup-subtitle">${escapeHtml(r.away_team)} ${score(r.away_score)} vs ${escapeHtml(r.home_team)} ${score(r.home_score)}</p>
+        ${r.text ? `<p class="recap-text">${escapeHtml(r.text)}</p>`
+                 : `<p class="load-state">Recap not available.</p>`}
+      </div>`).join("");
   } else {
-    prevWrap.innerHTML = `<p class="load-state">No recap yet — check back after this week's games.</p>`;
+    if (prevHeading && recap.previous_weekend_week != null) {
+      prevHeading.textContent = `Week ${recap.previous_weekend_week} - Impact Game`;
+    }
+
+    const prevSubtitle = document.getElementById("recap-previous-subtitle");
+    if (prevSubtitle && recap.previous_weekend_away_team && recap.previous_weekend_home_team) {
+      prevSubtitle.textContent = `${recap.previous_weekend_away_team} vs ${recap.previous_weekend_home_team}`;
+    }
+
+    const prevWrap = document.getElementById("recap-previous-wrap");
+    if (recap.previous_weekend) {
+      prevWrap.innerHTML = `<p class="recap-text">${recap.previous_weekend}</p>`;
+    } else {
+      prevWrap.innerHTML = `<p class="load-state">No recap yet — check back after this week's games.</p>`;
+    }
   }
 
   const gotwHeading = document.getElementById("recap-gotw-heading");
@@ -81,7 +96,9 @@ function renderRecap(data) {
 
   const highsLowsHeading = document.getElementById("callouts-heading");
   if (highsLowsHeading) {
-    highsLowsHeading.textContent = recap.previous_weekend_week != null
+    highsLowsHeading.textContent = recap.playoff_round
+      ? `${recap.playoff_round}s Highs and Lows`
+      : recap.previous_weekend_week != null
       ? `Week ${recap.previous_weekend_week} Highs and Lows`
       : "Highs and Lows";
   }
@@ -106,6 +123,8 @@ function renderWeekBadges(data) {
   const pc = data.player_cards;
   const season = pc?.seasons?.[pc.current_season];
   if (!section || !list || !season || typeof weekBadgeHighlights !== "function") return;
+  // Cards lock after Week 14: no badge section in playoff weeks.
+  if (data.weekly_recap?.playoff_round) return;
 
   const week = season.through_week;
   const rows = weekBadgeHighlights(season, week);

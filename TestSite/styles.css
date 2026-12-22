@@ -1288,6 +1288,14 @@ main {
   margin: -0.3rem 0 0.75rem;
 }
 
+/* Playoff weeks: one recap per game, stacked. */
+.playoff-recap .recap-matchup-subtitle { margin-top: 0; }
+.playoff-recap + .playoff-recap {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule, rgba(0,0,0,0.15));
+}
+
 /* Condensed recap header block: thick divider, title, thin divider,
    subtitle, thick divider — all tightly spaced with minimal blank
    space between elements. */
