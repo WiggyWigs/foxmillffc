@@ -544,6 +544,9 @@ def matchup_facts(a, b, seeds, year, all_games, lineups, strength):
     }
 
 
+MEETINGS_RANK_TO_MENTION = 20   # top-20 most frequent pairings only
+
+
 def _accolades(c):
     """Championship titles, championship-game trips and points titles in
     one career() record."""
@@ -556,6 +559,8 @@ def rivalry(a, b, year, all_games, roster):
     log; "angle" is picked by rule:
       clash_of_titans  - both managers have a championship title, a
                          championship-game trip or a points title
+    The meeting count and its rank among all pairings are included only
+    for a top-20 most frequent pairing.
       rags_to_riches   - neither has any of those
       giant_vs_upstart - only one of them does
     """
@@ -585,7 +590,8 @@ def rivalry(a, b, year, all_games, roster):
         c = career(m, year, all_games, roster)
         people[m] = {
             "championship_titles": c["championships"],
-            "championship_game_appearances": sorted(c["championships"] + c["runner_ups"]),
+            # Title-game LOSSES only: a title already means a title-game trip.
+            "championship_game_losses": c["runner_ups"],
             "points_titles": c["points_titles"],
             "playoff_appearance_number": c["playoff_appearance_number"],
             "career_playoff_record": c["career_playoff_record"],
@@ -597,19 +603,24 @@ def rivalry(a, b, year, all_games, roster):
              else "giant_vs_upstart")
 
     facts = {
-        "all_time_meetings": meetings,
         "all_time_record": {a: wins[a], b: wins[b], **({"ties": ties} if ties else {})},
-        "meetings_rank_among_all_league_pairings": rank,
-        "meetings_rank_is_tied": tied,
-        "league_pairings_that_have_met": len(pair_counts),
         "previous_playoff_meetings": playoff,
         "playoff_record_between_them": {a: po_wins[a], b: po_wins[b]},
         "managers": people,
         "combined_championship_titles": sum(len(people[m]["championship_titles"]) for m in (a, b)),
-        "combined_championship_game_appearances": sum(len(people[m]["championship_game_appearances"]) for m in (a, b)),
+        "combined_championship_game_losses": sum(len(people[m]["championship_game_losses"]) for m in (a, b)),
         "combined_points_titles": sum(len(people[m]["points_titles"]) for m in (a, b)),
         "angle": angle,
     }
+    # How often they've met is only worth saying for one of the league's
+    # most frequent pairings.
+    if rank <= MEETINGS_RANK_TO_MENTION:
+        facts.update({
+            "all_time_meetings": meetings,
+            "meetings_rank_among_all_league_pairings": rank,
+            "meetings_rank_is_tied": tied,
+            "league_pairings_that_have_met": len(pair_counts),
+        })
     if playoff:
         last = playoff[-1]
         facts["rematch_of"] = dict(last, last_season=last["year"] == year - 1)
