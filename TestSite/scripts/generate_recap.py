@@ -2070,17 +2070,15 @@ POSTSEASON_ROUND_STYLE = {
 
 
 RIVALRY_ANGLES = {
-    "clash_of_titans": "a CLASH OF TITANS: both managers have real hardware (championship "
-                       "titles, championship-game trips or points titles). Stack up their "
-                       "trophies side by side and make it feel like two heavyweights "
+    "clash_of_titans": "a CLASH OF TITANS: both managers have won a championship. Stack up "
+                       "their trophies side by side and make it feel like two heavyweights "
                        "colliding",
-    "rags_to_riches": "a RAGS TO RICHES story: neither manager has ever won a championship, "
-                      "reached a championship game or won a points title. Play up that one "
-                      "of them is about to be two wins from going from nothing to the top",
-    "giant_vs_upstart": "an ESTABLISHED POWER vs an UPSTART: one manager has real hardware "
-                        "(championship titles, championship-game trips or points titles), "
-                        "the other has none. Play the decorated one as the giant and the "
-                        "other as the hungry outsider",
+    "champion_vs_veteran": "a CHAMPION vs a VETERAN: only one manager has won a championship. "
+                           "Play the champion as the established power and the other as a "
+                           "hungry veteran chasing a first title",
+    "rags_to_riches": "a RAGS TO RICHES story: neither manager has ever won a championship. "
+                      "Play up that one of them is two wins from going from nothing to the "
+                      "top",
 }
 
 
@@ -2099,7 +2097,14 @@ def rivalry_instructions(rivalry):
         "means they reached that championship game: never also call it a championship-game "
         "appearance or trip; only championship_game_losses are extra trips. If they have "
         "never met in the playoffs, say this is their first playoff meeting. "
-        f"The angle is {RIVALRY_ANGLES[rivalry['angle']]}. Season form, players and the win "
+        f"The angle is {RIVALRY_ANGLES[rivalry['angle']]}. Only a manager with a "
+        "championship title may be called a giant, titan, heavyweight, champion, dynasty or "
+        "anything like it. A manager without one is always '<adjective> veteran' (pick an "
+        "adjective the facts support, e.g. 'battle-tested veteran' for one with playoff wins, "
+        "'snakebitten veteran' for one with a championship-game loss), however many points "
+        "titles or title-game trips they have. Player points are TOTALS over the span the "
+        "field names (the season, or the last 3 games): never call one a single game's "
+        "score. Season form, players and the win "
         "chance are supporting detail only. Never call it a rivalry 'for the ages' or "
         "'storied' unless the numbers back it up. Two or three paragraphs separated by "
         "blank lines. "
