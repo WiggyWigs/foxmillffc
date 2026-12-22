@@ -485,15 +485,29 @@ def bye_note(all_games, year):
                               if any(g["year"] == y and g["game_type"] == "Championship" for g in all_games))}
 
 
-def _hot_players(manager, year, lineups, last_weeks=None):
-    """(name, position, total points as a starter) for the manager's best
-    starter this season, over the last `last_weeks` weeks if given."""
+def _played_weeks(manager, year, all_games):
+    """ESPN week numbers of the games this manager actually played this
+    season (playoff P1 = Week 15). Lineups are saved for every team every
+    week, bye and consolation weeks included, so this is what to count."""
+    weeks = set()
+    for g in all_games:
+        if g["year"] == year and manager in (g["away_manager"], g["home_manager"]):
+            w = str(g["week"])
+            weeks.add(REGULAR_SEASON_GAMES + int(w[1:]) if w.startswith("P") else int(w))
+    return weeks
+
+
+def _hot_players(manager, year, lineups, all_games, last_games=None):
+    """{player, position, points} for the manager's best starter, summed
+    over the games they actually played this season, or over their last
+    `last_games` games if given."""
     totals = defaultdict(float)
     pos = {}
+    played = _played_weeks(manager, year, all_games)
     entries = [e for e in lineups if e["year"] == str(year) and e["manager"] == manager
-               and str(e["week"]).isdigit()]
-    if last_weeks:
-        top = sorted({int(e["week"]) for e in entries})[-last_weeks:]
+               and str(e["week"]).isdigit() and int(e["week"]) in played]
+    if last_games:
+        top = sorted({int(e["week"]) for e in entries})[-last_games:]
         entries = [e for e in entries if int(e["week"]) in top]
     for e in entries:
         for p in e["players"]:
@@ -524,8 +538,10 @@ def matchup_facts(a, b, seeds, year, all_games, lineups, strength):
             "this_postseason": [{"round": g["game_type"], "opponent": _side(g, m)[1],
                                  "score": _score(_side(g, m)[0], _side(g, m)[2]),
                                  "result": "won" if _side(g, m)[3] == "W" else "lost"} for g in po],
-            "season_top_scorer": _hot_players(m, year, lineups),
-            "hottest_player_last_3_weeks": _hot_players(m, year, lineups, last_weeks=3),
+            # Totals, not single games: the AI once called a 3-game total
+            # "a 59.80-point output last game".
+            "season_top_scorer_total_points_this_season": _hot_players(m, year, lineups, all_games),
+            "hottest_player_total_points_over_last_3_games": _hot_players(m, year, lineups, all_games, last_games=3),
         }
 
     this_season = [{"week": g["week"], "winner": g["winner"],
@@ -547,22 +563,15 @@ def matchup_facts(a, b, seeds, year, all_games, lineups, strength):
 MEETINGS_RANK_TO_MENTION = 20   # top-20 most frequent pairings only
 
 
-def _accolades(c):
-    """Championship titles, championship-game trips and points titles in
-    one career() record."""
-    return len(c["championships"]) + len(c["runner_ups"]) + len(c["points_titles"])
-
-
 def rivalry(a, b, year, all_games, roster):
     """The head-to-head history behind a coming playoff game, for the
     semifinal and championship previews. Every count is from the game
-    log; "angle" is picked by rule:
-      clash_of_titans  - both managers have a championship title, a
-                         championship-game trip or a points title
+    log; "angle" is picked by rule, on championship titles only:
+      clash_of_titans     - both managers have won a championship
+      champion_vs_veteran - only one has
+      rags_to_riches      - neither has
     The meeting count and its rank among all pairings are included only
     for a top-20 most frequent pairing.
-      rags_to_riches   - neither has any of those
-      giant_vs_upstart - only one of them does
     """
     pair_counts = defaultdict(int)
     for g in all_games:
@@ -597,10 +606,10 @@ def rivalry(a, b, year, all_games, roster):
             "career_playoff_record": c["career_playoff_record"],
             "seasons_in_league": c["seasons_in_league"],
         }
-    acc = {m: _accolades(career(m, year, all_games, roster)) for m in (a, b)}
-    angle = ("clash_of_titans" if acc[a] and acc[b]
-             else "rags_to_riches" if not acc[a] and not acc[b]
-             else "giant_vs_upstart")
+    champs = {m: bool(people[m]["championship_titles"]) for m in (a, b)}
+    angle = ("clash_of_titans" if champs[a] and champs[b]
+             else "rags_to_riches" if not champs[a] and not champs[b]
+             else "champion_vs_veteran")
 
     facts = {
         "all_time_record": {a: wins[a], b: wins[b], **({"ties": ties} if ties else {})},
