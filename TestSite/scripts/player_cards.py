@@ -14,9 +14,8 @@ disk. It can't live in ingest_csv.py, which runs before that capture.
 Every badge is recomputed from the full game log on every run, so there
 is no saved "who has which badge" state. That is what makes a badge
 permanent once earned: the game that earned it is always still in the
-log. Every badge but Chess, Not Checkers counts regular-season games
-only; Chess, Not Checkers also counts playoff games, so a season's cards
-can still change during the playoffs and freeze once they're over. Each season from FIRST_CARD_SEASON on
+log. Every badge counts regular-season games only, so a season's cards
+lock when Week 14 ends: playoff games add no badges. Each season from FIRST_CARD_SEASON on
 is recomputed, which keeps past seasons available for an archive page.
 
 Badge rules (regular season only, Weeks 1-14, unless noted):
@@ -34,8 +33,7 @@ Badge rules (regular season only, Weeks 1-14, unless noted):
                        week: the loser was ranked 1st-5th and the
                        winner was ranked at least 5 spots below them.
   Chess, Not Checkers - count of different teams this manager beat at
-                       least twice in the season by 20+ points each time,
-                       playoff games included.
+                       least twice in the season by 20+ points each time.
   High Point Club    - count of games scoring 150 or more.
   The Punisher       - won by more than 50 points.
   Ice Cold           - lost 5+ games in a row (a tie ends the run). The
@@ -336,7 +334,6 @@ def _diamond_hits(lineups, year):
     return first
 
 
-PLAYOFF_ROUND_NAMES = {"P1": "Quarterfinal", "P2": "Semifinal", "P3": "Championship"}
 
 
 def _future_schedule(year):
@@ -404,11 +401,10 @@ def _eliminator_hits(season_games, year, roster_names):
 
 def _chess_not_checkers(games):
     """[(manager, event)] for every (winner, opponent) pair where the winner
-    beat that opponent at least twice in `games` (one season, regular season
-    and playoffs) by at least CHESS_MIN_MARGIN points each time. Only those
-    wins count and are listed. event["week"] is the week of the second such
-    win (playoff weeks sort after Week 14), so Week N Badges can show when
-    it was earned."""
+    beat that opponent at least twice in `games` (one regular season) by at
+    least CHESS_MIN_MARGIN points each time. Only those wins count and are
+    listed. event["week"] is the week of the second such win, so Week N
+    Badges can show when it was earned."""
     wins = {}
     for g in sorted(games, key=lambda g: _week_sort_key(g["week"])):
         if g["tie"] or abs(g["away_score"] - g["home_score"]) < CHESS_MIN_MARGIN:
@@ -422,7 +418,7 @@ def _chess_not_checkers(games):
             "week": _week_sort_key(gl[1]["week"]),
             "opponent": opp,
             "wins": len(gl),
-            "games": [{"label": PLAYOFF_ROUND_NAMES.get(str(g["week"]), f"Week {g['week']}"),
+            "games": [{"label": f"Week {g['week']}",
                        "manager_score": _side(g, mgr)[0], "opponent_score": _side(g, mgr)[2]}
                       for g in gl],
         }))
@@ -589,10 +585,8 @@ def compute_season_cards(all_games, lineups, roster_names, year):
         b["count"] += 1
         b["events"].append(ev)
 
-    # Chess, Not Checkers (playoff games count too)
-    playoff_games = [g for g in all_games
-                     if g["year"] == year and g["game_type"] != "Regular"]
-    for mgr, ev in _chess_not_checkers(season_games + playoff_games):
+    # Chess, Not Checkers
+    for mgr, ev in _chess_not_checkers(season_games):
         if mgr not in badges:
             continue
         b = badges[mgr].setdefault(
