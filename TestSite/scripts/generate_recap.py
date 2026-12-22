@@ -1672,7 +1672,7 @@ def generate_playoff_recaps(round_label, year, stats, lore, old_stats, tone, rot
         try:
             system, user, _, _ = build_playoff_recap_prompt(
                 eg, round_label, espn_week, year, stats, lore, old_stats, tone, rotation_state)
-            entry["text"] = fix_meeting_count(call_claude(system, user), eg["all_time_meetings"])
+            entry["text"] = fix_seeds(fix_meeting_count(call_claude(system, user), eg["all_time_meetings"]))
             print(f"{round_label} recap written: {g['away_manager']} vs {g['home_manager']}.")
         except Exception as e:
             print(f"WARNING: {round_label} recap failed for {g['away_manager']} vs {g['home_manager']}: {e}")
@@ -1831,7 +1831,8 @@ POSTSEASON_FACT_RULES = (
     "team never or always did something, unless a fact says exactly that. "
     "Every score and point total is followed by the word 'points'. Write every "
     "game score high score first ('117.76 to 72.60'), whichever team the "
-    "sentence is about."
+    "sentence is about. Write every seed as 'N-seed' ('the 3-seed', 'a 1-seed'), "
+    "never 'seed 3', 'seed-3', '#3 seed' or 'No. 3 seed'."
 )
 
 
@@ -1855,10 +1856,21 @@ def _unbacked_numbers(text, facts_text):
     return bad
 
 
+def fix_seeds(text):
+    """Seeds are always written 'N-seed': 'seed 3', 'seed-3', '#3 seed',
+    'No. 3 seed' and '3 seed' all become '3-seed'."""
+    if not text:
+        return text
+    text = re.sub(r"\b[Ss]eed[\s-]+(?:#|No\.\s*)?(\d+)\b", r"\1-seed", text)
+    text = re.sub(r"(?:#|\bNo\.\s*)(\d+)[\s-]+seed\b", r"\1-seed", text)
+    return re.sub(r"\b(\d+) seed\b", r"\1-seed", text)
+
+
 def _clean(text):
     """No markdown emphasis: the page shows text as written."""
     if not text:
         return text
+    text = fix_seeds(text)
     text = re.sub(r"\*+", "", text)
     # House wording: "outscored", never "out-pointed".
     text = re.sub(r"\bout-?point(ed|ing|s)?\b",
@@ -2076,13 +2088,16 @@ def rivalry_instructions(rivalry):
     """The head-to-head-first framing for a semifinal preview."""
     return (
         "This preview is about the RIVALRY first: spend most of it on the head-to-head "
-        "history in `rivalry`. Cover: how many times they have met (all_time_meetings) and "
-        "where that ranks among all league_pairings_that_have_met "
-        "(meetings_rank_among_all_league_pairings; say 'tied for' if meetings_rank_is_tied); "
-        "the all-time record; every previous playoff meeting, by year, round, winner and "
-        "score; if rematch_of is present, sell it hard as a rematch (and say so if it was "
-        "last season); and each manager's championship titles, championship-game "
-        "appearances and points titles, by year, plus the combined totals. If they have "
+        "history in `rivalry`. Cover: the all-time record; if all_time_meetings is present, "
+        "how many times they have met and where that ranks among all "
+        "league_pairings_that_have_met (meetings_rank_among_all_league_pairings; say 'tied "
+        "for' if meetings_rank_is_tied), and if it is absent, never state how many times they "
+        "have met; every previous playoff meeting, by year, round, winner and score; if "
+        "rematch_of is present, sell it hard as a rematch (and say so if it was last "
+        "season); and each manager's championship titles, championship-game losses and "
+        "points titles, by year, plus the combined totals. A championship title already "
+        "means they reached that championship game: never also call it a championship-game "
+        "appearance or trip; only championship_game_losses are extra trips. If they have "
         "never met in the playoffs, say this is their first playoff meeting. "
         f"The angle is {RIVALRY_ANGLES[rivalry['angle']]}. Season form, players and the win "
         "chance are supporting detail only. Never call it a rivalry 'for the ages' or "
