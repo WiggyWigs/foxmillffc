@@ -1,18 +1,18 @@
 {
-  "year": 2025,
+  "year": 2026,
   "week": 16,
   "matchups": [
     {
-      "away_manager": "Erik Servinsky",
-      "away_team": "2 Studs for a 6th",
+      "away_manager": "Greg Wigton",
+      "away_team": "The Invisible Hand",
       "home_manager": "Blake Pratt",
       "home_team": "Butt Stuff"
     },
     {
-      "away_manager": "Jay Nelson",
-      "away_team": "High Quality H2O",
-      "home_manager": "Greg Wigton",
-      "home_team": "The Invisible Hand"
+      "away_manager": "Daniel Bahamonde",
+      "away_team": "Freakin Ricans",
+      "home_manager": "Eddie McCumiskey",
+      "home_team": "She's Tuten from Herbert"
     }
   ]
 }
