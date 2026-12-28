@@ -636,6 +636,66 @@ def rivalry(a, b, year, all_games, roster):
     return facts
 
 
+# What the championship preview gets from team_story: the season arc.
+TITLE_STORY_KEYS = [
+    "points_for", "points_rank", "first_half_record", "second_half_record", "last_4_record",
+    "longest_win_streak", "longest_losing_streak", "weeks_in_top_6", "weeks_at_1",
+    "best_rank", "worst_rank", "worst_rank_week", "clinch_week", "biggest_win", "worst_loss",
+]
+
+
+def title_stakes(a, b, year, all_games):
+    """What a championship would mean for each finalist, worked out here so
+    the AI never has to count titles or claim a "first" itself."""
+    champs = {g["year"]: g["winner"] for g in all_games
+              if g["year"] < year and g["game_type"] == "Championship" and not g["tie"]}
+    titles = defaultdict(int)
+    for m in champs.values():
+        titles[m] += 1
+    out = {}
+    for m in (a, b):
+        n = titles[m] + 1
+        out[m] = {
+            "championships_with_a_win": n,
+            "would_be_first_championship": n == 1,
+            "is_the_defending_champion": champs.get(year - 1) == m,
+            "would_be_back_to_back_championships": champs.get(year - 1) == m,
+            "would_be_the_first_manager_in_league_history_with_this_many_championships":
+                n > 1 and n > max(titles.values(), default=0),
+        }
+    return {"season": year, "past_champions": {str(y): m for y, m in sorted(champs.items())},
+            "if_they_win": out}
+
+
+def _top_starter(manager, year, espn_week, lineups):
+    """{player, position, points}: the manager's best starter in one week."""
+    for e in lineups:
+        if e["year"] == str(year) and e["manager"] == manager and str(e["week"]) == str(espn_week):
+            started = [p for p in e["players"] if p.get("started")]
+            if started:
+                top = max(started, key=lambda p: p["points"])
+                return {"player": top["name"], "position": top["position"], "points": top["points"]}
+    return None
+
+
+def add_title_game_facts(mu, seeds, standings, season, all_games, year, roster, points_rank, luck, lineups):
+    """Extra facts for the championship preview only (it runs three times
+    the length of a semifinal preview): each finalist's season, who carried
+    them in each playoff game, the bye, and what a title would mean."""
+    for key in ("away", "home"):
+        side = mu[key]
+        m = side["manager"]
+        story = team_story(m, seeds[m], standings, season, roster, points_rank[m], luck.get(m))
+        side["season_story"] = {k: story[k] for k in TITLE_STORY_KEYS if story[k] is not None}
+        side["had_first_round_bye"] = story["has_bye"]
+        for po in side["this_postseason"]:
+            espn_week = REGULAR_SEASON_GAMES + {"Quarterfinal": 1, "Semifinal": 2}[po["round"]]
+            top = _top_starter(m, year, espn_week, lineups)
+            if top:
+                po["top_player_in_that_game"] = top
+    mu["stakes"] = title_stakes(mu["away"]["manager"], mu["home"]["manager"], year, all_games)
+
+
 def pairings(phase, seeds, all_games, year, upcoming):
     """The coming round's games as (away, home) manager pairs: ESPN's
     upcoming matchups between playoff teams when present, otherwise the
@@ -696,4 +756,8 @@ def build(phase, all_games, roster, power, lineups, upcoming):
     if phase in ("qf_done", "sf_done"):
         for mu in out["matchups"]:
             mu["rivalry"] = rivalry(mu["away"]["manager"], mu["home"]["manager"], year, all_games, roster)
+    if phase == "sf_done":
+        for mu in out["matchups"]:
+            add_title_game_facts(mu, seeds, standings, season, all_games, year, roster,
+                                 points_rank, luck, lineups)
     return out
