@@ -141,3 +141,41 @@ Picked by code, never the same game as the Impact Game:
 * Don't describe one manager as luckier or unluckier than another unless their Luck Factor values differ by at least 15 percentage points. It is always written as a percentage with its sign (e.g. +22.1%), never a decimal. Luck Factor never describes a schedule as hard or easy.
 * Don't mention a scoring average until a manager has played at least 2 games, or Luck Factor until at least 3 games.
 * Career playoff and championship counts are only used for roasting once a manager has at least 3 complete seasons.
+---
+
+## 11. Dynasty status
+
+Computed in the browser by `dynasty.js` (Hall of Champions page). Hidden until `DYNASTY_RELEASED` is set to `true`; add `?preview=1` to the URL to see it.
+
+**Points per season**
+
+| Result | Points |
+|---|---|
+| Championship | 6 |
+| Runner-up | 4 |
+| Made playoffs | 2 |
+| Points title (most regular-season points) | +3 |
+| Division title | +2 |
+| 2nd in regular-season points | +1 |
+| 10th / 11th / 12th in final regular-season standings | -1 / -2 / -3 |
+
+- Championship, runner-up and playoffs don't stack: only the highest one counts. Everything else is added on top.
+- 7th, 8th and 9th place score 0.
+- **The two teams with a first-round playoff bye are the division winners.** The game log doesn't record divisions, so use the byes.
+- Final standings use the tiebreakers in section 5.
+
+**Becoming a dynasty:** after a season ends, take the manager's best span of three or four consecutive seasons ending with that season. The span must have all of:
+- 20 or more points
+- at least 1 championship
+- at least 3 playoff appearances
+
+**Keeping it:** retest after every season. A dynasty lasts as long as the manager keeps passing, with no maximum length.
+
+**Grace year** (shown publicly as **"Under Pressure"**):
+- Failing the test once doesn't end a dynasty. It starts a one-season grace year, and the dynasty is listed as "Under Pressure".
+- Pass the full test the next season and the dynasty continues unbroken, with its original start date.
+- Fail two seasons in a row and it's over, dated to the last season they passed.
+
+**Starting a new one:** after a dynasty ends, a new one can only count seasons after the old one's end date. Two dynasties for the same manager never overlap.
+
+**Dates:** a dynasty is dated from the first season of the span that first qualified.
