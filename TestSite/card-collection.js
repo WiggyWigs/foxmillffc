@@ -44,7 +44,7 @@ const SPECIAL_CARDS = [
   { year: 2026, section: "recognition", award: "Division Champion", manager: "Blake Pratt",
     file: "division-champion-2026-blake-pratt" },
   { year: 2026, section: "recognition", award: "Division Champion", manager: "Eddie McCumiskey",
-    file: "division-champion-2026-eddie-mccumiskey", preview: true },
+    file: "division-champion-2026-eddie-mccumiskey" },
   // Back: the regular 2026 back for 12th place, with a write-up instead of
   // the stats (facts checked against the 2026 game log).
   { year: 2026, section: "recognition", award: "Last Place", manager: "Kevin Mallon",
