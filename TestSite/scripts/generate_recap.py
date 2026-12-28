@@ -2126,6 +2126,85 @@ def rivalry_instructions(rivalry):
     )
 
 
+def add_game_flow(mu, year, all_games):
+    """How each finalist's playoff games actually went, for the championship
+    preview: the margin, and who led going into the week's last game. Without
+    it the AI guessed (TEST run 2025: "neither game was ever really in doubt"
+    about a game won on Monday night). Also names both sides of every
+    meeting this season."""
+    for side in (mu["away"], mu["home"]):
+        m = side["manager"]
+        for po in side["this_postseason"]:
+            g = next(g for g in all_games if g["year"] == year and g["game_type"] == po["round"]
+                     and m in (g["away_manager"], g["home_manager"]))
+            po["margin"] = round(abs(g["away_score"] - g["home_score"]), 2)
+            espn_week = REGULAR_SEASON_WEEKS + int(str(g["week"]).lstrip("P"))
+            al = get_manager_lineup(year, espn_week, g["away_manager"])
+            hl = get_manager_lineup(year, espn_week, g["home_manager"])
+            if not al or not hl:
+                continue
+            final_date, is_mnf = find_final_game_date(al, hl)
+            swing = find_final_game_swing(al, hl, g["away_score"], g["home_score"], final_date, is_mnf)
+            if swing:
+                before = sorted((swing["away_score_before_final_game"],
+                                 swing["home_score_before_final_game"]), reverse=True)
+                po["came_from_behind"] = {
+                    "trailed_going_into": swing["game_type"],
+                    "score_going_into_it": f"{before[0]:.2f}-{before[1]:.2f}",
+                    "own_players_in_that_last_game":
+                        swing["away_final_game_players" if g["away_manager"] == m
+                              else "home_final_game_players"],
+                }
+            else:
+                po["came_from_behind"] = False
+    names = {mu["away"]["manager"], mu["home"]["manager"]}
+    for g in mu["meetings_this_season"]:
+        g["loser"] = next(n for n in names if n != g["winner"])
+
+
+def fact_errors(text, facts):
+    """A second read of a finished write-up against its facts: the list of
+    false or unsupported claims as text, or None if there are none."""
+    system = (
+        "You fact-check a satirical fantasy football write-up against the JSON facts it was "
+        "written from. List every claim that contradicts the facts, or states something about "
+        "a game, season, result, history or person that the facts do not support. Look hard "
+        "at: how games went (close, a blowout, never in doubt, cruised, a comeback); who beat "
+        "whom, and who would be owed revenge; first, only, most or never claims; what each "
+        "manager wins or loses in the title game, including sentences that treat one result "
+        "as certain; and wording that contradicts itself. Obvious jokes, insults and opinions "
+        "are fine. Reply with exactly OK if there is nothing wrong; otherwise one line per "
+        "error: the quoted words, then what the facts say."
+    )
+    reply = (call_claude(system, f"Facts:\n{facts}\n\nWrite-up:\n{text}") or "").strip()
+    return None if re.fullmatch(r"OK\W*", reply, re.IGNORECASE) else reply
+
+
+def championship_fact_check(narrative, system, user, label):
+    """One correction pass on the championship preview. Any failure keeps
+    the draft."""
+    errors = fact_errors(narrative, user)
+    if not errors:
+        print(f"  {label}: fact check found nothing wrong.")
+        return narrative
+    print(f"  {label}: fact check found:\n{errors}\n  Correcting.")
+    fixed = _clean(call_claude(system, f"{user}\n\nYour draft:\n{narrative}\n\nA fact check found "
+                               f"these errors:\n{errors}\n\nRewrite the draft with every one of them "
+                               "corrected. Change nothing else, keep it the same length, and write "
+                               "only the finished text."))
+    bad = _unbacked_numbers(fixed or "", user)
+    lo, hi, _ = POSTSEASON_ROUND_STYLE["Championship"]
+    words = len((fixed or "").split())
+    if bad or not lo * 0.9 <= words <= hi * 1.1:
+        print(f"WARNING: {label}: correction unusable (numbers {bad}, {words} words); "
+              "keeping the draft. READ IT BEFORE PUBLISHING.")
+        return narrative
+    left = fact_errors(fixed, user)
+    if left:
+        print(f"WARNING: {label}: still flagged after correction. READ IT BEFORE PUBLISHING:\n{left}")
+    return fixed
+
+
 def championship_instructions(m):
     """The structure for the championship preview: the matchup itself,
     built from facts (season_story, stakes) only this preview gets."""
@@ -2153,6 +2232,12 @@ def championship_instructions(m):
         "season_story are places in the standings (points_rank: in points scored). Player "
         "totals over the season or the last 3 games are TOTALS, never one game's score; only "
         "top_player_in_that_game is a single game. "
+        "Say how a playoff game went only from its score, margin and came_from_behind: if "
+        "came_from_behind is given, that game was won in the last game of the week, so tell "
+        "it that way; never call any game easy, close or never in doubt otherwise. A "
+        "first-round bye means they skipped the quarterfinals; it is not a win. Nobody has "
+        "won this game yet: anything about a result is an 'if', and it must hold whichever "
+        "of the two wins. "
     )
 
 
@@ -2166,21 +2251,28 @@ def build_championship_subtitle_prompt(m, narrative, tone):
         "specific to THIS matchup (its history, its stakes or one of the managers), never "
         "generic hype that would fit any final. Use only what the facts and the preview say. "
         "No numbers, no quotation marks, no markdown, no period at the end, no predicted "
-        "winner. Reply with the sub-title only."
+        "winner. If it plays on a past result, be sure who won it: revenge and rematches are "
+        "owed to the LOSER. Reply with the sub-title only."
     )
-    facts = {"managers": [a, b], "stakes": m.get("stakes"), "rivalry": m.get("rivalry")}
+    facts = {"managers": [a, b], "stakes": m.get("stakes"), "rivalry": m.get("rivalry"),
+             "meetings_this_season": m.get("meetings_this_season")}
     return system, (f"Facts:\n{json.dumps(facts, indent=2)}\n\nThe preview it sits on top of:\n"
                     f"{narrative or '(not available)'}")
 
 
 def championship_subtitle(m, narrative, tone):
     """The sub-title, or None (the page then shows '<year> Championship')
-    if two tries both come back unusable."""
+    if three tries all come back unusable or wrong."""
     system, user = build_championship_subtitle_prompt(m, narrative, tone)
-    for _ in range(2):
+    for _ in range(3):
         text = (_clean(call_claude(system, user)) or "").strip().strip('"\u201c\u201d').rstrip(".").strip()
         if text and "\n" not in text and len(text.split()) <= 10 and not re.search(r"\d", text):
-            return text
+            errors = fact_errors(f"Sub-title of a preview of a game not yet played: {text}", user)
+            if not errors:
+                return text
+            print(f"  Championship sub-title {text!r} failed its fact check: {errors}")
+            user += f"\n\nNot this one, it gets the facts wrong: {text!r} ({errors})"
+            continue
         print(f"  Championship sub-title unusable ({text!r}).")
     return None
 
@@ -2280,12 +2372,24 @@ def generate_postseason(phase, stats, lore, rotation_state, tone):
             team["see_you_next_year"] = None
     for mu in data["matchups"]:
         a, b = mu["away"]["manager"], mu["home"]["manager"]
+        final = data["round"] == "Championship"
+        label = f"{data['round']} preview ({a} vs {b})"
+        if final:
+            try:
+                add_game_flow(mu, data["season"], stats["games"])
+            except Exception as e:
+                print(f"WARNING: {label}: game-flow facts failed: {e}")
         try:
-            mu["narrative"] = call_claude_checked(*build_postseason_matchup_prompt(
-                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"]),
-                f"{data['round']} preview ({a} vs {b})",
-                POSTSEASON_ROUND_STYLE[data["round"]][1],
-                min_words=POSTSEASON_ROUND_STYLE[data["round"]][0] if data["round"] == "Championship" else None)
+            system, user = build_postseason_matchup_prompt(
+                mu, data["round"], {a: flavor(a), b: flavor(b)}, tone, stats["games"])
+            mu["narrative"] = call_claude_checked(
+                system, user, label, POSTSEASON_ROUND_STYLE[data["round"]][1],
+                min_words=POSTSEASON_ROUND_STYLE[data["round"]][0] if final else None)
+            if final and mu["narrative"]:
+                try:
+                    mu["narrative"] = championship_fact_check(mu["narrative"], system, user, label)
+                except Exception as e:
+                    print(f"WARNING: {label}: fact check failed, keeping the draft: {e}")
             print(f"Post-season: {data['round']} preview written for {a} vs {b}.")
         except Exception as e:
             print(f"WARNING: {data['round']} preview failed for {a} vs {b}: {e}")
