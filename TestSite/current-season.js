@@ -97,15 +97,6 @@ function renderRecap(data) {
     gotwWrap.innerHTML = `<p class="load-state">No preview yet — check back closer to kickoff.</p>`;
   }
 
-  const highsLowsHeading = document.getElementById("callouts-heading");
-  if (highsLowsHeading) {
-    highsLowsHeading.textContent = recap.playoff_round
-      ? `${recap.playoff_round}s Highs and Lows`
-      : recap.previous_weekend_week != null
-      ? `Week ${recap.previous_weekend_week} Highs and Lows`
-      : "Highs and Lows";
-  }
-
   renderCallouts(recap.callouts || {}, data.current_highest_scoring_players, data.current_lowest_scoring_teams);
   renderAnalyticsDeepDive(data.week_in_history);
   renderPrimeTimeMatchup(data.prime_time_matchup, data);

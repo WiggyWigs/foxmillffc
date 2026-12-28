@@ -2803,8 +2803,9 @@ def compute_weekly_highest_scoring_players(stats):
 
 def compute_weekly_lowest_scoring_teams(stats):
     """
-    Current season's lowest-scoring team for each completed
-    regular-season week (1-14). This is the week-by-week companion to
+    Current season's lowest-scoring team for each completed week,
+    playoffs included (quarterfinals = Week 15, semifinals = Week 16,
+    championship = Week 17; bracket games only). This is the week-by-week companion to
     callout_lowest_scoring_team() above (which only ever shows the
     most recently completed week) — powers that callout's
     click-through detail popup on the Current Season page.
@@ -2826,15 +2827,14 @@ def compute_weekly_lowest_scoring_teams(stats):
         return None
     current_year = max(g["year"] for g in games)
 
-    season_games = [g for g in games if g["year"] == current_year and g["game_type"] == "Regular"]
+    season_games = [g for g in games if g["year"] == current_year]
     if not season_games:
         return None
 
     by_week = {}  # week_num -> [(manager, score), ...]
     for g in season_games:
-        wk = week_num(g["week"])
-        if wk < 1 or wk > 14:
-            continue  # regular season only (1-14) — playoffs aren't in scope here
+        w = str(g["week"])
+        wk = REGULAR_SEASON_WEEKS + int(w[1:]) if w.startswith("P") else int(w)
         by_week.setdefault(wk, []).append((g["away_manager"], g["away_score"]))
         by_week[wk].append((g["home_manager"], g["home_score"]))
 
