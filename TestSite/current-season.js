@@ -438,10 +438,11 @@ function renderPostSeason(data) {
     });
   }
 
-  // Championship week is three sections: the Championship Game on top, then
-  // the semifinal recaps, then the Record Books.
+  // Championship week: the Championship Game on top, then the semifinal
+  // recaps, Highs and Lows (Ice Cold only, like every playoff week), then
+  // the Record Books.
   if (ps.round === "Championship") {
-    ["callouts-section", "honorable-mention-wrap", "analytics-divider", "analytics-section",
+    ["honorable-mention-wrap", "analytics-divider", "analytics-section",
      "halfway-divider", "halfway-section"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
