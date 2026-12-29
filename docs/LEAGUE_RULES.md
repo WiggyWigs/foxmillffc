@@ -161,6 +161,7 @@ Computed in the browser by `dynasty.js` (Hall of Champions page). Hidden until `
 
 - Championship, runner-up and playoffs don't stack: only the highest one counts. Everything else is added on top.
 - 7th, 8th and 9th place score 0.
+- **Repeat championship bonus:** +4 for each championship after the first in the span being scored. Two championships add 4, three add 8.
 - **The two teams with a first-round playoff bye are the division winners.** The game log doesn't record divisions, so use the byes.
 - Final standings use the tiebreakers in section 5.
 

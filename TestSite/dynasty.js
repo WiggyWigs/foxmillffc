@@ -11,6 +11,7 @@ const DYNASTY_RELEASED = false;
 const DYNASTY = {
   points: { champion: 6, runnerUp: 4, playoffs: 2, pointsTitle: 3, division: 2, pointsSecond: 1 },
   penalties: { 10: -1, 11: -2, 12: -3 },
+  repeatTitle: 4, // for each championship after the first in the span
   bar: 20,
   spans: [3, 4],
   minTitles: 1,
@@ -127,6 +128,8 @@ function bestSpan(seasonOf, year, firstYear, after) {
       titles: seasons.filter((s) => s.finish === "champion").length,
       playoffs: seasons.filter((s) => s.playoffs).length,
     };
+    span.bonus = DYNASTY.repeatTitle * Math.max(0, span.titles - 1);
+    span.points += span.bonus;
     const passes = span.points >= DYNASTY.bar && span.titles >= DYNASTY.minTitles &&
       span.playoffs >= DYNASTY.minPlayoffs;
     if (passes && (!best || span.points > best.points)) best = span;
@@ -202,10 +205,16 @@ function nextSeasonNeeds(d, seasons) {
     return `Has to win the ${next} championship` +
       (extra > 0 ? `, plus at least ${extra} more point${extra === 1 ? "" : "s"}.` : ".");
   }
-  const n = least(wins);
-  if (wins.some((s) => !s.playoffs)) return `Needs at least ${n} points in ${next}.`;
+  // A championship can also earn the repeat-title bonus, so it may be
+  // enough when the same number of points earned another way isn't.
+  const n = least(wins.filter((s) => s.finish !== "champion"));
+  const titles = wins.filter((s) => s.finish === "champion");
+  const orTitle = titles.length && least(titles) < n
+    ? `, or win the championship${least(titles) > DYNASTY.points.champion
+      ? ` plus at least ${least(titles) - DYNASTY.points.champion} more` : ""}` : "";
+  if (wins.some((s) => !s.playoffs)) return `Needs at least ${n} points in ${next}${orTitle}.`;
   return n <= DYNASTY.points.playoffs ? `Has to make the playoffs in ${next}.`
-    : `Has to make the playoffs in ${next} and earn at least ${n} points.`;
+    : `Has to make the playoffs in ${next} and earn at least ${n} points${orTitle}.`;
 }
 
 function seasonResults(s, complete) {
@@ -230,7 +239,10 @@ function dynastyCard(d, seasons) {
     return `<tr><td>${year}</td><td>${seasonResults(s, complete)}</td>
       <td>${String(s.points).replace("-", "−")}</td></tr>`;
   }).join("");
-  const total = run.reduce((n, s) => n + (s.managers[d.manager] || EMPTY_SEASON).points, 0);
+  // The total is for the scoring span, which can be shorter than the whole run.
+  const { start, end, bonus, points } = d.span;
+  const wholeRun = start === run[0].year && end === run[run.length - 1].year;
+  const bonusRow = bonus ? `<tr><td></td><td>Repeat championship bonus</td><td>+${bonus}</td></tr>` : "";
   const needs = ended ? "" : last.complete ? nextSeasonNeeds(d, seasons)
     : `What it takes to last through ${last.year + 1} will show here after the ${last.year} championship.`;
   return `<article class="dynasty-card${ended ? " is-ended" : ""}">
@@ -240,7 +252,7 @@ function dynastyCard(d, seasons) {
     <table class="dynasty-table">
       <thead><tr><th>Season</th><th>Result</th><th>Points</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr><td></td><td>Total</td><td>${total}</td></tr></tfoot>
+      <tfoot>${bonusRow}<tr><td></td><td>${wholeRun ? "Total" : `Total, ${start}–${end}`}</td><td>${points}</td></tr></tfoot>
     </table>
     ${needs ? `<p class="dynasty-needs">${needs}</p>` : ""}
   </article>`;
