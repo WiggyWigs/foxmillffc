@@ -49,7 +49,10 @@ function renderRecap(data) {
   // Quarterfinals / Semifinals just played: every game gets its own recap
   // in place of the single Impact Game.
   if (Array.isArray(recap.playoff_recaps) && recap.playoff_recaps.length) {
-    if (prevHeading) prevHeading.textContent = `${recap.playoff_round}s - Recaps`;
+    if (prevHeading) {
+      prevHeading.textContent = recap.playoff_round === "Semifinal"
+        ? "Semifinal Game Recaps" : `${recap.playoff_round}s - Recaps`;
+    }
     const sub = document.getElementById("recap-previous-subtitle");
     if (sub) sub.style.display = "none";
     const score = (n) => Number(n).toFixed(2);
@@ -92,15 +95,6 @@ function renderRecap(data) {
     gotwWrap.innerHTML = `<p class="recap-text">${recap.game_of_the_week}</p>`;
   } else {
     gotwWrap.innerHTML = `<p class="load-state">No preview yet — check back closer to kickoff.</p>`;
-  }
-
-  const highsLowsHeading = document.getElementById("callouts-heading");
-  if (highsLowsHeading) {
-    highsLowsHeading.textContent = recap.playoff_round
-      ? `${recap.playoff_round}s Highs and Lows`
-      : recap.previous_weekend_week != null
-      ? `Week ${recap.previous_weekend_week} Highs and Lows`
-      : "Highs and Lows";
   }
 
   renderCallouts(recap.callouts || {}, data.current_highest_scoring_players, data.current_lowest_scoring_teams);
@@ -435,6 +429,18 @@ function renderPostSeason(data) {
     });
   }
 
+  // Championship week: the Championship Game on top, then the semifinal
+  // recaps, Highs and Lows (Ice Cold only, like every playoff week), then
+  // the Record Books.
+  if (ps.round === "Championship") {
+    ["honorable-mention-wrap", "analytics-divider", "analytics-section",
+     "halfway-divider", "halfway-section"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    });
+    document.getElementById("page-season-header").after(section);
+  }
+
   const esc = escapeHtml;
   const para = (txt) => (txt || "").split(/\n\s*\n/).map((p) => `<p class="recap-text">${esc(p.trim())}</p>`).join("");
   const missing = '<p class="load-state">Write-up not available.</p>';
@@ -443,9 +449,9 @@ function renderPostSeason(data) {
 
   document.getElementById("postseason-subtitle").textContent =
     { Quarterfinal: `${ps.season} Playoffs`, Semifinal: `${ps.season} Playoffs · Semifinals`,
-      Championship: `${ps.season} Championship` }[ps.round] || "";
+      Championship: ps.subtitle || `${ps.season} Championship` }[ps.round] || "";
   document.getElementById("postseason-heading").textContent =
-    ps.round === "Championship" ? "The Championship" : "The Post-Season";
+    ps.round === "Championship" ? "Championship Game" : "The Post-Season";
 
   // Centered "#1 Blake Pratt 10-4", with an optional italic line under it.
   const head = (rank, manager, record, tag) => `
@@ -478,13 +484,16 @@ function renderPostSeason(data) {
   }
 
   if ((ps.matchups || []).length) {
-    parts.push(sub({ Quarterfinal: "Round 1 Matchups", Semifinal: "The Semifinals", Championship: "For the Title" }[ps.round] || ps.round));
+    if (ps.round !== "Championship") {
+      parts.push(sub({ Quarterfinal: "Round 1 Matchups", Semifinal: "The Semifinals" }[ps.round] || ps.round));
+    }
     if (ps.bye_text) parts.push(`<p class="recap-text hw-note ps-bye">${esc(ps.bye_text)}</p>`);
     parts.push(ps.matchups.map((m) => {
       const side = (s) => `#${s.seed} ${esc(s.manager)} <span class="ps-rec">(${esc(s.record)})</span>`;
-      // Semifinals: higher seed on top, names stacked and centered between
+      // Semifinals and final: higher seed on top, names stacked and centered between
       // mini versions of each manager's playoff card.
-      if (ps.round === "Semifinal") {
+      const stacked = ps.round === "Semifinal" || ps.round === "Championship";
+      if (stacked) {
         const [top, bottom] = [m.away, m.home].sort((x, y) => x.seed - y.seed);
         const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         const card = (s) => `<img class="ps-mini-card" alt="${esc(s.manager)} playoff card"
@@ -503,7 +512,7 @@ function renderPostSeason(data) {
       }
 
       const chance = m.win_chance_from_season_scoring || {};
-      const order = ps.round === "Semifinal"
+      const order = stacked
         ? [m.away, m.home].sort((x, y) => x.seed - y.seed).map((x) => x.manager)
         : Object.keys(chance);
       const odds = order.filter((k) => k in chance)

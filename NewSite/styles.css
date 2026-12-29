@@ -2903,6 +2903,12 @@ body.pc-hide-badges .pc-badges { display: none; }
   color: var(--rust);
   font-weight: 700;
 }
+/* Highs and Lows with a single box (playoff weeks): centered. */
+#callout-grid > .callout-hm:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 344px);
+}
 /* --- The Post-Season (Current Season page) --- */
 .ps-team { margin: 0.4rem auto 1rem; max-width: 760px; }
 /* Orange rule under each Post-Season sub-heading. */
@@ -2996,6 +3002,13 @@ body.pc-hide-badges .pc-badges { display: none; }
 }
 .ps-odds { font-size: 0.82rem; color: var(--ink-soft); margin: 0.1rem 0 0.3rem; text-align: center; }
 .ps-final .ps-matchup-head { font-size: 1.25rem; }
+.ps-final .ps-mini-card { width: 130px; }
+.ps-final .ps-rec { white-space: nowrap; }
+.ps-final .recap-text + .recap-text { margin-top: 0.9rem; }
+@media (max-width: 520px) {
+  .ps-final .ps-matchup-head { font-size: 1rem; }
+  .ps-final .ps-mini-card { width: 72px; }
+}
 .ps-bye { font-style: italic; }
 
 .pp-lines { list-style: none; margin: 0; padding: 0; }
