@@ -1948,6 +1948,27 @@ main {
   .pc-main .panel { padding: 1.25rem 0.75rem; }
 }
 
+/* Week menu at the top of the Current Season page. */
+.week-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.5rem auto 1rem;
+  color: var(--ink-soft);
+}
+
+.week-picker[hidden],
+.week-picker .msi-meta[hidden] { display: none; }
+
+.week-picker .input-select { width: 14rem; }
+
+.week-picker .msi-meta {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 /* Season and Cards menus above the grid (stacked on phones). */
 .pc-year-picker {
   display: flex;

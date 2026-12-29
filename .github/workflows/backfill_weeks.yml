@@ -1,0 +1,49 @@
+name: Backfill week archive
+
+# Manual trigger ONLY. Rebuilds the saved weeks behind the Current Season
+# page's week menu from the live stats.json's git history, the last version
+# published each week. Safe to run again. After this, "Weekly stats update"
+# saves each new live week by itself; run this for TestSite whenever the test
+# site should catch up.
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Which site to fill'
+        type: choice
+        options: [TestSite, NewSite]
+        default: TestSite
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # every past version of stats.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Rebuild the archive
+        env:
+          SITE: ${{ inputs.site }}
+        run: python "$SITE/scripts/archive_week.py" --backfill NewSite/data/stats.json
+
+      - name: Commit and push
+        env:
+          SITE: ${{ inputs.site }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$SITE/data/weeks"
+          git diff --cached --quiet && echo "Archive already up to date" && exit 0
+          git commit -m "Backfill week archive ($SITE)"
+          git push

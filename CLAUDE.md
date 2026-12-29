@@ -17,7 +17,8 @@
 ## Data
 
 - **Never edit anything under `*/data/` by hand** (`NewSite/data/` or `TestSite/data/`). Only the workflows write data:
-  - "Weekly stats update" writes `NewSite/data/`.
+  - "Weekly stats update" writes `NewSite/data/`, including a copy of each week in `data/weeks/` for the Current Season page's week menu.
+  - "Backfill week archive" rebuilds `data/weeks/` for either site from the live `stats.json`'s git history.
   - "TEST weekly update (historical cutoff)" writes `TestSite/data/`.
 - Also treat the generated state files in `scripts/` (`team_mapping.json`, `manager_lore.json`, `lore_rotation_state.json`, `lore_sync_state.json`) as workflow-owned. Their contents change through the workflows, not by hand.
 

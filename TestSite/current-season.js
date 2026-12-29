@@ -16,13 +16,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
   } catch (err) {
-    document.getElementById("streaks-wrap").innerHTML =
-      `<p class="load-state">Couldn't load stats.json (${err.message}).</p>`;
+    document.getElementById("recap-previous-wrap").innerHTML =
+      `<p class="load-state">Couldn't load stats.json (${escapeHtml(err.message)}).</p>`;
     document.getElementById("power-wrap").innerHTML = "";
     document.getElementById("standings-wrap").innerHTML = "";
     return;
   }
 
+  // The sections hide, fill and move parts of the page, so changing weeks
+  // starts again from a copy of the untouched page.
+  blankPanel = document.querySelector("main .panel").cloneNode(true);
+  // A link to an earlier week goes straight there.
+  if (!(await setupWeekPicker(data))) renderPage(data);
+});
+
+let blankPanel = null;
+
+function renderPage(data) {
   const pageHeader = document.getElementById("page-season-header");
   const season = data.power_rankings?.season || data.current_streaks?.season
     || data.current_standings?.season;
@@ -40,7 +50,106 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error(`${renderFn.name} failed:`, err);
     }
   }
-});
+}
+
+// --- Week menu ---
+// Every saved week in data/weeks/ (scripts/archive_week.py) is a copy of
+// that week's stats.json, so an earlier week is this same page drawn from
+// that file. ?week=2026-09 in the URL links to one. Weeks 15-17 are the
+// playoff rounds. With no archive, the menu stays hidden.
+
+// "2026-16": the last week with games in a stats.json (same as the script).
+function weekKey(data) {
+  let best = null;
+  for (const g of data.games || []) {
+    const w = String(g.week);
+    const n = Number(g.year) * 100 + (w.startsWith("P") ? 14 + Number(w.slice(1)) : Number(w));
+    if (best === null || n > best) best = n;
+  }
+  return best === null ? null : `${Math.floor(best / 100)}-${String(best % 100).padStart(2, "0")}`;
+}
+
+function resetPanel() {
+  const panel = document.querySelector("main .panel");
+  const picker = document.getElementById("week-picker");
+  const fresh = blankPanel.cloneNode(true);
+  fresh.querySelector("#week-picker").replaceWith(picker);   // keep the live menu
+  panel.replaceChildren(...fresh.childNodes);
+}
+
+// Fills the menu. Returns true if it drew an earlier week from the URL.
+async function setupWeekPicker(current) {
+  let weeks;
+  try {
+    const res = await fetch("data/weeks/index.json");
+    if (!res.ok) return false;
+    weeks = await res.json();
+  } catch {
+    return false;
+  }
+  const currentKey = weekKey(current);
+  const past = weeks.filter((w) => w.key !== currentKey);
+  if (!currentKey || !past.length) return false;
+
+  const PLAYOFFS = { 15: "Quarterfinals", 16: "Semifinals", 17: "Championship" };
+  const [curSeason, curWeek] = currentKey.split("-").map(Number);
+  const curLabel = PLAYOFFS[curWeek] || `Week ${curWeek}`;
+  const select = document.getElementById("week-select");
+  const note = document.getElementById("week-note");
+  const seasons = [...new Set([curSeason, ...past.map((w) => w.season)])];
+  const options = (season) => (season === curSeason
+    ? `<option value="${currentKey}">${escapeHtml(curLabel)} (current)</option>` : "")
+    + past.filter((w) => w.season === season)
+        .map((w) => `<option value="${escapeHtml(w.key)}">${escapeHtml(w.label)}</option>`).join("");
+  select.innerHTML = seasons.length === 1 ? options(curSeason)
+    : seasons.map((s) => `<optgroup label="${s}">${options(s)}</optgroup>`).join("");
+  document.getElementById("week-picker").hidden = false;
+
+  const loaded = new Map([[currentKey, current]]);
+  let showing = currentKey;
+  let request = 0;
+
+  // Draws a week. False if its file couldn't be loaded.
+  async function show(key) {
+    const mine = ++request;
+    if (!loaded.has(key)) {
+      try {
+        const res = await fetch(`data/weeks/${key}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        loaded.set(key, await res.json());
+      } catch {
+        if (mine !== request) return true;
+        select.value = showing;
+        note.textContent = "Couldn't load that week.";
+        note.hidden = false;
+        return false;
+      }
+    }
+    if (mine !== request) return true;   // a newer choice took over
+    const data = loaded.get(key);
+    showing = key;
+    select.value = key;
+    resetPanel();
+    renderPage(data);
+    const published = key !== currentKey && data.last_updated
+      ? new Date(`${data.last_updated}T12:00:00`) : null;
+    note.hidden = !published;
+    note.textContent = published ? `As published ${published.toLocaleDateString("en-US",
+      { month: "long", day: "numeric", year: "numeric" })}` : "";
+    return true;
+  }
+
+  select.addEventListener("change", async () => {
+    if (!(await show(select.value))) return;
+    const url = new URL(location.href);
+    if (showing === currentKey) url.searchParams.delete("week");
+    else url.searchParams.set("week", showing);
+    history.replaceState(null, "", url);
+  });
+
+  const wanted = new URLSearchParams(location.search).get("week");
+  return past.some((w) => w.key === wanted) ? show(wanted) : false;
+}
 
 function renderRecap(data) {
   const recap = data.weekly_recap || {};
@@ -438,7 +547,7 @@ function renderPostSeason(data) {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
     });
-    document.getElementById("page-season-header").after(section);
+    document.getElementById("week-picker").after(section);
   }
 
   const esc = escapeHtml;
