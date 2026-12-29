@@ -17,12 +17,17 @@
 // season's regular-season cards. Within Special Inserts, awards
 // follow AWARD_ORDER. To add a new kind of card, add its section or award
 // here.
+//
+// menu: the section's name in the page's Cards menu, which lists sections
+// in CARD_MENU_ORDER.
 
 const CARD_SECTIONS = [
-  { id: "regular", title: "Regular Season" },
-  { id: "recognition", title: "Special Inserts" },
-  { id: "postseason", title: "Post Season Collection" },
+  { id: "regular", title: "Regular Season", menu: "Regular Season" },
+  { id: "recognition", title: "Special Inserts", menu: "Special Inserts" },
+  { id: "postseason", title: "Post Season Collection", menu: "Post Season" },
 ];
+
+const CARD_MENU_ORDER = ["regular", "postseason", "recognition"];
 
 const AWARD_ORDER = ["Points Champion", "Division Champion", "Last Place"];
 
