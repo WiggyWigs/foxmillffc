@@ -5,7 +5,9 @@ Every champion's front uses the same banner and the same lettering:
   banner    assets/division-front-<year>.png, a 1060 x 1484 white card with
             only the gold "<year> DIVISION CHAMPION" headline
   art       assets/division-art/<year>-<first>-<last>.png, the person and
-            confetti on white, with no text
+            confetti on white, with no text. Art saved at the full card
+            size (1060 x 1484) is used exactly as placed, behind the
+            banner; anything else is fitted under it
   text      name, team and regular-season record, taken from the game log in
             data/stats.json, never typed by hand
   stamp     assets/serial-<n>-of-<total>.png, bottom right; the order of a
@@ -39,7 +41,8 @@ STATS_PATH = SITE_DIR / "data" / "stats.json"
 FONT = ASSETS_DIR / "Montserrat-SemiBold.ttf"
 
 # Who gets which serial number: first is 1/n. A season not listed gets no stamp.
-SERIAL_ORDER = {2026: ["blake-pratt", "eddie-mccumiskey"]}
+SERIAL_ORDER = {2025: ["blake-pratt", "greg-wigton"],
+                2026: ["blake-pratt", "eddie-mccumiskey"]}
 STAMP_WIDTH = 93
 STAMP_RIGHT, STAMP_BOTTOM = 1024, 1448   # digits sit level with the record
 
@@ -102,13 +105,23 @@ def serial_stamp(year, slug):
     return stamp.resize((STAMP_WIDTH, round(stamp.height * STAMP_WIDTH / stamp.width)), Image.LANCZOS)
 
 
+def _lettering_mask(banner):
+    """The solid headline: everything the white background can't reach."""
+    ink = banner.convert("L").point(lambda v: 0 if v < 120 else 255)
+    ImageDraw.floodfill(ink, (0, 0), 128)
+    return ink.point(lambda v: 0 if v == 128 else 255)
+
+
 def draw_front(banner, art, facts, name_size, small_size, stamp=None):
-    card = banner.copy()
-    scale = min(1, (ART_BOTTOM - ART_TOP) / art.height)
-    art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
-    layer = Image.new("RGB", card.size, "white")
-    layer.paste(art, ((card.width - art.width) // 2, ART_BOTTOM - art.height))
-    card = ImageChops.darker(card, layer)   # white is see-through on both
+    if art.size == banner.size:
+        layer = art
+    else:
+        scale = min(1, (ART_BOTTOM - ART_TOP) / art.height)
+        art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+        layer = Image.new("RGB", banner.size, "white")
+        layer.paste(art, ((banner.width - art.width) // 2, ART_BOTTOM - art.height))
+    card = ImageChops.darker(banner, layer)   # white is see-through on both
+    card.paste(banner, mask=_lettering_mask(banner))   # the headline covers the art
     d = ImageDraw.Draw(card)
     name, team, record = facts
     _line(d, card.width / 2, NAME_Y, name, name_size)
