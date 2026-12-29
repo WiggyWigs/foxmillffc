@@ -2250,7 +2250,9 @@ def build_championship_subtitle_prompt(m, narrative, tone):
         f"preview, {a} vs {b}: the line on the fight poster. Three to eight words, clever and "
         "specific to THIS matchup (its history, its stakes or one of the managers), never "
         "generic hype that would fit any final. Use only what the facts and the preview say. "
-        "No numbers, no quotation marks, no markdown, no period at the end, no predicted "
+        "No numbers, counts or tallies of any kind, in digits or spelled out (no 'four-time', "
+        "'twice', 'ring number two'; 'first' is fine): a count without its context misleads. "
+        "No quotation marks, no markdown, no period at the end, no predicted "
         "winner. If it plays on a past result, be sure who won it: revenge and rematches are "
         "owed to the LOSER. Reply with the sub-title only."
     )
@@ -2260,13 +2262,21 @@ def build_championship_subtitle_prompt(m, narrative, tone):
                     f"{narrative or '(not available)'}")
 
 
+# Counts in a sub-title, spelled out or not. "Four-time loser" (TEST run,
+# 2026) meant a 0-4 head-to-head record but read as four lost title games.
+# "one" and "first" stay allowed ("one shot", "first ring").
+SUBTITLE_COUNT = re.compile(
+    r"\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twice|thrice|"
+    r"double|triple|second|third|fourth|fifth|sixth|\w+-times?|\w+ times)\b", re.IGNORECASE)
+
+
 def championship_subtitle(m, narrative, tone):
     """The sub-title, or None (the page then shows '<year> Championship')
     if three tries all come back unusable or wrong."""
     system, user = build_championship_subtitle_prompt(m, narrative, tone)
     for _ in range(3):
         text = (_clean(call_claude(system, user)) or "").strip().strip('"\u201c\u201d').rstrip(".").strip()
-        if text and "\n" not in text and len(text.split()) <= 10 and not re.search(r"\d", text):
+        if text and "\n" not in text and len(text.split()) <= 10 and not SUBTITLE_COUNT.search(text):
             errors = fact_errors(f"Sub-title of a preview of a game not yet played: {text}", user)
             if not errors:
                 return text
@@ -2274,6 +2284,8 @@ def championship_subtitle(m, narrative, tone):
             user += f"\n\nNot this one, it gets the facts wrong: {text!r} ({errors})"
             continue
         print(f"  Championship sub-title unusable ({text!r}).")
+        if text:
+            user += f"\n\nNot this one, it breaks the rules (three to eight words, no counts): {text!r}"
     return None
 
 
