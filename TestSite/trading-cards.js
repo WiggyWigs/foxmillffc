@@ -3,7 +3,9 @@
 // from stats.json's "player_cards" (scripts/player_cards.py); this file
 // only lays it out. The year menu (also ?season=2026 or ?season=all in
 // the URL) picks the season. Each season shows its regular-season cards,
-// then the award and postseason cards listed in card-collection.js.
+// then the award and postseason cards listed in card-collection.js. The
+// Cards menu (also ?type=regular, postseason or recognition) narrows the
+// page to one of those sections.
 //
 // Images:
 //   images/cards/<first>-<last>-<year>.jpg   e.g. daniel-bahamonde-2026.jpg
@@ -55,13 +57,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   const current = String(playerCards.current_season ?? "");
   select.value = [...years, "all"].includes(wanted) ? wanted
     : years.includes(current) ? current : years[0];
-  select.addEventListener("change", () => {
+
+  // "All" shows every section and is the default.
+  const typeSelect = document.getElementById("pc-type");
+  typeSelect.innerHTML = `<option value="all">All</option>`
+    + CARD_MENU_ORDER.map((id) => {
+        const sec = CARD_SECTIONS.find((x) => x.id === id);
+        return `<option value="${sec.id}">${escapeHtml(sec.menu)}</option>`;
+      }).join("");
+  const wantedType = new URLSearchParams(location.search).get("type");
+  typeSelect.value = CARD_MENU_ORDER.includes(wantedType) ? wantedType : "all";
+
+  const update = () => {
     const url = new URL(location.href);
     url.searchParams.set("season", select.value);
+    if (typeSelect.value === "all") url.searchParams.delete("type");
+    else url.searchParams.set("type", typeSelect.value);
     history.replaceState(null, "", url);
-    render(select.value);
-  });
-  render(select.value);
+    render(select.value, typeSelect.value);
+  };
+  select.addEventListener("change", update);
+  typeSelect.addEventListener("change", update);
+  render(select.value, typeSelect.value);
 
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest(".pc-card-btn");
@@ -97,15 +114,16 @@ function cardYears() {
   return [...years].sort((a, b) => Number(b) - Number(a));
 }
 
-function render(choice) {
+function render(choice, type) {
   const all = choice === "all";
   const years = all ? cardYears() : [choice];
   shown = [];
   document.getElementById("pc-grid").innerHTML =
-    years.map((y) => seasonHtml(y, all)).join("")
-    || `<p class="load-state">No trading cards for ${escapeHtml(choice)} yet.</p>`;
+    years.map((y) => seasonHtml(y, all, type)).join("")
+    || `<p class="load-state">No ${escapeHtml(CARD_SECTIONS.find((x) => x.id === type)?.menu ?? "trading")} cards${all ? "" : ` for ${escapeHtml(choice)}`} yet.</p>`;
 
-  const s = all ? null : baseSeason(choice);
+  // Regular-season cards are the only ones with badges and a "through" week.
+  const s = !all && shown.some((item) => item.card) ? baseSeason(choice) : null;
   document.getElementById("pc-title").textContent = all ? "Trading Cards" : `${choice} Trading Cards`;
   const tap = canClickBadges ? "Click" : "Tap";
   let meta = all ? `${tap} a card to see it up close.` : `${tap} a card to flip it over.`;
@@ -115,16 +133,16 @@ function render(choice) {
       : `Through Week ${s.through_week}.`;
     meta = `${through} ${canClickBadges ? "Click a card or a badge" : "Tap a card"} to see the badges.`;
   }
-  document.getElementById("pc-meta").textContent = meta;
+  document.getElementById("pc-meta").textContent = shown.length ? meta : "";
   // The badge switch only matters when regular-season cards are showing.
   document.querySelector(".pc-toggle").hidden = !shown.some((item) => item.card);
 }
 
 // One season's cards, grouped in CARD_SECTIONS order. Empty sections are
 // left out. "All" adds a heading for each season.
-function seasonHtml(year, withHeading) {
+function seasonHtml(year, withHeading, type) {
   const s = baseSeason(year);
-  const sections = CARD_SECTIONS.map((sec) => {
+  const sections = CARD_SECTIONS.filter((sec) => type === "all" || sec.id === type).map((sec) => {
     const items = sec.id === "regular"
       ? (s ? s.cards.map((card) => ({ season: s, card })) : [])
       : specialCards()

@@ -1948,7 +1948,7 @@ main {
   .pc-main .panel { padding: 1.25rem 0.75rem; }
 }
 
-/* Season menu above the grid. */
+/* Season and Cards menus above the grid (stacked on phones). */
 .pc-year-picker {
   display: flex;
   align-items: center;
@@ -1960,6 +1960,23 @@ main {
 
 .pc-year-picker .input-select {
   width: 8rem;
+}
+
+.pc-year-picker #pc-type {
+  width: 11rem;
+}
+
+.pc-year-picker #pc-year {
+  margin-right: 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .pc-year-picker {
+    display: grid;
+    grid-template-columns: auto 11rem;
+  }
+  .pc-year-picker #pc-year,
+  .pc-year-picker #pc-type { width: 100%; margin: 0; }
 }
 
 /* Section and season headings (Regular Season, End of Season
