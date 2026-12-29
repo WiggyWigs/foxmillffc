@@ -8,6 +8,8 @@ Every champion's front uses the same banner and the same lettering:
             confetti on white, with no text
   text      name, team and regular-season record, taken from the game log in
             data/stats.json, never typed by hand
+  stamp     assets/serial-<n>-of-<total>.png, bottom right; the order of a
+            season's champions in SERIAL_ORDER sets who is 1/2 and 2/2
 
 and writes images/cards/awards/division-champion-<year>-<first>-<last>-front.jpg.
 A front is drawn for every art file. All of a season's cards share one text
@@ -17,7 +19,8 @@ name means redrawing that season (--force).
 It never overwrites a front that already exists unless run with --force.
 The backs are drawn by division_cards.py.
 
-Usage: python division_fronts.py [--force]
+Usage: python division_fronts.py [--force] [--stats path/to/stats.json]
+(--stats: for when data/stats.json holds an older season from a TEST run.)
 """
 
 import json
@@ -34,6 +37,11 @@ ART_DIR = ASSETS_DIR / "division-art"
 CARDS_DIR = SITE_DIR / "images" / "cards" / "awards"
 STATS_PATH = SITE_DIR / "data" / "stats.json"
 FONT = ASSETS_DIR / "Montserrat-SemiBold.ttf"
+
+# Who gets which serial number: first is 1/n. A season not listed gets no stamp.
+SERIAL_ORDER = {2026: ["blake-pratt", "eddie-mccumiskey"]}
+STAMP_WIDTH = 93
+STAMP_RIGHT, STAMP_BOTTOM = 1024, 1448   # digits sit level with the record
 
 INK = (8, 8, 8)
 ART_TOP, ART_BOTTOM = 178, 1246      # the art fits between these rows
@@ -86,7 +94,15 @@ def _line(d, cx, y, text, size):
         x += f.getlength(c) + TRACKING * size
 
 
-def draw_front(banner, art, facts, name_size, small_size):
+def serial_stamp(year, slug):
+    order = SERIAL_ORDER.get(year, [])
+    if slug not in order:
+        return None
+    stamp = Image.open(ASSETS_DIR / f"serial-{order.index(slug) + 1}-of-{len(order)}.png").convert("RGBA")
+    return stamp.resize((STAMP_WIDTH, round(stamp.height * STAMP_WIDTH / stamp.width)), Image.LANCZOS)
+
+
+def draw_front(banner, art, facts, name_size, small_size, stamp=None):
     card = banner.copy()
     scale = min(1, (ART_BOTTOM - ART_TOP) / art.height)
     art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
@@ -98,12 +114,15 @@ def draw_front(banner, art, facts, name_size, small_size):
     _line(d, card.width / 2, NAME_Y, name, name_size)
     _line(d, card.width / 2, TEAM_Y, team, small_size)
     _line(d, card.width / 2, RECORD_Y, record, small_size)
+    if stamp:
+        card.paste(stamp, (STAMP_RIGHT - stamp.width, STAMP_BOTTOM - stamp.height), stamp)
     return card
 
 
 def main():
     force = "--force" in sys.argv
-    games = json.loads(STATS_PATH.read_text())["games"]
+    stats_path = Path(sys.argv[sys.argv.index("--stats") + 1]) if "--stats" in sys.argv else STATS_PATH
+    games = json.loads(stats_path.read_text())["games"]
     seasons = {}
     for path in sorted(ART_DIR.glob("*.png")):
         year, slug = path.stem.split("-", 1)
@@ -122,7 +141,7 @@ def main():
                 print(f"{out.name} exists; leaving it.")
                 continue
             draw_front(banner, Image.open(path).convert("RGB"), facts[slug],
-                       name_size, small_size).save(out, quality=92)
+                       name_size, small_size, serial_stamp(year, slug)).save(out, quality=92)
             print(f"Wrote {out.name}: {' / '.join(facts[slug])}")
 
 
