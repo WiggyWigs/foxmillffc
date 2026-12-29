@@ -11,7 +11,7 @@ const DYNASTY_RELEASED = false;
 const DYNASTY = {
   points: { champion: 6, runnerUp: 4, playoffs: 2, pointsTitle: 3, division: 2, pointsSecond: 1 },
   penalties: { 10: -1, 11: -2, 12: -3 },
-  repeatTitle: 4, // for each championship after the first in the span
+  repeatTitle: 6, // for each championship after the first in the span
   bar: 20,
   spans: [3, 4],
   minTitles: 1,
