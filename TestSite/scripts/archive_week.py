@@ -18,13 +18,20 @@ Usage:
                                                stats.json path from the repo
                                                root (needs the full history).
                                                The last version published each
-                                               week wins.
+                                               week wins. Its trading card badges
+                                               are worked out again with today's
+                                               rules: Weeks 1-3 were published
+                                               before badges existed and Weeks
+                                               4-6 under older rules.
 """
 
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+from ingest_csv import load_roster
+from player_cards import compute_player_cards
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 STATS_PATH = DATA_DIR / "stats.json"
@@ -64,6 +71,15 @@ def write_index():
     return entries
 
 
+def with_badges(stats, week, lineups, roster):
+    """stats with its trading cards as they stood after `week`, for the
+    page's "Week N Badges". Playoff weeks earn none and are left alone."""
+    if week > REGULAR_SEASON_WEEKS:
+        return stats
+    seen = [e for e in lineups if week_number(e["week"]) <= week]
+    return {**stats, "player_cards": compute_player_cards(stats["games"], seen, roster)}
+
+
 def backfill(history_path):
     def git(*args):
         return subprocess.run(["git", *args], capture_output=True, text=True, check=True,
@@ -82,8 +98,11 @@ def backfill(history_path):
         sys.exit(f"ERROR: no usable versions of {history_path} in the git history.")
     this_season = latest_week(versions[-1][1])[0]
     chosen = {latest_week(s): (sha, s) for sha, s in versions if latest_week(s)[0] == this_season}
-    for _, (sha, stats) in sorted(chosen.items()):
-        print(f"{save(stats)}: {sha[:7]}, published {stats.get('last_updated')}")
+    # The lineups that belong to that stats.json, not this site's own copy.
+    lineups = json.loads((Path(root) / history_path).with_name("player_lineups.json").read_text())
+    roster = load_roster()
+    for (_, week), (sha, stats) in sorted(chosen.items()):
+        print(f"{save(with_badges(stats, week, lineups, roster))}: {sha[:7]}, published {stats.get('last_updated')}")
 
 
 def main():
