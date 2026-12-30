@@ -41,6 +41,39 @@
       </button>
     </div>
   </div>
+
+  <!-- ============= DYNASTIES ============= -->
+  <!-- Hidden until released: see DYNASTY_RELEASED in dynasty.js. Add
+       ?preview=1 to the URL to see it. -->
+  <section id="dynasties" aria-labelledby="dynasty-heading" hidden>
+    <h2 class="past-heading" id="dynasty-heading">Dynasties</h2>
+    <p class="dynasty-intro">One ring makes a champion. It takes years to make a dynasty.</p>
+    <div id="dynasty-list"></div>
+    <details class="dynasty-rules">
+      <summary>What makes a dynasty</summary>
+      <p>Over a manager's best three or four straight seasons: <strong>20 points</strong>,
+        <strong>at least 1 championship</strong> and <strong>at least 3 playoff trips</strong>.</p>
+      <table class="dynasty-table">
+        <thead><tr><th>Result</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>Championship</td><td>6</td></tr>
+          <tr><td>Each championship after the first</td><td>+6</td></tr>
+          <tr><td>Runner-up</td><td>4</td></tr>
+          <tr><td>Made the playoffs</td><td>2</td></tr>
+          <tr><td>Points title</td><td>+3</td></tr>
+          <tr><td>Division title</td><td>+2</td></tr>
+          <tr><td>2nd in points</td><td>+1</td></tr>
+          <tr><td>Finished 10th</td><td>−1</td></tr>
+          <tr><td>Finished 11th</td><td>−2</td></tr>
+          <tr><td>Finished 12th</td><td>−3</td></tr>
+        </tbody>
+      </table>
+      <p>Only the best of championship, runner-up and playoffs counts in a season. The rest is added on top.</p>
+      <p>Every dynasty is tested again after each season. Fail once and it's <strong>Under Pressure</strong>.
+        Pass the next season and it continues. Fail twice in a row and it's over.</p>
+      <p>A new dynasty can only count seasons after the old one ended.</p>
+    </details>
+  </section>
 </main>
 
 <!-- ============= STAT MODAL ============= -->
@@ -78,6 +111,7 @@
 </div>
 
 <script src="champions.js"></script>
+<script src="dynasty.js"></script>
 
 </body>
 </html>
